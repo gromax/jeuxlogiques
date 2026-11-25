@@ -6,3 +6,6 @@ test.py
 kenken.txt
 .pytest_cache
 files
+*.log
+*.aux
+*.gz
