@@ -28,9 +28,8 @@ def __filter_exclude_dict(
     """
     N = width*height
     ijs = [(index//width, index%width) for index in range(N)]
-    exclude_ijs = [item if type(item)==tuple else (item//width, item%width) for item in exclude]
+    exclude_ijs = [item if isinstance(item,tuple) else (item//width, item%width) for item in exclude]
     return [in_L.get((i,j), default) if (i,j) not in exclude_ijs else default for i,j in ijs ]
-
 
 def list_to_showList(width:int, height:int, in_L:Union[list, dict], **options) -> List[str]:
     """
@@ -58,7 +57,7 @@ def list_to_showList(width:int, height:int, in_L:Union[list, dict], **options) -
     flat_L = []
     exclude:List[Union[int, Tuple[int,int]]] = options.get("exclude", [])
 
-    if type(in_L) == list:
+    if isinstance(in_L,list):
         # default ne devrait pas subir symbol
         flat_L = [item if item is default else symbol(item) for item in __filter_exclude_list(in_L,width,exclude,default)]
     else:
@@ -110,7 +109,7 @@ def list_command(width:int, height:int, in_L:Union[list, dict], **options) -> Li
     flat_L = []
     exclude:List[Union[int, Tuple[int,int]]] = options.get("exclude", [])
 
-    if type(in_L) == list:
+    if isinstance(in_L,list):
         flat_L = [symbol(item) for item in __filter_exclude_list(in_L,width,exclude,default)]
     else:
         flat_L = [symbol(item) for item in __filter_exclude_dict(in_L,width,height,exclude,default)]
