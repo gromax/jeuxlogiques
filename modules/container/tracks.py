@@ -6,9 +6,10 @@ Symbol = Tuple[Direction, Direction]
 class Data:
     __width:int
     __height:int
-    __rails:Dict[Tuple[int,int], Symbol]
-    __clues:Tuple[int]
-    __AB:Tuple[int,int]
+    __rails:dict[tuple[int,int], Symbol]
+    __clues:tuple[int,...]
+    __AB:tuple[int,int]
+    __inout:tuple[str, ...]
 
     TAGS:Dict[str,Symbol] = {
         "A" : (Direction.DOWN, Direction.UP), # Vertical
@@ -23,7 +24,7 @@ class Data:
             self,
             width:int,
             height:int,
-            rails:List[int],
+            rails:dict[tuple[int,int],Symbol],
             clues:List[int],
             AB:List[int]
         ):
@@ -31,11 +32,12 @@ class Data:
         self.__height = height
         self.__rails = rails.copy()
         self.__clues = tuple(clues)
-        self.__AB = tuple(AB) # indices des clues avec entrée/sortie A et B
+        assert len(AB) == 2
+        self.__AB = (AB[0],AB[1]) # indices des clues avec entrée/sortie A et B
         # A est toujours le grand petit des 2
-        self.__inout = [
+        self.__inout = tuple([
             'A' if i == max(AB) else 'B' if i == min(AB) else '' for i in range(width+height)
-        ]
+        ])
 
     @property
     def width(self) -> int:
@@ -95,24 +97,24 @@ class Data:
         return self.__rails.copy()
     
     @property
-    def top(self) -> Tuple[int]:
+    def top(self) -> tuple[int,...]:
         return self.__clues[:self.__width]
     
     @property
-    def right(self) -> Tuple[int]:
+    def right(self) -> tuple[int,...]:
         return self.__clues[self.__width:]
 
     @property
-    def clues(self) -> Tuple[int]:
+    def clues(self) -> tuple[int,...]:
         return self.__clues
 
     @property
-    def left(self) -> Tuple[str]:
+    def left(self) -> tuple[str,...]:
         # renvoie les symboles d'entrée sortie
         return self.__inout[self.__width:]
 
     @property
-    def bottom(self) -> Tuple[str]:
+    def bottom(self) -> tuple[str,...]:
         return self.__inout[:self.__width]
 
 
@@ -122,20 +124,15 @@ class Data:
         game_id: chaîne selon jeu Tracks
         ex: 8x8:zl6a6b3m9f,2,S3,3,3,3,4,8,6,2,2,2,4,8,S6,2,6
         """
-        width:int
-        height:int
-        rails:List[int]
-        clues:List[int]
-
         sizeStr, contentStr = game_id.split(':')
         wStr, hStr = sizeStr.split('x')
-        width = int(wStr)
-        height = int(hStr)
+        width:int = int(wStr)
+        height:int = int(hStr)
         parts = contentStr.split(',')
 
         railsStr = parts[0]
         AB = []
-        clues = []
+        clues:list[int] = []
         for index, item in enumerate(parts[1:]):
             if item.startswith("S"):
                 AB.append(index)
@@ -149,7 +146,7 @@ class Data:
 
         # il faut ensuite décoder les rails présents.
         index = 0
-        rails:Dict[Tuple[int,int],Symbol] = {}
+        rails:dict[tuple[int,int],Symbol] = {}
         for car in railsStr:
             if ord("a") <= ord(car) <= ord("z"):
                 index += ord(car) - ord('a') + 1
