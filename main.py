@@ -13,6 +13,7 @@ if len(sys.argv) <= 2:
     print('palisade <-- code -->')
     print('pearl <-- code -->')
     print("slant <-- code -->")
+    print("stitches <-- code -->")
     print('techtonic "<-- code -->"')
     print('thermometres "<-- url ou code -->"')
     print('towers "<-- code -->"')
@@ -79,6 +80,15 @@ elif com == "slant":
     from modules.jeux.slant import Slant
     s = Slant(tatham = sys.argv[2])
     print(s.tex())
+elif com == "stitches":
+    from modules.jeux.stitches import Game
+    chaine = sys.argv[2]
+    if chaine.startswith("http"):
+        url = chaine.split(":",1)[1].strip() if ":" in chaine else ""
+        grid = Game(url=url)
+    else:
+        grid = Game(tatham=chaine)
+    print(grid.tex())
 elif com == "techtonic":
     from modules.jeux.techtonic import Techtonic
     t = Techtonic(tatham=sys.argv[2])
