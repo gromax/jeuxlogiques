@@ -26,7 +26,7 @@ class Solver:
             if 0 <= iline + dline < self.__height and 0 <= icol + dcol < self.__width
         ]
     
-    def solve(self) -> Union[List[bool], False]:
+    def solve(self) -> Union[List[bool], bool]:
         N = self.__height * self.__width
         model = cp_model.CpModel()
 
@@ -40,12 +40,12 @@ class Solver:
         # 2 on par zone
         for z in self.__zones:
             zcells = [cells[iline*self.__width+icol] for (iline,icol) in z.coords()]
-            model.Add(sum(zcells) == 2)
+            model.add(sum(zcells) == 2)
 
         # une cellule on a exactement 1 voisine on
         for index, c in enumerate(cells):
             ncells = [cells[i] for i in self.__neighbors(index)]
-            model.Add(sum(ncells)==1).OnlyEnforceIf(cells[index])
+            model.add(sum(ncells)==1).OnlyEnforceIf(cells[index])
 
         # -------------------------
         # solve

@@ -1,4 +1,3 @@
-from typing import List, Union
 from modules.htmldecoder.norinori import decode_html
 from modules.container.norinori import Data
 from modules.solvers.norinori import Solver
@@ -6,7 +5,7 @@ from modules.tex.misc import list_to_showList
 
 class Game:
     __data:Data
-    __sol:Union[List[bool], False]
+    __sol:list[bool]|bool
     def __init__(self, **options):
         assert set(options) <= {"url", "tatham"}, "options incorrectes"
         # pour l'instant seulement avec url
@@ -25,10 +24,10 @@ class Game:
         zones = self.__data.zones
         output = [
             "% norinori",
-            f"% {game_id}"
+            f"% {game_id}",
             "\\begin{tikzpicture}[scale=1]"
         ]
-        if self.__sol is not False:
+        if isinstance(self.__sol, list):
             output += list_to_showList(
                 w,
                 h,
@@ -37,7 +36,7 @@ class Game:
                 macroname = "showColorList",
                 symbol = lambda v: 'k' if v else ' '
             )
-        ouput += [
+        output += [
             "\\begin{scope}[shift={(0," + str(h) + ")}, yscale=-1]",
             "\\draw[line width=.5pt] (0,0) grid[step=1] (" + str(w) + ", " + str(h) + ");"
         ]

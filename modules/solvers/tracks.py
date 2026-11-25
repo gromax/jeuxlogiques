@@ -14,6 +14,7 @@ class Cell:
     """
     objet qui sera chargé de chercher les voisinages
     """
+    __var:cp_model.IntVar
     def __init__(
         self,
         width:int,
@@ -32,12 +33,16 @@ class Cell:
         self.__all_cells = cells
         self.__all_cells[iline,icol] = self
         self.__all_walls = walls
-        self.var = model.NewBoolVar(f"cell ({iline},{icol})")
+        self.__var = model.new_bool_var(f"cell ({iline},{icol})")
         self.__isEnd = isEnd
         if isEnd:
             self.__ends_rank = len([c for c in self.__all_cells.values() if c.__isEnd])
         else:
             self.__ends_rank = -1
+
+    @property
+    def var(self) -> cp_model.IntVar:
+        return self.__var
 
     @property
     def index(self) -> int:
@@ -106,14 +111,14 @@ class Cell:
         """
         if self.__isEnd:
             # le seul mur est actif + la cellule aussi
-            model.Add(self.var == True)
+            model.add(self.var == True)
             for w in self.walls():
                 if w is not None:
-                    model.Add(w.var == True)
+                    model.add(w.var == True)
         elif (self.iline,self.icol) in rails:
             symb = rails[self.iline, self.icol]
             # cellule active
-            model.Add(self.var == True)
+            model.add(self.var == True)
             # on a alors exactement deux murs actifs dépendant des directions
             for dir in symb:
                 di, dj = dir.delta()
@@ -121,26 +126,32 @@ class Cell:
                 assert n_ij in self.__all_cells
                 n = self.__all_cells[n_ij]
                 w = self.paire_to_wall(n)
-                model.Add(w.var == True)
+                assert w is not None
+                model.add(w.var == True)
         else:
             # cas ordinaire, on devrait voir 0 ou 2 murs actifs et si la cellule
             # est active alors c'est 2
             ws = [w.var for w in self.walls() if w is not None]
             s = sum(ws)
-            model.Add(s == 2).OnlyEnforceIf(self.var)
-            model.Add(s == 0).OnlyEnforceIf(self.var.Not())
+            model.add(s == 2).OnlyEnforceIf(self.var)
+            model.add(s == 0).OnlyEnforceIf(self.var.Not())
 
 class Wall:
     """
     Définit un mur entre deux cellules
     """
+    __var:cp_model.IntVar
     def __init__(self, cell1:Cell, cell2:Cell, model:cp_model.CpModel):
         self.cell1 = cell1
         self.cell2 = cell2
-        self.var = model.NewBoolVar(f"wall {self.address}")
+        self.__var = model.new_bool_var(f"wall {self.address}")
         # si le mur est actif, les cellules doivent l'être
-        model.Add(cell1.var == True).OnlyEnforceIf(self.var)
-        model.Add(cell2.var == True).OnlyEnforceIf(self.var)
+        model.add(cell1.var == True).OnlyEnforceIf(self.__var)
+        model.add(cell2.var == True).OnlyEnforceIf(self.__var)
+
+    @property
+    def var(self)->cp_model.IntVar:
+        return self.__var
 
     @property
     def address(self) -> ADDRESS:
@@ -154,7 +165,7 @@ class Wall:
     def has_cell(self, cell:Cell) -> bool:
         return self.cell1 == cell or self.cell2 == cell
 
-    def other_cell(self, cell:Cell) -> bool:
+    def other_cell(self, cell:Cell) -> Cell:
         if self.cell1 == cell:
             return self.cell2
         elif self.cell2 == cell:
@@ -165,7 +176,7 @@ class Wall:
 class Solver:
     __width:int
     __height:int
-    __clues:List[int]
+    __clues:tuple[int,...]
     __rails:Dict[Tuple[int,int], Symbol]
     __AB:Tuple[int,int]
 
@@ -188,7 +199,7 @@ class Solver:
             return (index-self.__width, -1)
 
 
-    def solve(self) -> Union[List[Tuple[int,int]], False]:
+    def solve(self) -> list[tuple[int,int]]|bool:
         # on commence par créer la grille de cellules
         model = cp_model.CpModel()
         walls:Dict[ADDRESS, Wall] = {}
@@ -223,18 +234,18 @@ class Solver:
                 # c'est une colonne
                 col = [cells[i,index].var for i in range(self.__height)]
                 s = sum(col)
-                model.Add(s == clue)
+                model.add(s == clue)
             else:
                 # c'est une ligne
                 lig = [cells[index-self.__width,j].var for j in range(self.__width)]
                 s = sum(lig)
-                model.Add(s == clue)
+                model.add(s == clue)
 
         # reste à coder une contrainte de flux sur le parcours
         # nombre de cells actives
         N = len(cells)
-        n_activ_cells = model.NewIntVar(2, N, f"cells actives")
-        model.Add(n_activ_cells == sum(c.var for c in cells.values()))
+        n_activ_cells = model.new_int_var(2, N, f"cells actives")
+        model.add(n_activ_cells == sum(c.var for c in cells.values()))
 
         # la racine est la première entrée
         root_cell = ends[0]
@@ -244,11 +255,12 @@ class Solver:
             for n in c.neighbors():
                 if n is None:
                     continue
-                flux[c.index, n.index] = model.NewIntVar(0, N, f"flux_{c.index}->{n.index}")
+                flux[c.index, n.index] = model.new_int_var(0, N, f"flux_{c.index}->{n.index}")
                 # flux seulement si mur actif
                 w = c.paire_to_wall(n)
-                model.Add(flux[c.index, n.index] <= N * w.var)
-                model.Add(flux[c.index, n.index] <= N * w.var)
+                assert w is not None
+                model.add(flux[c.index, n.index] <= N * w.var)
+                model.add(flux[c.index, n.index] <= N * w.var)
 
         # conservation du flux
         for c in cells.values():
@@ -261,9 +273,9 @@ class Solver:
                 outgoing.append(flux[c.index,n.index])
             delta = sum(incoming) - sum(outgoing)
             if c == root_cell:
-                model.Add(delta == 1 - n_activ_cells)
+                model.add(delta == 1 - n_activ_cells)
             else:
-                model.Add(delta == c.var)
+                model.add(delta == c.var)
 
         # comme chaque case connecte 2 ou 0, on a la garantie d'avoir une ou plusieurs boucles
         # le flux assure la connexité donc l'unicité de la boucle
@@ -292,7 +304,7 @@ class Solver:
         """
         assert len(activ_walls) > 0
         # on doit absolument partir de la position ends
-        cells = [start_cell]
+        cells:list[Cell] = [start_cell]
         while len(activ_walls) > 0:
             # on veut récupérer une paire commençant par l'index output[-1]
             for i, w in enumerate(activ_walls):

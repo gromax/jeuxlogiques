@@ -1,11 +1,10 @@
-from typing import List, Tuple, Union
 from modules.container.tracks import Data
 from modules.solvers.tracks import Solver
 from modules.tex.misc import sideItems, list_command_raw
 
 class Game:
     __data:Data
-    __sol:Union[Tuple[List[bool], List[int]], False]
+    __sol:list[tuple[int,int]]|bool
 
     def __init__(self, **options):
         assert set(options) <= {"tatham"}, "options incorrectes"
@@ -32,16 +31,16 @@ class Game:
         output += sideItems(
             w,
             h,
-            self.__data.top,
-            self.__data.right,
-            self.__data.bottom,
-            self.__data.left,
+            list(self.__data.top),
+            list(self.__data.right),
+            list(self.__data.bottom),
+            list(self.__data.left),
             symbol = lambda item:str(item) if item != -1 else "",
             size=1
         )
 
         # solution
-        if self.__sol is not False:
+        if isinstance(self.__sol,list):
             path = " -- ".join(f"({j},{i})" for (i,j) in self.__sol) + ";"
             output.append("\\ifthenelse{\\showCor = 1}{")
             output.append("\\begin{scope}[shift={(0.5,"+str(h-0.5)+")}, yscale=-1]")
