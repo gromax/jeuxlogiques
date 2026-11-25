@@ -1,11 +1,10 @@
-from typing import List, Tuple, Union
 from modules.container.camping import Data
 from modules.solvers.camping import Solver
 from modules.tex.misc import list_to_showList
 
 class Camping:
     __data:Data
-    __sol:Union[Tuple[List[bool], List[int]], False]
+    __sol:tuple[list[bool], list[int]]|bool
 
     def __init__(self, **options):
         assert set(options) <= {"tatham"}, "options incorrectes"
@@ -36,7 +35,7 @@ class Camping:
         output.append("\\end{tikzpicture}")
         return "%\n".join(output)
 
-    def __trees_tex(self) -> List[str]:
+    def __trees_tex(self) -> list[str]:
         w = self.__data.width
         h = self.__data.height
         posTrees = {(index//w,index%w):"B" for index in self.__data.trees}
@@ -48,8 +47,8 @@ class Camping:
             macroname = "showCircleList"
         )
     
-    def __sol_tex(self) -> List[str]:
-        if self.__sol is False:
+    def __sol_tex(self) -> list[str]:
+        if not isinstance(self.__sol, tuple):
             return []
         w = self.__data.width
         h = self.__data.height
