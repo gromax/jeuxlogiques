@@ -1,11 +1,11 @@
-from typing import Dict, List, Tuple, Union
 from modules.container.slant import Data
 from ortools.sat.python import cp_model
+from modules.primitives.types import PAIRE
 
 class Solver:
     __width:int
     __height:int
-    __constraints:Dict[Tuple[int,int],int]
+    __constraints:dict[PAIRE,int]
 
     def __init__(self, data:Data):
         self.__width = data.width
@@ -23,7 +23,7 @@ class Solver:
         ns = [(i+di, j+dj) for di,dj in deltas]
         return [(ni,nj) for (ni,nj) in ns if 0 <= ni < 2*self.__height+1 and 0 <= nj < 2*self.__width+1]
 
-    def __desc_diag(self, i:int, j:int) -> List[Tuple[int,int]]:
+    def __desc_diag(self, i:int, j:int) -> list[PAIRE]:
         """
         (i,j): position d'un intersection
         renvoie les coordonnées de case en haut à gauche et en bas à droite
@@ -36,7 +36,7 @@ class Solver:
             out.append((i,j)) # bas droite
         return out
    
-    def __asc_diag(self, i:int, j:int) -> List[Tuple[int,int]]:
+    def __asc_diag(self, i:int, j:int) -> list[PAIRE]:
         """
         (i,j): position d'un intersection
         renvoie les coordonnées de case en haut à droite et en bas à gauche
@@ -49,7 +49,7 @@ class Solver:
             out.append((i-1,j)) # haut droit
         return out
 
-    def solve(self) -> Union[List[bool], False]:
+    def solve(self) -> list[bool]|bool:
         model = cp_model.CpModel()
 
         # -------------------------
@@ -59,7 +59,7 @@ class Solver:
         # valeur True pour un diag dans le sens montant
         for i in range(self.__height):
             for j in range(self.__width):
-                cell[i,j] = model.NewBoolVar(f"c_{i}_{j}")
+                cell[i,j] = model.new_bool_var(f"c_{i}_{j}")
         
         # -------------------------------
         # Prise en compte des contraintes
@@ -71,7 +71,7 @@ class Solver:
             cells_asc = [cell[ic,jc] for (ic,jc) in self.__asc_diag(i,j)]
             cells_desc = [cell[ic,jc] for (ic,jc) in self.__desc_diag(i,j)]
             k = len(cells_desc)
-            model.Add(sum(cells_asc) + k - sum(cells_desc) == v)
+            model.add(sum(cells_asc) + k - sum(cells_desc) == v)
         
         #---------------------------------------
         # le flux entre les lignes doit circuler
@@ -92,23 +92,23 @@ class Solver:
                     continue
                 n_mils = self.__neighbors_mils(i,j)
                 for (ni,nj) in n_mils:
-                    flux[i,j,ni,nj] = model.NewIntVar(0, N, f"flux_{i}_{j}_{ni}_{nj}")
+                    flux[i,j,ni,nj] = model.new_int_var(0, N, f"flux_{i}_{j}_{ni}_{nj}")
                     # flux seulement si segment le permet
                     # calcul de la cellule correspondante
                     ic = (i+ni)//4
                     jc = (j+nj)//4
                     # passe si la cellule est dans le même sens
                     if (ni-i)*(nj-j)<0: # ascendant
-                        model.Add(flux[i,j,ni,nj] <= N * cell[ic,jc])
+                        model.add(flux[i,j,ni,nj] <= N * cell[ic,jc])
                     else:
-                        model.Add(flux[i,j,ni,nj] <= N * cell[ic,jc].Not())
+                        model.add(flux[i,j,ni,nj] <= N * cell[ic,jc].Not())
         # on ajoute un flux venant d'une cellule r qui communique avec tous les milieux de bords
         for i in range(1,2*self.__height+1,2):
-            flux[-1,-1,i,0] = model.NewIntVar(0, N, f"flux_root_{i}_{0}")
-            flux[-1,-1,i,2*self.__width] = model.NewIntVar(0, N, f"flux_root_{i}_{2*self.__width}")
+            flux[-1,-1,i,0] = model.new_int_var(0, N, f"flux_root_{i}_{0}")
+            flux[-1,-1,i,2*self.__width] = model.new_int_var(0, N, f"flux_root_{i}_{2*self.__width}")
         for j in range(1,2*self.__width+1,2):
-            flux[-1,-1,0,j] = model.NewIntVar(0, N, f"flux_root_{0}_{j}")
-            flux[-1,-1,2*self.__height,j] = model.NewIntVar(0, N, f"flux_root_{2*self.__height}_{j}")
+            flux[-1,-1,0,j] = model.new_int_var(0, N, f"flux_root_{0}_{j}")
+            flux[-1,-1,2*self.__height,j] = model.new_int_var(0, N, f"flux_root_{2*self.__height}_{j}")
 
 
         # -------------------------
@@ -132,11 +132,10 @@ class Solver:
 
                 incoming_sum = sum(incoming)
                 outgoing_sum = sum(outgoing)
-                model.Add(incoming_sum - outgoing_sum == 1)
+                model.add(incoming_sum - outgoing_sum == 1)
 
-        model.Add(sum(out_root) == N-1)
+        model.add(sum(out_root) == N-1)
 
-        
         # -------------------------
         # solve
         # -------------------------
