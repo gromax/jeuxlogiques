@@ -165,7 +165,15 @@ def list_command_raw(width:int, height:int, in_L:list, **options) -> List[str]:
     return output
 
 
-def sideItems(width:int, height:int, top:List[Any], right:List[Any], bottom:List[Any], left:List[Any], **options) -> List[str]:
+def sideItems(
+    width:int,
+    height:int,
+    top:List[Any]|tuple[Any,...],
+    right:List[Any]|tuple[Any,...],
+    bottom:List[Any]|tuple[Any,...],
+    left:List[Any]|tuple[Any,...],
+    **options
+    ) -> List[str]:
     assert set(options) <= {"symbol", "size"}
     symbol = options.get("symbol", lambda item:str(item))
     size = options.get("size", 1)
