@@ -1,5 +1,14 @@
 import sys
 
+def exec_game(G):
+    chaine = sys.argv[2]
+    if chaine.startswith("http"):
+        url = chaine.split(":",1)[1].strip() if ":" in chaine else ""
+        grid = G(url=url)
+    else:
+        grid = G(tatham=chaine)
+    print(grid.tex())
+
 if len(sys.argv) <= 2:
     print("Vous disposez des commandes :")
     print('adjacent "<-- code -->"')
@@ -12,14 +21,14 @@ if len(sys.argv) <= 2:
     print('nurikabe "<-- url ou code -->"')
     print('palisade <-- code -->')
     print('pearl <-- code -->')
-    print("slant <-- code -->")
+    print("slant <-- url ou code -->")
     print("stitches <-- code -->")
     print('techtonic "<-- code -->"')
     print('thermometres "<-- url ou code -->"')
     print('towers "<-- url ou code -->"')
     print('tracks "<-- code -->"')
     print('undead "<-- code -->"')
-    print('unequal "<-- code -->"')
+    print('unequal "<-- url ou code -->"')
     print('yingyang "<-- url ou code -->"')
     print('--------------')
     print('grid <-- filename -->')
@@ -52,22 +61,10 @@ elif com == "loopy":
     print(t.tex())
 elif com == "norinori":
     from modules.jeux.norinori import Game
-    chaine = sys.argv[2]
-    if chaine.startswith("http"):
-        url = chaine.split(":",1)[1].strip() if ":" in chaine else ""
-        grid = Game(url=url)
-    else:
-        grid = Game(tatham=chaine)
-    print(grid.tex())
+    exec_game(Game)
 elif com == "nurikabe":
-    from modules.jeux.nurikabe import Nurikabe
-    chaine = sys.argv[2]
-    if chaine.startswith("http"):
-        url = chaine.split(":",1)[1].strip() if ":" in chaine else ""
-        grid = Nurikabe(url=url)
-    else:
-        grid = Nurikabe(tatham=chaine)
-    print(grid.tex())
+    from modules.jeux.nurikabe import Game
+    exec_game(Game)
 elif com == "palisade":
     from modules.jeux.palisade import Palisade
     grid = Palisade(tatham = sys.argv[2])
@@ -77,40 +74,21 @@ elif com == "pearl":
     grid = Game(tatham = sys.argv[2])
     print(grid.tex())
 elif com == "slant":
-    from modules.jeux.slant import Slant
-    s = Slant(tatham = sys.argv[2])
-    print(s.tex())
+    from modules.jeux.slant import Game
+    exec_game(Game)
 elif com == "stitches":
     from modules.jeux.stitches import Game
-    chaine = sys.argv[2]
-    if chaine.startswith("http"):
-        url = chaine.split(":",1)[1].strip() if ":" in chaine else ""
-        grid = Game(url=url)
-    else:
-        grid = Game(tatham=chaine)
-    print(grid.tex())
+    exec_game(Game)
 elif com == "techtonic":
     from modules.jeux.techtonic import Techtonic
     t = Techtonic(tatham=sys.argv[2])
     print(t.tex())
 elif com == "thermometres":
-    from modules.jeux.thermometres import Thermometres
-    chaine = sys.argv[2]
-    if chaine.startswith("http"):
-        url = chaine.split(":",1)[1].strip() if ":" in chaine else ""
-        grid = Thermometres(url=url)
-    else:
-        grid = Thermometres(tatham=chaine)
-    print(grid.tex())
+    from modules.jeux.thermometres import Game
+    exec_game(Game)
 elif com == "towers":
     from modules.jeux.towers import Game
-    chaine = sys.argv[2]
-    if chaine.startswith("http"):
-        url = chaine.split(":",1)[1].strip() if ":" in chaine else ""
-        grid = Game(url=url)
-    else:
-        grid = Game(tatham=chaine)
-    print(grid.tex())
+    exec_game(Game)
 elif com == "tracks":
     from modules.jeux.tracks import Game
     chaine = sys.argv[2]
@@ -121,18 +99,11 @@ elif com == "undead":
     u = Undead(tatham=sys.argv[2])
     print(u.tex())
 elif com == "unequal":
-    from modules.jeux.unequal import Unequal
-    u = Unequal(tatham = sys.argv[2])
-    print(u.tex())
+    from modules.jeux.unequal import Game
+    exec_game(Game)
 elif com == "yingyang":
-    from modules.jeux.yingyang import Yingyang
-    chaine = sys.argv[2]
-    if chaine.startswith("html"):
-        url = chaine.split(":",1)[1].strip() if ":" in chaine else ""
-        grid = Yingyang(url=url)
-    else:
-        grid = Yingyang(tatham=chaine)
-    print(grid.tex())
+    from modules.jeux.yingyang import Game
+    exec_game(Game)
 elif com == "grid":
     from modules.primitives.zones import Zones
     filename = sys.argv[2]
