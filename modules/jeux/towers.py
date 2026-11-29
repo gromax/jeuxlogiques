@@ -1,20 +1,22 @@
-from typing import List
-
 from modules.container.towers import Data
 from modules.tathamdecoder.towers import decoder
 from modules.solvers.towers import Solver
 from modules.tex.misc import list_to_showList, sideItems
-from typing import List, Union
+from modules.htmldecoder.towers import decode_html
 
-class Towers:
+class Game:
     __data:Data
-    __sol:Union[List[int], False]
+    __sol:list[int]|bool
 
     def __init__(self, **options):
-        assert set(options) <= {"tatham"}, "options incorrectes"
-        # pour l'instant seulement avec tatham
-        assert "tatham" in options
-        self.__data = decoder(options["tatham"])
+        assert set(options) <= {"url", "tatham"}, "options incorrectes"
+        # pour l'instant seulement avec internet
+        if "url" in options:
+            self.__data = decode_html(options["url"])
+        elif "tatham" in options:
+            self.__data = decoder(options["tatham"])
+        else:
+            raise ValueError("Aucun paramètre valide")
         solver = Solver(self.__data)
         self.__sol = solver.solve()
 
@@ -48,7 +50,7 @@ class Towers:
             size = 1.5
         )
 
-        if self.__sol is not False:
+        if not isinstance(self.__sol, bool):
             output += list_to_showList(
                 S,
                 S,

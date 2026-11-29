@@ -16,7 +16,7 @@ if len(sys.argv) <= 2:
     print("stitches <-- code -->")
     print('techtonic "<-- code -->"')
     print('thermometres "<-- url ou code -->"')
-    print('towers "<-- code -->"')
+    print('towers "<-- url ou code -->"')
     print('tracks "<-- code -->"')
     print('undead "<-- code -->"')
     print('unequal "<-- code -->"')
@@ -103,10 +103,14 @@ elif com == "thermometres":
         grid = Thermometres(tatham=chaine)
     print(grid.tex())
 elif com == "towers":
-    from modules.jeux.towers import Towers
+    from modules.jeux.towers import Game
     chaine = sys.argv[2]
-    t = Towers(tatham = chaine)
-    print(t.tex())
+    if chaine.startswith("http"):
+        url = chaine.split(":",1)[1].strip() if ":" in chaine else ""
+        grid = Game(url=url)
+    else:
+        grid = Game(tatham=chaine)
+    print(grid.tex())
 elif com == "tracks":
     from modules.jeux.tracks import Game
     chaine = sys.argv[2]
