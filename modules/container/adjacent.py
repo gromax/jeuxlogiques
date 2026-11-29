@@ -1,12 +1,11 @@
-from typing import List, Tuple, Dict
 from modules.primitives.direction import Direction
-
+from modules.primitives.types import PAIRE
 class Data:
     """
     Contient les informations de jeu
     """
-    knowns:Dict[Tuple[int,int],int]
-    constraints:Dict[Tuple[int,int,Direction],bool]
+    knowns:dict[PAIRE,int]
+    constraints:dict[tuple[int,int,Direction],bool]
     __size:int
     __game_id:str
 
@@ -14,8 +13,8 @@ class Data:
         self,
         game_id:str,
         size:int,
-        knowns:List[Tuple[int,int,int]],
-        constraints:Dict[Tuple[int,int,Direction],bool]
+        knowns:dict[PAIRE, int],
+        constraints:dict[tuple[int,int,Direction],bool]
     ):
         self.__game_id = game_id
         self.__size = size
