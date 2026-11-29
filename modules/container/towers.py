@@ -4,8 +4,8 @@ class Data:
     """
     Contient les informations de jeu
     """
-    __knowns:Dict[Tuple[int,int],int]
-    __clues:Tuple[int]
+    __knowns:dict[tuple[int,int], int]
+    __clues:tuple[int, ...]
     __size:int
 
     def __init__(
@@ -63,25 +63,25 @@ class Data:
         return "," + "".join(cars)
 
     @property
-    def top(self) -> Tuple[int]:
+    def top(self) -> tuple[int, ...]:
         return self.__clues[:self.__size]
     
     @property
-    def bottom(self) -> Tuple[int]:
+    def bottom(self) -> tuple[int, ...]:
         return self.__clues[self.__size:2*self.__size]
 
     @property
-    def left(self) -> Tuple[int]:
+    def left(self) -> tuple[int, ...]:
         return self.__clues[2*self.__size:3*self.__size]
 
     @property
-    def right(self) -> Tuple[int]:
+    def right(self) -> tuple[int, ...]:
         return self.__clues[3*self.__size:]
 
     @property
-    def knowns(self) -> Dict[Tuple[int,int], int]:
+    def knowns(self) -> dict[tuple[int,int], int]:
         return self.__knowns
     
     @property
-    def clues(self) -> Tuple[int]:
+    def clues(self) -> tuple[int, ...]:
         return self.__clues

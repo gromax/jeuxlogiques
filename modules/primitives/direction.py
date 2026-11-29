@@ -1,6 +1,7 @@
-from typing import Tuple, List
 from enum import Enum
 import re
+
+from modules.primitives.types import PAIRE, LiPAIRES, TuPAIRES
 
 class Direction(Enum):
     UP = "U"
@@ -8,7 +9,7 @@ class Direction(Enum):
     DOWN = "D"
     LEFT = "L"
 
-    def delta(self) -> Tuple[int,int]:
+    def delta(self) -> PAIRE:
         if self == Direction.UP:
             return (-1,0)
         if self == Direction.DOWN:
@@ -77,7 +78,7 @@ class Direction(Enum):
         return (i+di)*width + (j+dj)
 
     @classmethod
-    def path_to_str(cls, coords:List[Tuple[int,int]]) -> str:
+    def path_to_str(cls, coords:LiPAIRES|TuPAIRES) -> str:
         n = len(coords)
         if n <= 1:
             return ""
@@ -110,7 +111,7 @@ class Direction(Enum):
         return "".join(moves_str)
 
     @classmethod
-    def str_to_path(cls, path:str) -> List[Tuple[int,int]]:
+    def str_to_path(cls, path:str) -> LiPAIRES:
         step_pattern = r'([UDLR])([a-z]*)'
         steps_str = re.findall(step_pattern, path)
         out =  []

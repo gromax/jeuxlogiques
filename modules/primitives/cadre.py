@@ -1,4 +1,4 @@
-from typing import List, Tuple
+from typing import List
 from modules.primitives.coord import Coord
 from modules.primitives.segment import Segment
 
@@ -101,6 +101,7 @@ class Cadre:
             if inext == -1:
                 paths.append(current_path)
                 current_path = None
+                continue
             current_path.append(segs.pop(inext).end)
             if current_path[-1] == current_path[0]:
                 paths.append(current_path)
