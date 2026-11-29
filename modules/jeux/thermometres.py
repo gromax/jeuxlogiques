@@ -5,7 +5,7 @@ from modules.tex.misc import sideItems, list_to_showList
 from primitives.types import PAIRE
 
 
-class Thermometres:
+class Game:
     """
     Grille de jeu pour unequal
     """
