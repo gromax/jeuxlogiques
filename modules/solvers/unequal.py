@@ -1,45 +1,43 @@
-from typing import List, Tuple
 from modules.primitives.direction import Direction
 from ortools.sat.python import cp_model
+from modules.primitives.types import PAIRE
+from modules.container.unequal import Data
 
 class Solver:
-    S:int # taille
-    constraints:List[Tuple[int,int,Direction]] # forme i,j,dir (parmi UDLR)
-    knowns:List[Tuple[int,int,int]] # forme i,j,value
+    __data:Data
 
-    def __init__(self, size:int, constraints:List[Tuple[int,int,str]], knowns:List[Tuple[int,int,int]]):
-        self.S = size
-        self.knowns = knowns
-        self.constraints = constraints
+    def __init__(self, data:Data):
+        self.__data = data
 
-    def solve(self):
+    def solve(self) -> list[int]|bool:
         model = cp_model.CpModel()
-
+        knowns = self.__data.knowns
+        size = self.__data.size
+        constraints = self.__data.constraints
         # -------------------------
         # cellules
         # -------------------------
 
         c = {}
-        for i in range(self.S):
-            for j in range(self.S):
-                c[i,j] = model.NewIntVar(1, self.S, f"c_{i}_{j}")
+        for i in range(size):
+            for j in range(size):
+                c[i,j] = model.new_int_var(1, size, f"c_{i}_{j}")
 
         # valeurs connues
-        for i,j,k in self.knowns:
-            model.Add(c[i,j] == k)
+        
+        for i,j in knowns:
+            model.add(c[i,j] == knowns[i,j])
 
         # valeurs différentes
-        for i in range(self.S):
-            model.AddAllDifferent([c[i,j] for j in range(self.S)])
-            model.AddAllDifferent([c[j,i] for j in range(self.S)])
+        for i in range(size):
+            model.add_all_different([c[i,j] for j in range(size)])
+            model.add_all_different([c[j,i] for j in range(size)])
 
         # -------------------------
         # contraintes
         # -------------------------
-        for i, j, d in self.constraints:
-            di, dj = d.delta()
-            ni, nj = i+di, j+dj
-            model.Add(c[i,j] > c[ni,nj])
+        for ((i1, j1), (i2,j2)) in constraints:
+            model.add(c[i1,j1] > c[i2,j2])
 
         # -------------------------
         # solve
@@ -52,5 +50,5 @@ class Solver:
         if status == cp_model.INFEASIBLE:
             print("Insoluble !!")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
-            return [[solver.Value(c[i,j]) for j in range(self.S)] for i in range(self.S)]
+            return [solver.Value(c[index//size, index%size]) for index in range(size**2)]
         return False
