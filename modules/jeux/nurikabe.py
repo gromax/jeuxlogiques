@@ -1,12 +1,11 @@
-from typing import List, Union
 from modules.htmldecoder.nurikabe import decode_html
 from modules.container.nurikabe import Data
 from modules.solvers.nurikabe import Solver
 from modules.tex.misc import list_to_showList
 
-class Nurikabe:
+class Game:
     __data:Data
-    __sol:Union[List[bool], False]
+    __sol:list[bool]|bool
 
     def __init__(self, **options):
         assert set(options) <= {"url", "tatham"}, "options incorrectes"
@@ -23,14 +22,14 @@ class Nurikabe:
         h = self.__data.height
         output = [
             "% nurikabe",
-            f"% {self.__game_id}",
+            f"% {self.__data.game_id}",
             "\\begin{tikzpicture}[scale=1]",
             "\\draw[line width=1pt] (0,0) rectangle (" + str(w) + ", " + str(h) + ");",
             "\\draw[line width=.5pt] (0,0) grid[step=1] (" + str(w) + ", " + str(h) + ");"
         ]
 
         # solution
-        if self.__sol is not False:
+        if isinstance(self.__sol, list):
             output += list_to_showList(
                 w,
                 h,
