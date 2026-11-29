@@ -1,14 +1,14 @@
-from typing import List, Union
 from modules.tex.misc import list_to_showList
 from modules.container.bridges import Data
 from modules.solvers.bridges import Solver
+from modules.primitives.types import PAIRE
 
 class Bridges:
     """
     Grille de jeu pour bridges
     """
     __data:Data
-    __sol:Union[List[int], False]
+    __sol:dict[PAIRE,int]|bool
 
     def __init__(self, **options):
         assert set(options) <= {"tatham"}, "options incorrectes"
@@ -45,7 +45,7 @@ class Bridges:
             "\\end{scope}"
         ]
         # affichage de la correction
-        if self.__sol is not None:
+        if isinstance(self.__sol, dict):
             list_str = ",".join([f"{index1//w}/{index1%w}/{index2//w}/{index2%w}/{v}" for (index1,index2),v in self.__sol.items() if v > 0])
             output += [
                 "\\ifthenelse{\\showCor = 1}{",

@@ -1,7 +1,6 @@
-from typing import Union, Tuple, Dict
 from modules.container.bridges import Data
-
 from ortools.sat.python import cp_model
+from modules.primitives.types import PAIRE
 
 class Solver:
     __data:Data
@@ -9,7 +8,7 @@ class Solver:
     def __init__(self, data:Data):
         self.__data = data
 
-    def solve(self) -> Union[Dict[Tuple[int,int], int], False]:
+    def solve(self) -> dict[PAIRE, int]|bool:
         """
         Cherche la grille solution.
         Renvoie un dictionnaire :
@@ -32,17 +31,17 @@ class Solver:
         cList = self.__data.connexions
 
         for i1,j1,i2,j2 in cList:
-            v = model.NewIntVar(0, self.__data.max_bridges, f"c_value_({i1},{j1})--({i2},{j2})")
-            b = model.NewBoolVar(f"c_exists_({i1},{j1})--({i2},{j2})")
+            v = model.new_int_var(0, self.__data.max_bridges, f"c_value_({i1},{j1})--({i2},{j2})")
+            b = model.new_bool_var(f"c_exists_({i1},{j1})--({i2},{j2})")
             connexion_value[(i1,j1,i2,j2)] = v
             connexion_exists[(i1,j1,i2,j2)] = b
-            model.Add(v >= 0).OnlyEnforceIf(b)
-            model.Add(v == 0).OnlyEnforceIf(b.Not())
+            model.add(v >= 0).OnlyEnforceIf(b)
+            model.add(v == 0).OnlyEnforceIf(b.Not())
             bridges_from_island[i1,j1].append(v)
             bridges_from_island[i2,j2].append(v)
         
         for (i,j),k in islands.items():
-            model.Add(sum(bridges_from_island[i,j])==k)
+            model.add(sum(bridges_from_island[i,j])==k)
         
         # -------------------------
         # interdire les croisements de ponts
@@ -62,7 +61,7 @@ class Solver:
                     # croisement, il faut empêcher que les deux soient vrais
                     b1 = connexion_exists[i1,j1,i2,j2]
                     b2 = connexion_exists[i3,j3,i4,j4]
-                    model.AddBoolOr([b1.Not(), b2.Not()])
+                    model.add_bool_or([b1.Not(), b2.Not()])
         
 
         # -------------------------
@@ -74,11 +73,11 @@ class Solver:
 
         for (i1,j1) in islands:
             for (i2,j2) in neighbors[i1,j1]:
-                flux[i1,j1,i2,j2] = model.NewIntVar(0, N-1, f"flux_({i1},{j1})->({i2},{j2})")
+                flux[i1,j1,i2,j2] = model.new_int_var(0, N-1, f"flux_({i1},{j1})->({i2},{j2})")
                 # flux seulement si connecté
                 adress_bridge = (i1,j1,i2,j2) if i1 < i2 or j1 < j2 else (i2,j2,i1,j1)
                 b = connexion_exists[adress_bridge]
-                model.Add(flux[i1,j1,i2,j2] <= N * b)
+                model.add(flux[i1,j1,i2,j2] <= N * b)
 
         # île root sera la première
         iRoot, jRoot = list(islands.keys())[0]
@@ -96,11 +95,11 @@ class Solver:
                 outgoing.append(flux[i1,j1,i2,j2])
 
             if (i1,j1)==(iRoot,jRoot):
-                model.Add(sum(incoming) == 0)
-                model.Add(sum(outgoing) == N - 1)
+                model.add(sum(incoming) == 0)
+                model.add(sum(outgoing) == N - 1)
             else:
                 bilan = sum(incoming) - sum(outgoing)
-                model.Add(bilan == 1)
+                model.add(bilan == 1)
         
         # -------------------------
         # solve

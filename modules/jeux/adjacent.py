@@ -1,4 +1,3 @@
-from typing import List, Union
 from modules.primitives.direction import Direction
 from modules.solvers.adjacent import Solver
 from modules.tex.misc import list_to_showList
@@ -9,7 +8,7 @@ class Adjacent:
     Grille de jeu pour unequal
     """
     __data:Data
-    __sol:Union[List[int], False]
+    __sol:list[int]|bool
 
     def __init__(self, **options):
         assert set(options) <= {"tatham"}, "options incorrectes"
@@ -19,7 +18,7 @@ class Adjacent:
         solver = Solver(self.__data)
         self.__sol = solver.solve()
 
-    def __adj_symbols(self) -> List[str]:
+    def __adj_symbols(self) -> list[str]:
         output = []
         # seulement les Right et Down (car en doublons)
         for (iline,icol,d), b in self.__data.constraints.items():
@@ -53,7 +52,7 @@ class Adjacent:
         output += list_to_showList(S, S, self.__data.knowns,
             size = 1.5
         )
-        if self.__sol is not False:
+        if not isinstance(self.__sol, bool):
             output += list_to_showList(S, S, self.__sol,
                 size = 1.5,
                 cor = True

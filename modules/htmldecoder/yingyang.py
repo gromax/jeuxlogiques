@@ -3,7 +3,6 @@ Décodeur pour le site fr.puzzle-yin-yang.com
 """
 
 import re
-from typing import List
 from playwright.sync_api import sync_playwright
 from modules.container.yingyang import Data
 
@@ -37,7 +36,7 @@ def decode_html(url_complement:str) -> Data:
             clues[iline,icol] = False
     return Data(size, size, clues)
     
-def __decode(html:str) -> List[int]:
+def __decode(html:str) -> list[int]:
     """
     Décode le code html pour extraire le jeu
     """
