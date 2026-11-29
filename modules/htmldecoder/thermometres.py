@@ -3,17 +3,18 @@ Décodeur pour le site fr.puzzle-yin-yang.com
 """
 
 import re
-from typing import List, Tuple, Dict
 from playwright.sync_api import sync_playwright
 from modules.container.thermometres import Data
 from modules.primitives.direction import Direction
+from modules.primitives.types import TuPAIRES as THERMO
 
-CONNEXIONS:Dict[str,List[Direction]] = {
+CONNEXIONS:dict[str, list[Direction]] = {
     'start': [Direction.UP],
     'end': [Direction.UP],
     'straight':[Direction.UP, Direction.DOWN],
     'curve':[Direction.UP, Direction.RIGHT]
 }
+
 
 URL = "https://fr.puzzle-thermometers.com/"
 
@@ -42,7 +43,7 @@ def __decode( html:str) -> Data:
     return Data(size, size, thermos, clues)
 
 
-def __decode_thermos(html:str) -> Tuple[int, List[int]]:
+def __decode_thermos(html:str) -> tuple[int, tuple[THERMO,...]]:
     """
     Décode le code html pour extraire le jeu
     """
@@ -55,22 +56,24 @@ def __decode_thermos(html:str) -> Tuple[int, List[int]]:
     content = {(index//size,index%size): brut_content[index][:2] for index in range(size**2)}
     starts = [(i,j) for (i,j) in content if content[i,j][1] == "start"]
     
-    thermos = []
+    thermos:list[THERMO] = []
     for starti, startj in starts:
         thermo = [(starti,startj)]
-        thermos.append(thermo)
         while content[thermo[-1]][1] != "end":
             i,j = thermo[-1]
             r, t = content[i,j]
-            conns:List[Direction] = CONNEXIONS[t]
+            conns:list[Direction] = CONNEXIONS[t]
             for _ in range(r):
                 conns = [c.rotate_right() for c in conns]
-            neighbors = [(i+di, j+dj) for (di,dj) in [c.delta() for c in conns] if (i+di,j+dj) not in thermo]
+            neighbors:list[tuple[int,int]] = [
+                (i+di, j+dj) for (di,dj) in [c.delta() for c in conns] if (i+di,j+dj) not in thermo
+            ]
             assert len(neighbors) == 1
             thermo.append(neighbors[0])
-    return size, thermos
+        thermos.append(tuple(thermo))
+    return size, tuple(thermos)
 
-def __decode_clues(html:str) -> List[int]:
+def __decode_clues(html:str) -> list[int]:
     pattern = r'<div[^>]*class="cell\s*task\s*(?:v|h)[^>]*>([0-9]*)<'
     return [int(item) for item in re.findall(pattern, html)]
 

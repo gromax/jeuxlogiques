@@ -1,15 +1,16 @@
-from typing import List, Union, Dict, Tuple
 from modules.htmldecoder.thermometres import decode_html
 from modules.container.thermometres import Data
 from modules.solvers.thermometres import Solver
 from modules.tex.misc import sideItems, list_to_showList
+from primitives.types import PAIRE
+
 
 class Thermometres:
     """
     Grille de jeu pour unequal
     """
     __data:Data
-    __sol:Union[List[bool], False]
+    __sol:list[bool]|bool
 
     def __init__(self, **options):
         assert set(options) <= {"url", "tatham"}, "options incorrectes"
@@ -45,7 +46,7 @@ class Thermometres:
             size = 1.5,
         )
 
-        if self.__sol is not False:
+        if not isinstance(self.__sol, bool):
             output += list_to_showList(
                 W,
                 H,
@@ -70,7 +71,7 @@ class Thermometres:
         output.append("\\end{tikzpicture}")
         return "%\n".join(output)
     
-    def __thermo_grid(self) -> Dict[Tuple[int,int], str]:
+    def __thermo_grid(self) -> dict[PAIRE, str]:
         out = {}
         cas = {
             ( 0, 0,-1, 0):"S/0",

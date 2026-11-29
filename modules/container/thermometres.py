@@ -2,24 +2,24 @@ from typing import Tuple, List
 import re
 
 from modules.primitives.direction import Direction
-
+from modules.primitives.types import TuPAIRES as THERMO
 
 class Data:
     __width:int
     __height:int
-    __thermometres:Tuple[Tuple[Tuple[int,int]]]
-    __clues:Tuple[int]
+    __thermometres:tuple[tuple[tuple[int,int],...],...]
+    __clues:tuple[int,...]
 
     def __init__(
             self,
             width:int,
             height:int,
-            thermometres:List[List[Tuple[int,int]]],
+            thermometres:tuple[THERMO,...],
             clues:List[int],
         ):
         self.__width = width
         self.__height = height
-        self.__thermometres = tuple([tuple(item) for item in thermometres])
+        self.__thermometres = thermometres
         self.__clues = tuple(clues)
 
     @property
@@ -43,15 +43,15 @@ class Data:
         return f"{dims}:{"".join(thermos_str)}:{",".join(str(it) for it in self.__clues)}"
     
     @property
-    def thermometres(self) -> Tuple[Tuple[int]]:
+    def thermometres(self) -> tuple[THERMO,...]:
         return self.__thermometres
     
     @property
-    def top(self) -> Tuple[int]:
+    def top(self) -> tuple[int,...]:
         return self.__clues[:self.__width]
     
     @property
-    def right(self) -> Tuple[int]:
+    def right(self) -> tuple[int,...]:
         return self.__clues[self.__width:]
 
     @classmethod
@@ -66,7 +66,7 @@ class Data:
             height = width
         pattern = r'([0-9]*)>((?:[UDLR][a-z]*)+)'
         brut_content = [(int(start), path) for start, path in re.findall(pattern, thermos_str)]
-        thermos = []
+        thermos:List[THERMO] = []
         for start, path in brut_content:
             i, j = start//width, start%width
             didjs = Direction.str_to_path(path)
@@ -78,6 +78,6 @@ class Data:
                     i += diStep
                     j += djStep
                     t.append((i,j))
-            thermos.append(t)
+            thermos.append(tuple(t))
         clues = [int(it) for it in clues_str.split(',')]
-        return Data(width, height, thermos, clues)
+        return Data(width, height, tuple(thermos), clues)
