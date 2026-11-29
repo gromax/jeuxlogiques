@@ -1,17 +1,21 @@
-from typing import List, Union
 from modules.container.slant import Data
 from modules.solvers.slant import Solver
 from modules.tex.misc import list_to_showList
+from modules.htmldecoder.slant import decode_html
 
-class Slant:
+class Game:
     __data:Data
-    __sol: Union[List[bool], False]
+    __sol: list[bool]|bool
 
     def __init__(self, **options):
-        assert set(options) <= {"tatham"}, "options incorrectes"
-        # pour l'instant seulement avec tatham
-        assert "tatham" in options
-        self.__data = Data.decode(options['tatham'])
+        assert set(options) <= {"url", "tatham"}, "options incorrectes"
+        # pour l'instant seulement avec internet
+        if "url" in options:
+            self.__data = decode_html(options["url"])
+        elif "tatham" in options:
+            self.__data = Data.decode(options["tatham"])
+        else:
+            raise ValueError("Aucun paramètre valide")
         solver = Solver(self.__data)
         self.__sol = solver.solve()
 
@@ -26,7 +30,7 @@ class Slant:
             "\\draw[line width=0.5pt] (0,0) grid[step=1] (" + str(self.__data.width) + ", " + str(self.__data.height) + ");"
         ]
 
-        if self.__sol is not False:
+        if isinstance(self.__sol, list):
             output += list_to_showList(
                 self.__data.width,
                 self.__data.height,
