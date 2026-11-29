@@ -3,7 +3,7 @@ from modules.container.yingyang import Data
 from modules.solvers.yingyang import Solver
 from modules.tex.misc import list_to_showList
 
-class Yingyang:
+class Game:
     __data:Data
     __sol:dict[tuple[int,int], bool]|bool
     def __init__(self, **options):
