@@ -22,6 +22,7 @@ if len(sys.argv) <= 2:
     print('palisade <-- code -->')
     print('pearl <-- code -->')
     print("slant <-- url ou code -->")
+    print("square <-- url ou code -->")
     print("stitches <-- code -->")
     print('techtonic "<-- code -->"')
     print('thermometres "<-- url ou code -->"')
@@ -75,6 +76,9 @@ elif com == "pearl":
     print(grid.tex())
 elif com == "slant":
     from modules.jeux.slant import Game
+    exec_game(Game)
+elif com == "square":
+    from modules.jeux.square import Game
     exec_game(Game)
 elif com == "stitches":
     from modules.jeux.stitches import Game
