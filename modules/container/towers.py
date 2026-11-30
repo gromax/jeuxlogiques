@@ -1,18 +1,17 @@
-from typing import List, Tuple, Dict
-
+from modules.primitives.types import PAIRE
 class Data:
     """
     Contient les informations de jeu
     """
-    __knowns:dict[tuple[int,int], int]
+    __knowns:dict[PAIRE, int]
     __clues:tuple[int, ...]
     __size:int
 
     def __init__(
         self,
         size:int,
-        clues:List[int],
-        knowns:Dict[Tuple[int,int],int]
+        clues:list[int],
+        knowns:dict[PAIRE,int]
     ):
         self.__size = size
         self.__knowns = knowns

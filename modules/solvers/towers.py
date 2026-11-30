@@ -1,4 +1,3 @@
-from typing import List, Tuple, Dict, Union
 from ortools.sat.python import cp_model
 from modules.container.towers import Data
 
@@ -7,7 +6,7 @@ class Solver:
     def __init__(self, data:Data):
         self.data = data
 
-    def solve(self) -> Union[List[int], False]:
+    def solve(self) -> list[int]|bool:
         model = cp_model.CpModel()
         S = self.data.size
 
@@ -18,16 +17,16 @@ class Solver:
         c = {}
         for i in range(S):
             for j in range(S):
-                c[i,j] = model.NewIntVar(1, S, f"c_{i}_{j}")
+                c[i,j] = model.new_int_var(1, S, f"c_{i}_{j}")
 
         # valeurs connues
         for (i,j) in self.data.knowns:
-            model.Add(c[i,j] == self.data.knowns[i,j])
+            model.add(c[i,j] == self.data.knowns[i,j])
 
         # valeurs différentes
         for i in range(S):
-            model.AddAllDifferent([c[i,j] for j in range(S)])
-            model.AddAllDifferent([c[j,i] for j in range(S)])
+            model.add_all_different([c[i,j] for j in range(S)])
+            model.add_all_different([c[j,i] for j in range(S)])
 
         # -------------------------
         # contraintes
@@ -42,9 +41,9 @@ class Solver:
                 i2, j2 = index2//S, index2%S
                 if i2 != i and j2 != j:
                     continue
-                sup[i,j,i2,j2] = model.NewBoolVar(f"({i},{j})>({i2},{j2})")
-                model.Add(c[i,j] > c[i2,j2]).OnlyEnforceIf(sup[i,j,i2,j2])
-                model.Add(c[i,j] < c[i2,j2]).OnlyEnforceIf(sup[i,j,i2,j2].Not())
+                sup[i,j,i2,j2] = model.new_bool_var(f"({i},{j})>({i2},{j2})")
+                model.add(c[i,j] > c[i2,j2]).only_enforce_if(sup[i,j,i2,j2])
+                model.add(c[i,j] < c[i2,j2]).only_enforce_if(sup[i,j,i2,j2].Not())
 
         # créer pour chaque case et dans chaque direction une variable disant si elle est la plus grande dans cette direction
         # (starti, startj,di,dj) top, bottom, left, right
@@ -60,16 +59,16 @@ class Solver:
             for k in range(0,S):
                 i = starti + di*k
                 j = startj + dj*k
-                s = model.NewBoolVar(f"({i},{j})_seen_from_({starti-di},{startj-dj})")
+                s = model.new_bool_var(f"({i},{j})_seen_from_({starti-di},{startj-dj})")
                 if k == 0:
-                    model.Add(s == True)
+                    model.add(s == True)
                 else:
                     in_front_of_ij = [sup[i,j,i-m*di,j-m*dj] for m in range(1,k+1) ]
                     in_front_of_ij_not = [sup[i,j,i-m*di,j-m*dj].Not() for m in range(1,k+1) ]
-                    model.AddBoolAnd(in_front_of_ij).OnlyEnforceIf(s)
-                    model.AddBoolOr(in_front_of_ij_not).OnlyEnforceIf(s.Not())
+                    model.add_bool_and(in_front_of_ij).only_enforce_if(s)
+                    model.add_bool_or(in_front_of_ij_not).only_enforce_if(s.Not())
                 seens.append(s)
-            model.Add(sum(seens) == clue)
+            model.add(sum(seens) == clue)
 
         # -------------------------
         # solve
