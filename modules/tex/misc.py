@@ -143,19 +143,21 @@ def list_command_raw(width:int, height:int, in_L:list, **options) -> List[str]:
         varname: nom de la variable tex à utiliser dans les commandes. Par défaut \\item
         commands: liste de commandes tex à exécuter pour chaque item. Par défaut [";"]
     """
-    assert set(options) <= {"symbol", "cor", "varname", "commands"}
+    assert set(options) <= {"symbol", "cor", "varname", "commands", "xshift", "yshift"}
     if len(in_L) == 0:
         return []
     symbol = options.get('symbol', lambda item:str(item))
     cor = options.get('cor', False)
     var_name = options.get('varname','\\item')
     commands = options.get('commands', ["\\draw <coord> node[scale=1]{\\item};"])
+    xshift = options.get('xshift', 0.5)
+    yshift = options.get('yshift', 0.5)
     assert type(commands) == list
     out_L = ",".join(symbol(item) for item in in_L)
     output = []
     if cor:
         output.append("\\ifthenelse{\\showCor = 1}{")
-    output.append("\\begin{scope}[shift={(.5," + str(height -.5) +")},yscale=-1]")
+    output.append("\\begin{scope}[shift={(" + str(xshift) + ", " + str(height - yshift) +")},yscale=-1]")
     output.append("\\foreach " + var_name + " in {" + out_L +"}{")
     output += commands
     output.append("}")
