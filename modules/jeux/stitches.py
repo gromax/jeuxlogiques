@@ -51,8 +51,8 @@ class Game:
                 varname = '\\a/\\b/\\c/\\d',
                 symbol = lambda paire: f"{paire[0]%w}/{paire[0]//w}/{paire[1]%w}/{paire[1]//w}",
                 commands = [
-                    "\\draw[line width=4pt, blue] (\\a,\\b) -- (\\c,\\d);"
-                    "\\draw[line width=2pt, red, fill=white] (\\a,\\b) circle(.2) (\\c,\\d) circle(.2);"
+                    "\\draw[line width=4pt, red!50!black] (\\a,\\b) -- (\\c,\\d);"
+                    "\\draw[line width=2pt, red!50!black, fill=white] (\\a,\\b) circle(.2) (\\c,\\d) circle(.2);"
                 ]
             )
         
