@@ -3,13 +3,12 @@ Décodeur pour le site fr.puzzle-yin-yang.com
 """
 
 import re
-from typing import List, Tuple, Dict
 from playwright.sync_api import sync_playwright
 from modules.container.towers import Data
 from modules.primitives.direction import Direction
 from modules.primitives.types import PAIRE
 
-CONNEXIONS:Dict[str,List[Direction]] = {
+CONNEXIONS:dict[str,list[Direction]] = {
     'start': [Direction.UP],
     'end': [Direction.UP],
     'straight':[Direction.UP, Direction.DOWN],
@@ -56,7 +55,7 @@ def __decode_knowns(html:str) -> tuple[int, dict[PAIRE, int]]:
     return size, knowns
 
 
-def __decode_clues(html:str) -> List[int]:
+def __decode_clues(html:str) -> list[int]:
     pattern = r'<div\s*class="cell\s*task\s*task-(?P<side>top|bottom|left|right)[^>]*>\s*(?P<number>[0-9]*)\s*<\/div>'
     top = []
     bottom = []
