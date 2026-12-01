@@ -1,17 +1,18 @@
 from typing import Tuple, List, Dict
+from modules.primitives.types import PAIRE
 import re
 class Data:
     __width:int
     __height:int
-    __islands:Tuple[Tuple[int,int]]
+    __islands:tuple[PAIRE,...]
     __max_bridges:int
-    __cons:Tuple[Tuple[int,int,int,int]]
+    __cons:tuple[tuple[int,int,int,int]]
 
     def __init__(
             self,
             width:int,
             height:int,
-            islands:List[int],
+            islands:list[PAIRE],
             max_bridges:int
         ):
         self.__width = width
@@ -56,10 +57,10 @@ class Data:
         return f"{self.__width}x{self.height}m{self.__max_bridges}:{chaine}"
     
     @property
-    def islands(self) -> Tuple[Tuple[int,int]]:
+    def islands(self) -> tuple[PAIRE,...]:
         return self.__islands
     
-    def islands_as_dict(self) -> Dict[Tuple[int,int], int]:
+    def islands_as_dict(self) -> dict[PAIRE, int]:
         out = {}
         for index, value in self.__islands:
             i = index // self.__width

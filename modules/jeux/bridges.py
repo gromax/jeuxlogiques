@@ -1,9 +1,10 @@
 from modules.tex.misc import list_to_showList
 from modules.container.bridges import Data
 from modules.solvers.bridges import Solver
+from modules.htmldecoder.bridges import decode_html
 from modules.primitives.types import PAIRE
 
-class Bridges:
+class Game:
     """
     Grille de jeu pour bridges
     """
@@ -11,10 +12,13 @@ class Bridges:
     __sol:dict[PAIRE,int]|bool
 
     def __init__(self, **options):
-        assert set(options) <= {"tatham"}, "options incorrectes"
-        # pour l'instant seulement avec tatham
-        assert "tatham" in options
-        self.__data = Data.decode(options["tatham"])
+        assert set(options) <= {"url", "tatham"}, "options incorrectes"
+        if "url" in options:
+            self.__data = decode_html(options["url"])
+        elif "tatham" in options:
+            self.__data = Data.decode(options["tatham"])
+        else:
+            raise ValueError("Aucun paramètre valide")
         solver = Solver(self.__data)
         self.__sol = solver.solve()
 

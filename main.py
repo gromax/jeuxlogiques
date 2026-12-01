@@ -12,7 +12,7 @@ def exec_game(G):
 if len(sys.argv) <= 2:
     print("Vous disposez des commandes :")
     print('adjacent "<-- code -->"')
-    print("bridges <-- code -->")
+    print("bridges <-- url ou code -->")
     print('camping "<-- code -->"')
     print('galaxy <-- code -->')
     print("kenken <-- code -->")
@@ -41,9 +41,8 @@ if com == "adjacent":
     a = Adjacent(tatham=sys.argv[2])
     print(a.tex())
 elif com == "bridges" or com == "ponts":
-    from modules.jeux.bridges import Bridges
-    j = Bridges(tatham = sys.argv[2])
-    print(j.tex())
+    from modules.jeux.bridges import Game
+    exec_game(Game)
 elif com == "camping":
     from modules.jeux.camping import Camping
     grid = Camping(tatham=sys.argv[2])
