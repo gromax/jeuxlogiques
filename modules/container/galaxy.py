@@ -1,15 +1,15 @@
-from typing import Tuple, List
+from modules.primitives.types import PAIRE
 
 class Data:
     __height:int
     __width:int
-    __stars:Tuple[Tuple[int,int]]
+    __stars:tuple[PAIRE,...]
 
     def __init__(
             self,
             width:int,
             height:int,
-            stars:List[Tuple[int,int]]
+            stars:list[PAIRE]
         ):
         self.__width = width
         self.__height = height
@@ -41,7 +41,7 @@ class Data:
         return f"{self.__width}x{self.__height}:{''.join(letters)}"
     
     @property
-    def stars(self) -> Tuple[Tuple[int,int]]:
+    def stars(self) -> tuple[PAIRE, ...]:
         return self.__stars
     
     @classmethod

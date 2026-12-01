@@ -1,4 +1,3 @@
-from typing import Tuple, List
 import re
 
 from modules.primitives.direction import Direction
@@ -15,7 +14,7 @@ class Data:
             width:int,
             height:int,
             thermometres:tuple[THERMO,...],
-            clues:List[int],
+            clues:list[int],
         ):
         self.__width = width
         self.__height = height
@@ -66,7 +65,7 @@ class Data:
             height = width
         pattern = r'([0-9]*)>((?:[UDLR][a-z]*)+)'
         brut_content = [(int(start), path) for start, path in re.findall(pattern, thermos_str)]
-        thermos:List[THERMO] = []
+        thermos:list[THERMO] = []
         for start, path in brut_content:
             i, j = start//width, start%width
             didjs = Direction.str_to_path(path)

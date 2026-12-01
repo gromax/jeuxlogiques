@@ -1,17 +1,17 @@
-from typing import Tuple, List, Dict
 from modules.primitives.direction import Direction
+from modules.primitives.types import PAIRE
 
-Symbol = Tuple[Direction, Direction]
+Symbol = tuple[Direction, Direction]
 
 class Data:
     __width:int
     __height:int
-    __rails:dict[tuple[int,int], Symbol]
+    __rails:dict[PAIRE, Symbol]
     __clues:tuple[int,...]
-    __AB:tuple[int,int]
+    __AB:PAIRE
     __inout:tuple[str, ...]
 
-    TAGS:Dict[str,Symbol] = {
+    TAGS:dict[str,Symbol] = {
         "A" : (Direction.DOWN, Direction.UP), # Vertical
         "6" : (Direction.LEFT, Direction.UP), # coude L-U
         "C" : (Direction.LEFT, Direction.DOWN), # coude L-D
@@ -24,9 +24,9 @@ class Data:
             self,
             width:int,
             height:int,
-            rails:dict[tuple[int,int],Symbol],
-            clues:List[int],
-            AB:List[int]
+            rails:dict[PAIRE,Symbol],
+            clues:list[int],
+            AB:list[int]
         ):
         self.__width = width
         self.__height = height
@@ -48,7 +48,7 @@ class Data:
         return self.__height
 
     @property
-    def AB(self) -> Tuple[int,int]:
+    def AB(self) -> PAIRE:
         return self.__AB
 
     def __saut_to_car(self, saut:int) -> str:
@@ -93,7 +93,7 @@ class Data:
 
     
     @property
-    def rails(self) -> Dict[Tuple[int,int], Symbol]:
+    def rails(self) -> dict[PAIRE, Symbol]:
         return self.__rails.copy()
     
     @property

@@ -1,4 +1,3 @@
-from typing import Tuple, List, Dict
 from modules.primitives.types import PAIRE
 import re
 class Data:
@@ -92,7 +91,7 @@ class Data:
                 cons.append((i1,j1,i2,j2))
         self.__cons = tuple(cons)
 
-    def neighborhood(self) -> Dict[Tuple[int,int],List[Tuple[int,int]]]:
+    def neighborhood(self) -> dict[PAIRE,list[PAIRE]]:
         n = {(index//self.__width,index%self.__width):[] for index, _ in self.__islands}
         for i1,j1,i2,j2 in self.__cons:
             n[i1,j1].append((i2,j2))
@@ -100,7 +99,7 @@ class Data:
         return n
 
     @property
-    def connexions(self) -> Tuple[Tuple[int,int,int,int]]:
+    def connexions(self) -> tuple[tuple[int,int,int,int]]:
         return self.__cons
     
     @classmethod

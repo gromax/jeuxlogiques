@@ -1,19 +1,17 @@
-from typing import Tuple, List
-
 class Data:
     __width:int
     __height:int
-    __trees:Tuple[int]
-    __right:Tuple[int]
-    __top:Tuple[int]
+    __trees:tuple[int,...]
+    __right:tuple[int,...]
+    __top:tuple[int,...]
 
     def __init__(
             self,
             width:int,
             height:int,
-            trees:List[int],
-            right:List[int],
-            top:List[int]
+            trees:list[int],
+            right:list[int],
+            top:list[int]
         ):
         self.__width = width
         self.__height = height
@@ -51,15 +49,15 @@ class Data:
         return sizeStr + ":" + "".join(treesListStr) + "," + ",".join(cluesList)
     
     @property
-    def trees(self) -> Tuple[int]:
+    def trees(self) -> tuple[int,...]:
         return self.__trees
     
     @property
-    def top(self) -> Tuple[int]:
+    def top(self) -> tuple[int,...]:
         return self.__top
     
     @property
-    def right(self) -> Tuple[int]:
+    def right(self) -> tuple[int,...]:
         return self.__right
 
     @classmethod
@@ -69,9 +67,9 @@ class Data:
         """
         width:int
         height:int
-        trees:List[int]
-        right:List[int]
-        top:List[int]
+        trees:list[int]
+        right:list[int]
+        top:list[int]
 
         sizeStr, contentStr = game_id.split(':')
         if "x" in sizeStr:

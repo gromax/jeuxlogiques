@@ -1,4 +1,3 @@
-from typing import List
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 
@@ -38,6 +37,6 @@ class Data:
         return Data(z)
 
     @property
-    def zones(self) -> List[CellGroup]:
+    def zones(self) -> list[CellGroup]:
         _, _, z = self._zones.zones()
         return z

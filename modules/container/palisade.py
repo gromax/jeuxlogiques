@@ -1,17 +1,17 @@
-from typing import Tuple, Dict
+from modules.primitives.types import PAIRE
 
 class Data:
     __width:int
     __height:int
     __zoneSize:int
-    __clues:Dict[Tuple[int, int], int]
+    __clues:dict[PAIRE, int]
 
     def __init__(
             self,
             width:int,
             height:int,
             zoneSize:int,
-            clues:Dict[Tuple[int, int], int]
+            clues:dict[PAIRE, int]
         ):
         self.__width = width
         self.__height = height
@@ -50,7 +50,7 @@ class Data:
         return f"{self.__width}x{self.__height}b{self.__zoneSize}:{''.join(cluesStr)}"
     
     @property
-    def clues(self) -> Dict[Tuple[int, int], int]:
+    def clues(self) -> dict[PAIRE, int]:
         return self.__clues.copy()
 
     @classmethod

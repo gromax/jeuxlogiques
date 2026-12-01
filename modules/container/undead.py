@@ -1,4 +1,5 @@
-from typing import List, Tuple, Dict
+
+from modules.primitives.types import PAIRE
 
 class Data:
     """
@@ -6,21 +7,21 @@ class Data:
     """
     __width:int
     __height:int
-    __clues:Tuple[int]
+    __clues:tuple[int, ...]
     __ghosts:int
     __vampires:int
     __zombies:int
-    __mirrors:Dict[Tuple[int,int], bool]
+    __mirrors:dict[PAIRE, bool]
 
     def __init__(
         self,
         width:int,
         height:int,
-        clues:List[int],
+        clues:list[int],
         ghosts:int,
         vampires:int,
         zombies:int,
-        mirrors:Dict[Tuple[int,int], bool],
+        mirrors:dict[PAIRE, bool],
     ):
         """
         :param width: largeur du jeu
@@ -70,23 +71,23 @@ class Data:
         return f"{self.__width}x{self.__height}:{self.__ghosts},{self.__vampires},{self.__zombies},{''.join(mirrors)},{",".join(str(c) for c in self.__clues)}"
 
     @property
-    def top(self) -> Tuple[int]:
+    def top(self) -> tuple[int, ...]:
         return self.__clues[:self.__width]
 
     @property
-    def right(self) -> Tuple[int]:
+    def right(self) -> tuple[int, ...]:
         return self.__clues[self.__width:self.__width + self.__height]
 
     @property
-    def bottom(self) -> Tuple[int]:
+    def bottom(self) -> tuple[int, ...]:
         return self.__clues[self.__width + self.__height:2 * self.__width + self.__height][::-1]
 
     @property
-    def left(self) -> Tuple[int]:
+    def left(self) -> tuple[int, ...]:
         return self.__clues[2 * self.__width + self.__height:][::-1]
 
     @property
-    def mirrors(self) -> Dict[Tuple[int,int], bool]:
+    def mirrors(self) -> dict[PAIRE, bool]:
         return self.__mirrors.copy()
 
     @property
