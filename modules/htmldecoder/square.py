@@ -1,5 +1,5 @@
 """
-Décodeur pour le site fr.puzzle-yin-yang.com
+Décodeur pour le site fr.puzzle-square-jam.com
 """
 
 import re
