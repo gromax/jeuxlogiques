@@ -24,6 +24,10 @@ class Game:
         solver = Solver(self.__data)
         self.__sol = solver.solve()
 
+    @property
+    def game_id(self) -> str:
+        return self.__data.game_id
+
     def __ineq_symbol(self, constraint:CONSTRAINT) -> str:
         ((iline,icol),(iline2,icol2)) = constraint
         dline, dcol = (iline2-iline, icol2-icol)
