@@ -11,10 +11,12 @@ from modules.primitives.direction import Direction
 URL = "https://fr.puzzle-futoshiki.com/"
 
 SIZES = [
-    "futoshiki-5x5-normal",
-    "futoshiki-5x5-hard",
-    "futoshiki-7x7-normal",
-    "futoshiki-7x7-hard"
+    "futoshiki-5x5-easy/",
+    "futoshiki-5x5-normal/",
+    "futoshiki-5x5-hard/",
+    "futoshiki-7x7-easy/",
+    "futoshiki-7x7-normal/",
+    "futoshiki-7x7-hard/"
 ]
 
 DIRS = {
