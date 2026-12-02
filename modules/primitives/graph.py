@@ -1,11 +1,11 @@
-from typing import Dict, Hashable, List, Optional, Set, Tuple, Any
+from typing import Hashable
 
 class Graph:
     """
     classe de graphe non orienté
     """
 
-    __nodes:Dict[Hashable, Set[Hashable]]
+    __nodes:dict[Hashable, set[Hashable]]
 
     def __init__(self):
         self.__nodes = {}
@@ -53,14 +53,14 @@ class Graph:
             del self.__nodes[n]
         return len(to_del) > 0
     
-    def get_node_of_order_equal(self, n:int) -> Set[Hashable]:
+    def get_node_of_order_equal(self, n:int) -> set[Hashable]:
         """
         n: ordre demandé
         renvoie les noms des nœuds d'ordre n
         """
         return {lab for lab in self.__nodes if len(self.__nodes[lab]) == n}
 
-    def get_node_of_order_less(self, n:int) -> Set[Hashable]:
+    def get_node_of_order_less(self, n:int) -> set[Hashable]:
         """
         n: ordre demandé
         renvoie les noms des nœuds d'ordre <= n
@@ -77,7 +77,7 @@ class Graph:
             self.__nodes[lab].discard(label)
         del self.__nodes[label]
 
-    def remove_nodes(self, labels:List[Hashable]):
+    def remove_nodes(self, labels:list[Hashable]|set[Hashable]):
         """
         labels: liste des noms des nœuds à supprimer
         supprime les nœuds en ajustant les connexions
@@ -90,7 +90,7 @@ class Graph:
         le graph étant non orienté, il faut ajuster les connexions des nœuds connectés
         renvoie True s'il y avait au moins un nœud d'ordre 1, False sinon
         """
-        to_del = self.get_node_of_order(1)
+        to_del = self.get_node_of_order_equal(1)
         self.remove_nodes(to_del)
         return len(to_del) > 0
 

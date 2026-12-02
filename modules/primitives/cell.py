@@ -1,4 +1,5 @@
-from typing import Optional, Union, Set, List, Any, Tuple
+from __future__ import annotations
+from typing import Optional, Set, List, Any, Tuple
 
 class Cell:
     """
@@ -102,7 +103,7 @@ class Cell:
         else:
             self.__candidates = set(values)
 
-    def __eq__(self, other:Union[int, "Cell"]) -> bool:
+    def __eq__(self, other:object) -> bool:
         """
         renvoie True si self et other représentent la même valeur de cellule
          (même valeur actuelle, même valeur initiale, mêmes possibles)
@@ -110,6 +111,7 @@ class Cell:
         """
         if isinstance(other, int):
             return self.value == other
+        assert isinstance(other,Cell)
         return other.value == self.value
 
     @property
