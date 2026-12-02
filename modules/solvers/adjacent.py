@@ -1,67 +1,80 @@
-from typing import List, Union
 from modules.primitives.direction import Direction
 from ortools.sat.python import cp_model
 from modules.container.adjacent import Data
+from modules.primitives.types import PAIRE
 
 class Solver:
     data:Data # informations de jeu
     def __init__(self, data:Data):
         self.data = data
 
-    def __enforce_adj_constraint(self, model, c, i:int, j:int, down:bool):
+    def __enforce_adj_constraint(
+        self,
+        model:cp_model.CpModel,
+        c:dict[PAIRE,cp_model.IntVar],
+        i:int, j:int,
+        down:bool
+    ):
         tag = "down" if down else "right"
         (di, dj) = (1,0) if down else (0,1)
-        b1 = model.NewBoolVar(f"adj{i}_{j}_{tag}_1")
-        b2 = model.NewBoolVar(f"adj{i}_{j}_{tag}_2")
+        b1 = model.new_bool_var(f"adj{i}_{j}_{tag}_1")
+        b2 = model.new_bool_var(f"adj{i}_{j}_{tag}_2")
 
-        model.Add(c[i,j] - c[i+di,j+dj] == 1).OnlyEnforceIf(b1)
-        model.Add(c[i,j] - c[i+di,j+dj] != 1).OnlyEnforceIf(b1.Not())
+        model.add(c[i,j] - c[i+di,j+dj] == 1).only_enforce_if(b1)
+        model.add(c[i,j] - c[i+di,j+dj] != 1).only_enforce_if(b1.Not())
 
-        model.Add(c[i,j] - c[i+di,j+dj] == -1).OnlyEnforceIf(b2)
-        model.Add(c[i,j] - c[i+di,j+dj] != -1).OnlyEnforceIf(b2.Not())
+        model.add(c[i,j] - c[i+di,j+dj] == -1).only_enforce_if(b2)
+        model.add(c[i,j] - c[i+di,j+dj] != -1).only_enforce_if(b2.Not())
 
-        model.AddBoolOr([b1, b2])
+        model.add_bool_or([b1, b2])
 
-    def __enforce_not_adj_constraint(self, model, c, i:int, j:int, down:bool):
-        tag = "down" if down else "right"
+    def __enforce_not_adj_constraint(
+        self,
+        model:cp_model.CpModel,
+        c:dict[PAIRE,cp_model.IntVar],
+        i:int,
+        j:int,
+        down:bool
+    ):
         (di, dj) = (1,0) if down else (0,1)
-        model.Add(c[i,j] - c[i+di,j+dj] != 1)
-        model.Add(c[i,j] - c[i+di,j+dj] != -1)
+        model.add(c[i,j] - c[i+di,j+dj] != 1)
+        model.add(c[i,j] - c[i+di,j+dj] != -1)
 
-    def solve(self) -> Union[List[int], False]:
+    def solve(self) -> list[int]|bool:
         model = cp_model.CpModel()
         S = self.data.size
         # -------------------------
         # cellules
         # -------------------------
 
-        c = {}
+        c:dict[PAIRE,cp_model.IntVar] = {}
         for i in range(self.data.size):
             for j in range(S):
-                c[i,j] = model.NewIntVar(1, S, f"c_{i}_{j}")
+                c[i,j] = model.new_int_var(1, S, f"c_{i}_{j}")
 
         # valeurs connues
         for (i,j) in self.data.knowns:
-            model.Add(c[i,j] == self.data.knowns[i,j])
+            model.add(c[i,j] == self.data.knowns[i,j])
 
         # valeurs différentes
         for i in range(S):
-            model.AddAllDifferent([c[i,j] for j in range(S)])
-            model.AddAllDifferent([c[j,i] for j in range(S)])
+            model.add_all_different([c[i,j] for j in range(S)])
+            model.add_all_different([c[j,i] for j in range(S)])
 
         # -------------------------
         # contraintes
         # -------------------------
+        constraints = self.data.constraints_as_dict()
         for i in range(S-1):
             for j in range(S):
-                if self.data.constraints[i,j,Direction.DOWN]:
+                if constraints[i,j,Direction.DOWN]:
                     self.__enforce_adj_constraint(model, c, i, j, True)
                 else:
                     self.__enforce_not_adj_constraint(model, c, i, j, True)
                 
         for i in range(S):
             for j in range(S-1):
-                if self.data.constraints[i,j,Direction.RIGHT]:
+                if constraints[i,j,Direction.RIGHT]:
                     self.__enforce_adj_constraint(model, c, i, j, False)
                 else:
                     self.__enforce_not_adj_constraint(model, c, i, j, False)

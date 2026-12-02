@@ -2,8 +2,9 @@ from modules.primitives.direction import Direction
 from modules.solvers.adjacent import Solver
 from modules.tex.misc import list_to_showList
 from modules.container.adjacent import Data
+from modules.htmldecoder.adjacent import decode_html
 
-class Adjacent:
+class Game:
     """
     Grille de jeu pour unequal
     """
@@ -11,19 +12,25 @@ class Adjacent:
     __sol:list[int]|bool
 
     def __init__(self, **options):
-        assert set(options) <= {"tatham"}, "options incorrectes"
-        # pour l'instant seulement avec tatham
-        assert "tatham" in options
-        self.__data = Data.decode(options["tatham"])
+        assert set(options) <= {"url", "tatham"}, "options incorrectes"
+        # pour l'instant seulement avec internet
+        if "url" in options:
+            self.__data = decode_html(options["url"])
+        elif "tatham" in options:
+            self.__data = Data.decode(options["tatham"])
+        else:
+            raise ValueError("Aucun paramètre valide")
         solver = Solver(self.__data)
         self.__sol = solver.solve()
+
+    @property
+    def game_id(self) -> str:
+        return self.__data.game_id
 
     def __adj_symbols(self) -> list[str]:
         output = []
         # seulement les Right et Down (car en doublons)
-        for (iline,icol,d), b in self.__data.constraints.items():
-            if not b:
-                continue
+        for (iline,icol,d) in self.__data.constraints:
             if d == Direction.UP or d == Direction.LEFT:
                 continue
             output.append(f"{icol}/{iline}/{d.tex_angle()}")
