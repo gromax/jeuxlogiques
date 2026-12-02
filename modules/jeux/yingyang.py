@@ -17,6 +17,10 @@ class Game:
         solver = Solver(self.__data)
         self.__sol = solver.solve()
 
+    @property
+    def game_id(self) -> str:
+        return self.__data.game_id
+
     def tex(self):
         w = self.__data.width
         h = self.__data.height
