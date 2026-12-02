@@ -1,9 +1,8 @@
 """
-Décodeur pour le site https://fr.puzzle-nurikabe.com/
+Décodeur pour le site https://fr.puzzle-stitches.com/
 """
 
 import re
-from typing import List
 from playwright.sync_api import sync_playwright
 from modules.container.stitches import Data
 from modules.primitives.zones import Zones
@@ -44,7 +43,7 @@ def __decode_zones(html:str) -> Zones:
             z.removeBottomWall(iline, icol)
     return z
 
-def __decode_clues(html:str)->List[int]:
+def __decode_clues(html:str)->list[int]:
     pattern_v = r'<div class="cell task v"[^>]*>([0-9]+)'
     values = []
     for v in re.findall(pattern_v, html):
