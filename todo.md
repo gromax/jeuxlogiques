@@ -21,5 +21,20 @@ Il reste quelques problèmes :
 - [x] mettre un container pour loopy
 - [x] mettre un container pour nurikabe
 - [ ] mettre un container pour techtonic
-- [ ] mettre un container pour unequal
+- [x] mettre un container pour unequal
 - [x] mettre un container pour yingyang
+- [x] un exctracteur de jeux
+
+En entier
+Sucettes : https://fr.puzzle-lollipops.com/
+kurodoko : https://fr.puzzle-kurodoko.com/ c'est le jeu avec les cases visibles, existe en tatham
+battleships : https://fr.puzzle-battleships.com/
+hitori : https://fr.puzzle-hitori.com/
+aquarium : https://fr.puzzle-aquarium.com/  peut être un peu fastidieux
+LITS
+DOMINOSA
+
+
+juste le html
+galaxie : https://fr.puzzle-galaxies.com/
+pearl
