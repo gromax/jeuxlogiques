@@ -9,3 +9,4 @@ files
 *.log
 *.aux
 *.gz
+grids/
