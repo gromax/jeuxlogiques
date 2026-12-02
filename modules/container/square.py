@@ -55,7 +55,7 @@ class Data:
             letter = chr(ord('a') + d - 1)
             current_index += d
             cars.append(letter)
-        return "," + "".join(cars)
+        return "".join(cars)
 
     @property
     def knowns(self) -> dict[PAIRE, int]:
