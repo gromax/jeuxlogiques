@@ -1,19 +1,22 @@
-from typing import Dict, Tuple, List, Union
 from modules.container.loopy import Data
+from modules.primitives.types import PAIRE
 from ortools.sat.python import cp_model
+
 
 DELTAS = ((1,0),(-1,0),(0,1),(0,-1))
 class Solver:
+    __data:Data
     __width:int
     __height:int
-    __clues:Dict[Tuple[int,int],int]
+    __clues:dict[PAIRE,int]
 
     def __init__(self, data:Data):
+        self.__data = data
         self.__width = data.width
         self.__height = data.height
         self.__clues = data.clues
 
-    def __neighbors(self, i:int, j:int, with_ext:bool) -> List[Tuple[int,int]]:
+    def __neighbors(self, i:int, j:int, with_ext:bool) -> list[PAIRE]:
         """
         voisins
         """
@@ -25,7 +28,7 @@ class Solver:
     def __is_border(self, i:int, j:int) -> bool:
         return i==0 or j==0 or i==self.__height-1 or j==self.__width-1
 
-    def solve(self) -> Union[List[bool],False]:
+    def solve(self) -> list[bool]|bool:
         N = self.__height * self.__width
         model = cp_model.CpModel()
 
@@ -35,12 +38,12 @@ class Solver:
 
         cells = {}
         # cellule extérieure
-        cells[(-1,-1)] = model.NewBoolVar(f"c_ext")
-        model.Add(cells[-1,-1] == False)
+        cells[(-1,-1)] = model.new_bool_var(f"c_ext")
+        model.add(cells[-1,-1] == False)
 
         for iline in range(self.__height):
             for icol in range(self.__width):
-                cells[iline,icol] = model.NewBoolVar(f"c_{iline}_{icol}")
+                cells[iline,icol] = model.new_bool_var(f"c_{iline}_{icol}")
 
         # -------------------------
         # contraintes
@@ -49,14 +52,14 @@ class Solver:
             # si c[i,j] = 0 il faut que cela fasse walls
             # sinon il faut que cela fasse 4-walls
             s = sum(cells[i,j] for i,j in self.__neighbors(iline,icol,True))
-            model.Add(s == walls).OnlyEnforceIf(cells[iline,icol].Not())
-            model.Add(s == 4-walls).OnlyEnforceIf(cells[iline,icol])
+            model.add(s == walls).only_enforce_if(cells[iline,icol].Not())
+            model.add(s == 4-walls).only_enforce_if(cells[iline,icol])
 
         #-------------------------
         # nombre de cellules in
         #-------------------------
-        n_actives = model.NewIntVar(1, N, "size in")
-        model.Add(n_actives == sum(cells.values()))
+        n_actives = model.new_int_var(1, N, "size in")
+        model.add(n_actives == sum(cells.values()))
 
         # -------------------------
         # flux des cases in
@@ -65,15 +68,15 @@ class Solver:
         root = {}
         for iline in range(self.__height):
             for icol in range(self.__width):
-                root[iline,icol] = model.NewBoolVar(f"root_{iline}_{icol}")
+                root[iline,icol] = model.new_bool_var(f"root_{iline}_{icol}")
 
         # Une seule racine
-        model.Add(sum(root.values()) == 1)
+        model.add(sum(root.values()) == 1)
 
         # La cellule root doit être active
         for iline in range(self.__height):
             for icol in range(self.__width):
-                model.Add(root[iline,icol] <= cells[iline,icol])
+                model.add(root[iline,icol] <= cells[iline,icol])
 
         # flux
         # il y en aura deux, un pour le in et un pour le out
@@ -82,25 +85,25 @@ class Solver:
             for icol in range(self.__width):
                 for niline,nicol in self.__neighbors(iline,icol,False):
                     # flux pour in
-                    f_in[iline,icol,niline,nicol] = model.NewIntVar(0, N, f"f_in({iline},{icol})->({niline},{nicol})")
+                    f_in[iline,icol,niline,nicol] = model.new_int_var(0, N, f"f_in({iline},{icol})->({niline},{nicol})")
                     # flux seulement entre cellules actives
-                    model.Add(f_in[iline,icol,niline,nicol] <= N * cells[iline,icol])
-                    model.Add(f_in[iline,icol,niline,nicol] <= N * cells[niline,nicol])
+                    model.add(f_in[iline,icol,niline,nicol] <= N * cells[iline,icol])
+                    model.add(f_in[iline,icol,niline,nicol] <= N * cells[niline,nicol])
 
         f_out = {}
         for iline in range(self.__height):
             for icol in range(self.__width):
                 for niline,nicol in self.__neighbors(iline,icol, False):
                     # flux pour out
-                    f_out[iline,icol,niline,nicol] = model.NewIntVar(0, N, f"f_out({iline},{icol})->({niline},{nicol})")
+                    f_out[iline,icol,niline,nicol] = model.new_int_var(0, N, f"f_out({iline},{icol})->({niline},{nicol})")
                     # flux seulement entre cellules inactives
-                    model.Add(f_out[iline,icol,niline,nicol] <= N * cells[iline,icol].Not())
-                    model.Add(f_out[iline,icol,niline,nicol] <= N * cells[niline,nicol].Not())
+                    model.add(f_out[iline,icol,niline,nicol] <= N * cells[iline,icol].Not())
+                    model.add(f_out[iline,icol,niline,nicol] <= N * cells[niline,nicol].Not())
                 if self.__is_border(iline,icol):
                     # flux venant du bord
-                    f_out[-1,-1,iline,icol] = model.NewIntVar(0, N, f"f_out(ext)->({iline},{icol})")
+                    f_out[-1,-1,iline,icol] = model.new_int_var(0, N, f"f_out(ext)->({iline},{icol})")
                     # flux seulement vers cellules inactives
-                    model.Add(f_out[-1,-1,iline,icol] <= N * cells[iline,icol].Not())
+                    model.add(f_out[-1,-1,iline,icol] <= N * cells[iline,icol].Not())
 
         # -------------------------
         # conservation du flux
@@ -117,8 +120,8 @@ class Solver:
                     outgoing.append(f_in[iline,icol,niline,nicol])
 
                 delta = sum(incoming) - sum(outgoing)
-                model.Add(delta == 1 - n_actives).OnlyEnforceIf(root[iline,icol])
-                model.Add(delta == cells[iline,icol]).OnlyEnforceIf(root[iline,icol].Not())
+                model.add(delta == 1 - n_actives).only_enforce_if(root[iline,icol])
+                model.add(delta == cells[iline,icol]).only_enforce_if(root[iline,icol].Not())
 
         # pour le flux out, le root est (-1,-1)
         outgoing_root = []
@@ -133,9 +136,9 @@ class Solver:
                     incoming.append(f_out[-1,-1,iline,icol])
                     outgoing_root.append(f_out[-1,-1,iline,icol])
                 delta = sum(incoming) - sum(outgoing)
-                model.Add(delta == cells[iline,icol].Not())
+                model.add(delta == cells[iline,icol].Not())
         # racine
-        model.Add(-sum(outgoing_root) == 1 - (N+1) + n_actives)
+        model.add(-sum(outgoing_root) == 1 - (N+1) + n_actives)
 
         # -------------------------
         # solve
