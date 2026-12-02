@@ -11,19 +11,20 @@ def exec_game(G):
 
 if len(sys.argv) <= 2:
     print("Vous disposez des commandes :")
-    print('adjacent "<-- code -->"')
+    print('adjacent "<-- url ou code -->"')
     print("bridges <-- url ou code -->")
     print('camping "<-- code -->"')
     print('galaxy <-- code -->')
     print("kenken <-- code -->")
-    print('loopy <-- code -->')
+    print('loopy <-- url ou code -->')
     print('norinori "<-- url ou code -->"')
     print('nurikabe "<-- url ou code -->"')
     print('palisade <-- code -->')
     print('pearl <-- code -->')
     print("slant <-- url ou code -->")
     print("square <-- url ou code -->")
-    print("stitches <-- code -->")
+    print("star <-- url ou code -->")
+    print("stitches <-- url ou code -->")
     print('techtonic "<-- code -->"')
     print('thermometres "<-- url ou code -->"')
     print('towers "<-- url ou code -->"')
@@ -37,9 +38,8 @@ if len(sys.argv) <= 2:
 
 com = sys.argv[1]
 if com == "adjacent":
-    from modules.jeux.adjacent import Adjacent
-    a = Adjacent(tatham=sys.argv[2])
-    print(a.tex())
+    from modules.jeux.adjacent import Game
+    exec_game(Game)
 elif com == "bridges" or com == "ponts":
     from modules.jeux.bridges import Game
     exec_game(Game)
@@ -56,9 +56,8 @@ elif com == "kenken":
     k = Kenken(tatham = sys.argv[2])
     print(k.tex())
 elif com == "loopy":
-    from modules.jeux.loopy import Loopy
-    t = Loopy(tatham = sys.argv[2])
-    print(t.tex())
+    from modules.jeux.loopy import Game
+    exec_game(Game)
 elif com == "norinori":
     from modules.jeux.norinori import Game
     exec_game(Game)
@@ -78,6 +77,9 @@ elif com == "slant":
     exec_game(Game)
 elif com == "square":
     from modules.jeux.square import Game
+    exec_game(Game)
+elif com == "star":
+    from modules.jeux.star import Game
     exec_game(Game)
 elif com == "stitches":
     from modules.jeux.stitches import Game
