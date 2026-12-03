@@ -1,11 +1,10 @@
-from typing import List, Union
 from modules.container.pearl import Data
 from modules.solvers.pearl import Solver
 from modules.tex.misc import list_to_showList
 
 class Game:
     __data:Data
-    __sol:Union[List[int], False]
+    __sol:list[tuple[int,int]]|bool
     def __init__(self, **options):
         assert set(options) <= {"tatham"}, "options incorrectes"
         self.__data = Data.decode(options["tatham"])
@@ -25,7 +24,7 @@ class Game:
         ]
 
         # solution
-        if self.__sol is not False:
+        if isinstance(self.__sol, list):
             path = " -- ".join(f"({j},{i})" for (i,j) in self.__sol) + " -- cycle;"
             output.append("\\ifthenelse{\\showCor = 1}{")
             output.append("\\begin{scope}[shift={(0.5,"+str(h-0.5)+")}, yscale=-1]")

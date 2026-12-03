@@ -1,5 +1,3 @@
-from typing import List, Dict, Tuple, Union
-
 from modules.primitives.cellgroup import CellGroup
 from modules.solvers.palisade import Solver
 from modules.container.palisade import Data
@@ -7,7 +5,7 @@ from modules.tex.misc import list_to_showList
 
 class Palisade:
     __data:Data
-    __sol:Union[List[int], False]
+    __sol:list[int]|bool
 
     def __init__(self, **options):
         """
@@ -37,7 +35,7 @@ class Palisade:
             size = 1.5,
             default = " "
         )
-        if self.__sol is not False:
+        if isinstance(self.__sol,list):
             # tracer un cadre pour chaque zone
             NZ = self.__data.zoneSize
             output.append("\\ifthenelse{\\showCor=1}{")

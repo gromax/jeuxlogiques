@@ -1,6 +1,6 @@
+from __future__ import annotations
 from typing import Dict, Tuple, Union, List
 from ortools.sat.python import cp_model
-
 from modules.container.pearl import Data
 
 DELTAS = ((-1,0),(0,1),(1,0),(0,-1)) # parcouru HDBG
@@ -19,8 +19,8 @@ class Cell:
         height:int,
         iline:int,
         icol:int,
-        cells:Dict[Tuple[int,int],"Cell"],
-        walls:Dict[ADDRESS,"Wall"]
+        cells:dict[ADDRESS,Cell],
+        walls:dict[ADDRESS,Wall]
     ):
         self.width = width
         self.height = height
@@ -32,60 +32,91 @@ class Cell:
 
     @property
     def index(self) -> int:
+        """
+        renvoie l'indice de la cellule
+        """
         return self.iline*self.width + self.icol
 
     @property
-    def left(self) -> Union["Cell",None]:
+    def left(self) -> Cell|None:
+        """
+        renvoie la cellule à gauche
+        """
         if (self.iline, self.icol-1) in self.__all_cells:
             return self.__all_cells[self.iline, self.icol-1]
         else:
             return None
         
     @property
-    def right(self) -> Union["Cell",None]:
+    def right(self) -> Cell|None:
+        """
+        renvoie la cellule à droite
+        """
         if (self.iline, self.icol+1) in self.__all_cells:
             return self.__all_cells[self.iline, self.icol+1]
         else:
             return None
 
     @property
-    def up(self) -> Union["Cell",None]:
+    def up(self) -> Cell|None:
+        """
+        renvoie la cellule au-dessus
+        """
         if (self.iline-1, self.icol) in self.__all_cells:
             return self.__all_cells[self.iline-1, self.icol]
         else:
             return None
         
     @property
-    def bottom(self) -> Union["Cell",None]:
+    def bottom(self) -> Cell|None:
+        """
+        renvoie la cellule en dessous
+        """
         if (self.iline+1, self.icol) in self.__all_cells:
             return self.__all_cells[self.iline+1, self.icol]
         else:
             return None
 
-    def neighbors(self) -> List[Union["Cell", None]]:
+    def neighbors(self) -> list[Cell|None]:
+        """
+        renvoie les cellules up, right, bottom, left
+        """
         return [self.up, self.right, self.bottom, self.left]
 
-    def neighbor(self, rank:int) -> Union["Cell", None]:
+    def neighbor(self, rank:int) -> Cell|None:
+        """
+        renvoie la voisine suivant le numéro d'ordre (0:up...3:left)
+        """
         assert 0 <= rank < 4
         return self.neighbors()[rank]
 
-    def walls(self) -> List[Union["Wall",None]]:
+    def walls(self) -> list[Wall|None]:
+        """
+        renvoie les murs autour de la cellule
+        """
         return [self.paire_to_wall(n) for n in self.neighbors()]
 
-    def paire_to_address(self, other:Union["Cell",None]) -> Union[ADDRESS,None]:
+    def paire_to_address(self, other:Cell|None) -> ADDRESS|None:
+        """
+        renvoie la paire d'indice pour self et other, mis dans l'ordre croissant
+        """
         if other is None:
             return None
         i1 = self.index
         i2 = other.index
         return min(i1,i2), max(i1,i2)
 
-    def paire_to_wall(self, other:Union["Cell",None]) -> Union["Wall",None]:
+    def paire_to_wall(self, other:Cell|None) -> Wall|None:
+        """
+        une autre cellule étant donnée, si elle est voisine,
+        renvoie le mur qui limite self et other
+        """
         address = self.paire_to_address(other)
         if address is None or address not in self.__all_walls:
             return None
         return self.__all_walls[address]
 
-    def force_0_or_2(self, clues:Dict[Tuple[int,int],bool], model:cp_model.CpModel):
+    def force_0_or_2(self, clues:dict[ADDRESS,bool], model:cp_model.CpModel):
         """
         force 0 ou 2 cloisons actives pour cette cellule,
         exactement 2 si c'est une cellule avec clue
@@ -94,17 +125,17 @@ class Cell:
         ws = [self.__all_walls[ad].var for ad in addresses if ad in self.__all_walls]
         s = sum(ws)
         if (self.iline,self.icol) in clues:
-            model.Add(s == 2)
+            model.add(s == 2)
             if clues[self.iline, self.icol] is False:
                 self.__force_white(model)
             else:
                 self.__force_black(model)
             return
-        is2 = model.NewBoolVar(f"2conns_in #{self.index}")
-        model.Add(s == 2).OnlyEnforceIf(is2)
-        model.Add(s == 0).OnlyEnforceIf(is2.Not())
+        is2 = model.new_bool_var(f"2conns_in #{self.index}")
+        model.add(s == 2).OnlyEnforceIf(is2)
+        model.add(s == 0).OnlyEnforceIf(is2.Not())
 
-    def __get_vert_for_white(self) -> Union[None, List["Wall"]]:
+    def __get_vert_for_white(self) -> list[Wall]|None:
         """
         renvoie les murs haut et bas s'ils existent
         et les coudes possibles dans ces cases car une case blanche doit couder d'un côté au moins
@@ -119,11 +150,14 @@ class Cell:
             bottom.paire_to_wall(bottom.left),
             bottom.paire_to_wall(bottom.right)
         ]
-        walls = [w for w in coudes if w is not None]
+        walls:list[Wall] = [w for w in coudes if w is not None]
         assert len(walls)>0, f"Grille incohérente en #{self.index}"
-        return [self.paire_to_wall(up), self.paire_to_wall(bottom)] + walls
+        wallup = self.paire_to_wall(up)
+        wallbottom =  self.paire_to_wall(bottom)
+        assert wallup is not None and wallbottom is not None
+        return [wallup, wallbottom] + walls
 
-    def __get_hor_for_white(self) -> Union[None, List["Wall"]]:
+    def __get_hor_for_white(self) -> list[Wall]|None:
         """
         renvoie les murs gauche et doite s'ils existent
         et les coudes possibles dans ces cases car une case blanche doit couder d'un côté au moins
@@ -140,7 +174,10 @@ class Cell:
         ]
         walls = [w for w in coudes if w is not None]
         assert len(walls)>0, f"Grille incohérente en #{self.index}"
-        return [self.paire_to_wall(left), self.paire_to_wall(right)] + walls
+        wallleft = self.paire_to_wall(left)
+        wallright = self.paire_to_wall(right)
+        assert wallleft is not None and wallright is not None
+        return [wallleft, wallright] + walls
 
 
     def __force_white(self, model:cp_model.CpModel):
@@ -150,24 +187,24 @@ class Cell:
         """
         # on veut que la connexion soit droite
         cas_hor = self.__get_hor_for_white()
-        isHor = model.NewBoolVar(f"#{self.index} is Hor")
+        isHor = model.new_bool_var(f"#{self.index} is Hor")
         if cas_hor is not None:
             coudes = [w.var for w in cas_hor[2:]]
-            model.Add(cas_hor[0].var == True).OnlyEnforceIf(isHor)
-            model.Add(cas_hor[1].var == True).OnlyEnforceIf(isHor)
-            model.Add(sum(coudes)>=1).OnlyEnforceIf(isHor)
+            model.add(cas_hor[0].var == True).only_enforce_if(isHor)
+            model.add(cas_hor[1].var == True).only_enforce_if(isHor)
+            model.add(sum(coudes)>=1).only_enforce_if(isHor)
         else:
-            model.Add(isHor==False)
+            model.add(isHor==False)
         cas_vert = self.__get_vert_for_white()
         if cas_vert is not None:
             coudes = [w.var for w in cas_vert[2:]]
-            model.Add(cas_vert[0].var == True).OnlyEnforceIf(isHor.Not())
-            model.Add(cas_vert[1].var == True).OnlyEnforceIf(isHor.Not())
-            model.Add(sum(coudes)>=1).OnlyEnforceIf(isHor.Not())
+            model.add(cas_vert[0].var == True).only_enforce_if(isHor.Not())
+            model.add(cas_vert[1].var == True).only_enforce_if(isHor.Not())
+            model.add(sum(coudes)>=1).only_enforce_if(isHor.Not())
         else:
-            model.Add(isHor==True)
+            model.add(isHor==True)
 
-    def __get_lines_for_black(self) -> List[Union[None, Tuple["Wall", "Wall"]]]:
+    def __get_lines_for_black(self) -> list[tuple[Wall, Wall]|None]:
         """
         renvoie dans l'ordre Haut, Droite, Bas, Gauche, les deux murs à suivre en ligne droite
         si possible, sinon None
@@ -194,19 +231,19 @@ class Cell:
         lines = self.__get_lines_for_black()
         boolvars = []
         for rank in range(4):
-            v = model.NewBoolVar(f"black_r{rank} in #{self.index}")
+            v = model.new_bool_var(f"black_r{rank} in #{self.index}")
             boolvars.append(v)
             p1 = lines[rank]
             p2 = lines[(rank+1)%4]
             if p1 is None or p2 is None:
                 # coude impossible
-                model.Add(v == False)
+                model.add(v == False)
                 continue
-            model.Add(p1[0].var == True).OnlyEnforceIf(v)
-            model.Add(p1[1].var == True).OnlyEnforceIf(v)
-            model.Add(p2[0].var == True).OnlyEnforceIf(v)
-            model.Add(p2[1].var == True).OnlyEnforceIf(v)
-        model.Add(sum(boolvars) == 1)
+            model.add(p1[0].var == True).only_enforce_if(v)
+            model.add(p1[1].var == True).only_enforce_if(v)
+            model.add(p2[0].var == True).only_enforce_if(v)
+            model.add(p2[1].var == True).only_enforce_if(v)
+        model.add(sum(boolvars) == 1)
 
 class Wall:
     """
@@ -215,15 +252,21 @@ class Wall:
     def __init__(self, cell1:Cell, cell2:Cell, model:cp_model.CpModel):
         self.cell1 = cell1
         self.cell2 = cell2
-        self.var = model.NewBoolVar(f"wall {self.address}")
+        self.var = model.new_bool_var(f"wall {self.address}")
 
     @property
     def address(self) -> ADDRESS:
+        """
+        L'adresse est la paire d'indice des cellules, dans l'ordre croissant
+        """
         i1 = self.cell1.index
         i2 = self.cell2.index
         return min(i1,i2), max(i1,i2)
 
-    def neighbors(self) -> List["Wall"]:
+    def neighbors(self) -> list[Wall]:
+        """
+        renvoie les autres murs des cellules voisines
+        """
         preList = self.cell1.walls() + self.cell2.walls()
         return [w for w in preList if w is not None and w != self]
 
@@ -237,11 +280,11 @@ class Solver:
         self.__height = data.height
         self.__clues = data.clues
 
-    def solve(self) -> Union[List[Tuple[int,int]], False]:
+    def solve(self) -> list[ADDRESS]|bool:
         # on commence par créer la grille de cellules
         model = cp_model.CpModel()
-        walls:Dict[ADDRESS, Wall] = {}
-        cells:Dict[Tuple[int,int],Cell] = {}
+        walls:dict[ADDRESS, Wall] = {}
+        cells:dict[ADDRESS,Cell] = {}
         for iline in range(self.__height):
             for icol in range(self.__width):
                 c = Cell(self.__width, self.__height, iline, icol, cells, walls)
@@ -264,28 +307,28 @@ class Solver:
         # reste à coder une contrainte de flux sur le parcours
         # nombre de walls actifs
         N = len(walls)
-        n_activ_walls = model.NewIntVar(4, N, f"murs actifs")
-        model.Add(n_activ_walls == sum(w.var for w in walls.values()))
+        n_activ_walls = model.new_int_var(4, N, f"murs actifs")
+        model.add(n_activ_walls == sum(w.var for w in walls.values()))
 
         # on ne sait pas où est la racine
         root = {}
         for address in walls:
-            root[address] = model.NewBoolVar(f"wall #{address} is root")
+            root[address] = model.new_bool_var(f"wall #{address} is root")
             # root doit être active
-            model.Add(root[address] <= walls[address].var)
+            model.add(root[address] <= walls[address].var)
 
         # Une seule racine
-        model.Add(sum(root.values()) == 1)
+        model.add(sum(root.values()) == 1)
 
         # flux boucle
         flux = {}
         for address in walls:
             for n in walls[address].neighbors():
                 n_address = n.address
-                flux[address, n_address] = model.NewIntVar(0, N, f"flux_{address}->{n_address}")
+                flux[address, n_address] = model.new_int_var(0, N, f"flux_{address}->{n_address}")
                 # flux seulement entre murs actifs
-                model.Add(flux[address, n_address] <= N * walls[address].var)
-                model.Add(flux[address, n_address] <= N * walls[n_address].var)
+                model.add(flux[address, n_address] <= N * walls[address].var)
+                model.add(flux[address, n_address] <= N * walls[n_address].var)
 
         # conservation du flux
         for address in walls:
@@ -296,8 +339,8 @@ class Solver:
                 incoming.append(flux[n_address,address])
                 outgoing.append(flux[address,n_address])
             delta = sum(incoming) - sum(outgoing)
-            model.Add(delta == 1 - n_activ_walls).OnlyEnforceIf(root[address])
-            model.Add(delta == walls[address].var).OnlyEnforceIf(root[address].Not())
+            model.add(delta == 1 - n_activ_walls).only_enforce_if(root[address])
+            model.add(delta == walls[address].var).only_enforce_if(root[address].Not())
 
         # comme chaque case connecte 2 ou 0, on a la garantie d'avoir une ou plusieurs boucles
         # le flux assure la connexité donc l'unicité de la boucle
@@ -318,7 +361,7 @@ class Solver:
             return self.reorder(addresses)
         return False
 
-    def reorder(self, addresses:List[ADDRESS]) -> List[Tuple[int,int]]:
+    def reorder(self, addresses:list[ADDRESS]) -> list[ADDRESS]:
         """
         reçoit une liste de paires d'index qui forment mis bout à bout une boucle
         construit la liste d'index dans l'ordre et produit la liste de (iline,icol)
