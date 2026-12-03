@@ -11,11 +11,11 @@ URL = "https://fr.puzzle-star-battle.com/"
 
 STARS = {
     1:1,
-    15:1,
+    15:1, # facile
     2:1,
     3:1,
     4:1,
-    17:2,
+    17:2, # facile
     5:2,
     6:2,
     18:3,
