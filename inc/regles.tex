@@ -1197,3 +1197,289 @@ Il faut tracer des carrés sur la grille.\begin{itemize}
 \end{minipage}
 \end{tcolorbox}
 }
+
+
+\newcommand{\aquariumRules}{
+\begin{tcolorbox}[colback=white]
+\begin{center}
+\begin{Large}
+\textbf{Aquarium}
+\end{Large}
+\end{center}
+
+Chaque zone de la grille représente un aquarium.\begin{itemize}
+\item Il faut remplir des cases pour représenter le niveau d'eau dans chaque aquarium,
+\item les aquariums sont vus de côté, le niveau d'eau doit être horizontal,
+\item les numéros latéraux représentent le nombre de case pleines dans la ligne ou colonne.
+\end{itemize}
+
+\medskip
+\begin{minipage}{.5\linewidth}
+\begin{center}
+% 6x6:dadab_b_cbadba_a_4a__dc;3,1,5,5,5,4,5,4,2,4,5,3%
+\begin{tikzpicture}[scale=1]%
+\def\bordsHBGD{{3,1,5,5,5,4},{ },{5,4,2,4,5,3},{ }}%
+\sideItems{6}{6}{\bordsHBGD}{1}%
+\begin{scope}[shift={(0,6)}, yscale=-1]%
+\draw[line width=.5pt] (0,0) grid[step=1] (6, 6);%
+\draw[line width=2pt] (5,1) -- (0,1) -- (0,0) -- (5,0) -- cycle;%
+\draw[line width=2pt] (0,6) -- (0,1) -- (2,1) -- (2,4) -- (1,4) -- (1,6) -- cycle;%
+\draw[line width=2pt] (6,2) -- (2,2) -- (2,1) -- (5,1) -- (5,0) -- (6,0) -- cycle;%
+\draw[line width=2pt] (2,4) -- (2,2) -- (4,2) -- (4,3) -- (3,3) -- (3,4) -- cycle;%
+\draw[line width=2pt] (4,6) -- (1,6) -- (1,4) -- (2,4) -- (2,5) -- (4,5) -- cycle;%
+\draw[line width=2pt] (6,6) -- (4,6) -- (4,5) -- (2,5) -- (2,4) -- (3,4) -- (3,3) -- (4,3) -- (4,2) -- (6,2) -- cycle;%
+\end{scope}%
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+\hfill
+\begin{minipage}{.5\linewidth}
+\begin{center}
+% 6x6:dadab_b_cbadba_a_4a__dc;3,1,5,5,5,4,5,4,2,4,5,3%
+\begin{tikzpicture}[scale=1]%
+\def\bordsHBGD{{3,1,5,5,5,4},{ },{5,4,2,4,5,3},{ }}%
+\sideItems{6}{6}{\bordsHBGD}{1}%
+\showColorList{6}{6}{ {%
+b,b,b,b,b, ,%
+ , ,b,b,b,b,%
+ , ,b,b, , ,%
+ , ,b,b,b,b,%
+b, ,b,b,b,b,%
+b, , , ,b,b%
+} }%
+\begin{scope}[shift={(0,6)}, yscale=-1]%
+\draw[line width=.5pt] (0,0) grid[step=1] (6, 6);%
+\draw[line width=2pt] (5,1) -- (0,1) -- (0,0) -- (5,0) -- cycle;%
+\draw[line width=2pt] (0,6) -- (0,1) -- (2,1) -- (2,4) -- (1,4) -- (1,6) -- cycle;%
+\draw[line width=2pt] (6,2) -- (2,2) -- (2,1) -- (5,1) -- (5,0) -- (6,0) -- cycle;%
+\draw[line width=2pt] (2,4) -- (2,2) -- (4,2) -- (4,3) -- (3,3) -- (3,4) -- cycle;%
+\draw[line width=2pt] (4,6) -- (1,6) -- (1,4) -- (2,4) -- (2,5) -- (4,5) -- cycle;%
+\draw[line width=2pt] (6,6) -- (4,6) -- (4,5) -- (2,5) -- (2,4) -- (3,4) -- (3,3) -- (4,3) -- (4,2) -- (6,2) -- cycle;%
+\end{scope}%
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+\end{tcolorbox}
+}
+
+
+\newcommand{\starRules}{
+\begin{tcolorbox}[colback=white]
+\begin{center}
+\begin{Large}
+\textbf{Star et 2--Star}
+\end{Large}
+\end{center}
+
+Il faut placer exactement une étoile dans chaque zone, chaque ligne et chaque colonne. Deux étoiles ne peuvent se toucher, pas même en diagonale.
+
+\medskip
+Dans la variante la variante \textbf{2--Star}, il faut placer 2 étoiles par zone, ligne et colonne.
+
+\medskip
+\begin{minipage}{.5\linewidth}
+\begin{center}
+% star%
+% 5x5:__b3_ccacb_baac;1%
+\begin{tikzpicture}[scale=1]%
+\begin{scope}[shift={(0,5)}, yscale=-1]%
+\draw[line width=.5pt] (0,0) grid[step=1] (5, 5);%
+\draw[line width=2pt] (0,2) -- (0,0) -- (1,0) -- (1,2) -- cycle;%
+\draw[line width=2pt] (3,3) -- (3,2) -- (1,2) -- (1,0) -- (2,0) -- (2,1) -- (4,1) -- (4,3) -- cycle;%
+\draw[line width=2pt] (5,1) -- (2,1) -- (2,0) -- (5,0) -- cycle;%
+\draw[line width=2pt] (4,5) -- (4,1) -- (5,1) -- (5,5) -- cycle;%
+\draw[line width=2pt] (4,5) -- (0,5) -- (0,2) -- (3,2) -- (3,3) -- (4,3) -- cycle;%
+\end{scope}%
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+\hfill
+\begin{minipage}{.5\linewidth}
+\begin{center}
+% star%
+% 5x5:__b3_ccacb_baac;1%
+\begin{tikzpicture}[scale=1]%
+\begin{scope}[shift={(0,5)}, yscale=-1]%
+\draw[line width=.5pt] (0,0) grid[step=1] (5, 5);%
+\draw[line width=2pt] (0,2) -- (0,0) -- (1,0) -- (1,2) -- cycle;%
+\draw[line width=2pt] (3,3) -- (3,2) -- (1,2) -- (1,0) -- (2,0) -- (2,1) -- (4,1) -- (4,3) -- cycle;%
+\draw[line width=2pt] (5,1) -- (2,1) -- (2,0) -- (5,0) -- cycle;%
+\draw[line width=2pt] (4,5) -- (4,1) -- (5,1) -- (5,5) -- cycle;%
+\draw[line width=2pt] (4,5) -- (0,5) -- (0,2) -- (3,2) -- (3,3) -- (4,3) -- cycle;%
+\end{scope}%
+\showListSymbol{5}{5}{ {%
+ , ,S, , ,%
+S, , , , ,%
+ , , ,S, ,%
+ ,S, , , ,%
+ , , , ,S%
+} }{ 1.5 }%
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+\end{tcolorbox}
+}
+
+
+
+\newcommand{\pearlRules}{
+\begin{tcolorbox}[colback=white]
+\begin{center}
+\begin{Large}
+\textbf{Pearl}
+\end{Large}
+\end{center}
+
+Il faut tracer une boucle qui passe par le centre de certaines cases et traverse les bords à angle droit.\begin{itemize}
+\item La boucle doit tourner à angle droit quand elle passe par un cercle noir et poursuivre en ligne droite sur au moins 2 cases de chaque côté ;
+\item traverser les cercles blancs en ligne droite mais tourner à la case d'après sur un côté au moins.
+\end{itemize}
+
+\medskip
+\begin{minipage}{.5\linewidth}
+\begin{center}
+% pearl%
+% 6x6:BgWaWdBbBaBaWWhBbB%
+\begin{tikzpicture}[scale=1]%
+\draw[line width=.5pt] (0,0) rectangle (6, 6);%
+\draw[line width=.1pt] (0,0) grid[step=1] (6, 6);%
+\showCircleList{6}{6}{ {%
+N, , , , , ,%
+ , ,B, ,B, ,%
+ , , ,N, , ,%
+N, ,N, ,B,B,%
+ , , , , , ,%
+ , ,N, , ,N%
+} }{0.3}%
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+\hfill
+\begin{minipage}{.5\linewidth}
+\begin{center}
+% pearl%
+% 6x6:BgWaWdBbBaBaWWhBbB%
+\begin{tikzpicture}[scale=1]%
+\draw[line width=.5pt] (0,0) rectangle (6, 6);%
+\draw[line width=.1pt] (0,0) grid[step=1] (6, 6);%
+\begin{scope}[shift={(0.5,5.5)}, yscale=-1]%
+\draw[line width=2pt] (4,5) -- (5,5) -- (5,2) -- (4,2) -- (4,4) -- (3,4) -- (3,2) -- (1,2) -- (1,1) -- (5,1) -- (5,0) -- (0,0) -- (0,3) -- (2,3) -- (2,5) -- (3,5) -- cycle;%
+\end{scope}%
+\showCircleList{6}{6}{ {%
+N, , , , , ,%
+ , ,B, ,B, ,%
+ , , ,N, , ,%
+N, ,N, ,B,B,%
+ , , , , , ,%
+ , ,N, , ,N%
+} }{0.3}%
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+\end{tcolorbox}
+}
+
+
+
+\newcommand{\palisadeRules}{
+\begin{tcolorbox}[colback=white]
+\begin{center}
+\begin{Large}
+\textbf{Palissade}
+\end{Large}
+\end{center}
+
+\begin{minipage}{.48\linewidth}
+Il faut créer des \textbf{palissades} pour délimiter des zones. Les zones font toutes le même nombre de cases $N$.
+
+\medskip
+Un indice dans une case indique le nombre de sections de palissade entourant cette case. Il faut tracer et compter la palissade sur le bord extérieur de la grille.
+\end{minipage}
+\hfill
+\begin{minipage}{.5\linewidth}
+\hfill\textbf{Exemple avec $N=5$}.
+
+% palisade%
+% 5x5b5:c32b12c23b2h%
+\begin{tikzpicture}[scale=.7]%
+\draw[line width=0.5pt] (0,0) grid[step=1] (5,5);%
+\showList{5}{5}{ {%
+ , , ,3,2,%
+ , ,1,2, ,%
+ , ,2,3, ,%
+ ,2, , , ,%
+ , , , , %
+} }{ 1.5 }%
+\end{tikzpicture}
+\hfill
+% palisade%
+% 5x5b5:c32b12c23b2h%
+\begin{tikzpicture}[scale=.7]%
+\draw[line width=0.5pt] (0,0) grid[step=1] (5,5);%
+\showList{5}{5}{ {%
+ , , ,3,2,%
+ , ,1,2, ,%
+ , ,2,3, ,%
+ ,2, , , ,%
+ , , , , %
+} }{ 1.5 }%
+\begin{scope}[shift={(0,5)}, yscale=-1]%
+\draw[line width=2pt] (4,4) -- (4,1) -- (3,1) -- (3,0) -- (5,0) -- (5,4) -- cycle;%
+\draw[line width=2pt] (0,4) -- (0,0) -- (2,0) -- (2,1) -- (1,1) -- (1,4) -- cycle;%
+\draw[line width=2pt] (5,5) -- (0,5) -- (0,4) -- (5,4) -- cycle;%
+\draw[line width=2pt] (4,4) -- (1,4) -- (1,2) -- (3,2) -- (3,3) -- (4,3) -- cycle;%
+\draw[line width=2pt] (3,3) -- (3,2) -- (1,2) -- (1,1) -- (2,1) -- (2,0) -- (3,0) -- (3,1) -- (4,1) -- (4,3) -- cycle;%
+\end{scope}%
+\end{tikzpicture}
+\end{minipage}
+\end{tcolorbox}
+}
+
+
+
+
+\newcommand{\galaxyRules}{
+\begin{tcolorbox}[colback=white]
+\begin{center}
+\begin{Large}
+\textbf{Galaxie}
+\end{Large}
+\end{center}
+
+\begin{minipage}{.48\linewidth}
+Chaque cercle est une étoile. Il faut dessiner la \textbf{galaxie} qui l'entoure en suivant les bords des cases. Une galaxie doit être \textbf{symétrique} par rapport à son étoile centrale et connexe.
+\end{minipage}
+\hfill
+\begin{minipage}{.5\linewidth}
+% galaxy%
+% 5x5:dozz%
+\begin{tikzpicture}[scale=.7]%
+\draw[line width=0.5pt] (0,0) grid[step=1] (5,5);%
+\begin{scope}[shift={(0,5)}, yscale=-1]%
+\foreach \x/\y in {2.5/0.5,3.5/1.0,0.5/2.0,4.5/2.0,2.5/2.5,1.5/4.0,0.5/4.5} {%
+    \draw[fill=white] (\x,\y) circle(0.3);%
+}%
+\end{scope}%
+\end{tikzpicture}
+% galaxy%
+% 5x5:dozz%
+\begin{tikzpicture}[scale=.7]%
+\draw[line width=0.5pt] (0,0) grid[step=1] (5,5);%
+\begin{scope}[shift={(0,5)}, yscale=-1]%
+\foreach \x/\y in {2.5/0.5,3.5/1.0,0.5/2.0,4.5/2.0,2.5/2.5,1.5/4.0,0.5/4.5} {%
+    \draw[fill=white] (\x,\y) circle(0.3);%
+}%
+\draw[line width=2pt] (5,5) -- (3,5) -- (3,4) -- (2,4) -- (2,3) -- (1,3) -- (1,1) -- (0,1) -- (0,0) -- (2,0) -- (2,1) -- (3,1) -- (3,2) -- (4,2) -- (4,4) -- (5,4) -- cycle;%
+\draw[line width=2pt] (2,1) -- (2,0) -- (3,0) -- (3,1) -- cycle;%
+\draw[line width=2pt] (3,2) -- (3,0) -- (4,0) -- (4,2) -- cycle;%
+\draw[line width=2pt] (4,4) -- (4,0) -- (5,0) -- (5,4) -- cycle;%
+\draw[line width=2pt] (0,3) -- (0,1) -- (1,1) -- (1,3) -- cycle;%
+\draw[line width=2pt] (3,5) -- (1,5) -- (1,4) -- (0,4) -- (0,3) -- (2,3) -- (2,4) -- (3,4) -- cycle;%
+\draw[line width=2pt] (0,5) -- (0,4) -- (1,4) -- (1,5) -- cycle;%
+\end{scope}%
+\end{tikzpicture}
+\end{minipage}
+\end{tcolorbox}
+}
+
+

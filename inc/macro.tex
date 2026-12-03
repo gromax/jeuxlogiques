@@ -1,4 +1,5 @@
 \usepackage{xstring}
+\usepackage{fontawesome}
 
 % macro vérifiées
 
@@ -253,8 +254,8 @@
             \stepcounter{row};
             \setcounter{col}{0};
         }{}
-        \ifthenelse{ \equal{\it}{s} }{
-            \node[anchor=center, scale=#4] at (\value{col},\value{row}) {$\star$};
+        \ifthenelse{ \equal{\it}{S} }{
+            \node[anchor=center, scale=#4] at (\value{col},\value{row}) {\faStar};
         }{}
 
         \stepcounter{col};
