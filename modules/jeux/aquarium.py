@@ -28,7 +28,7 @@ class Game:
         clues = self.__data.clues
         zones = self.__data.zones
         output = [
-            "% stitches",
+            "% aquarium",
             f"% {game_id}",
             "\\begin{tikzpicture}[scale=1]"
         ]
@@ -36,15 +36,6 @@ class Game:
         strLeft = "{" + ",".join([str(c) for c in clues[w:]])+"}"
         output.append("\\def\\bordsHBGD{"+strTop + ",{ },"+strLeft+",{ }}")
         output.append("\\sideItems{"+str(w)+"}{"+str(h)+"}{\\bordsHBGD}{1}")
-
-        output += [
-            "\\begin{scope}[shift={(0," + str(h) + ")}, yscale=-1]",
-            "\\draw[line width=.5pt] (0,0) grid[step=1] (" + str(w) + ", " + str(h) + ");"
-        ]
-        
-        for z in zones:
-            output.append(z.cadre().tex())
-        output.append("\\end{scope}")
 
         if isinstance(self.__sol, list):
             output += list_to_showList(
@@ -55,6 +46,16 @@ class Game:
                 symbol = lambda item: "b" if item else " ",
                 macroname = "showColorList",
             )
+
+        output += [
+            "\\begin{scope}[shift={(0," + str(h) + ")}, yscale=-1]",
+            "\\draw[line width=.5pt] (0,0) grid[step=1] (" + str(w) + ", " + str(h) + ");"
+        ]
+        
+        for z in zones:
+            output.append(z.cadre().tex())
+        output.append("\\end{scope}")
+
         
         output.append("\\end{tikzpicture}")
         return "%\n".join(output)
