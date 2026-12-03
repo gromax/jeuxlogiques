@@ -1,6 +1,6 @@
 from modules.htmldecoder.aquarium import decode_html
 from modules.container.aquarium import Data
-#from modules.solvers.stitches import Solver
+from modules.solvers.aquarium import Solver
 from modules.tex.misc import list_to_showList
 
 class Game:
@@ -14,8 +14,8 @@ class Game:
             self.__data = decode_html(options["url"])
         else:
             self.__data = Data.decode(options["tatham"])
-        #solver = Solver(self.__data)
-        self.__sol = False #solver.solve()
+        solver = Solver(self.__data)
+        self.__sol = solver.solve()
 
     @property
     def game_id(self) -> str:
