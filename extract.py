@@ -18,6 +18,7 @@ def exec_game(decodeur):
 if len(sys.argv) <= 2:
     print("Vous disposez des commandes :")
     print('adjacent "<-- size -->"')
+    print('aquarium "<-- size -->"')
     print("bridges <-- size -->")
     print('camping "<-- size -->"')
     print('galaxy <-- size -->')
@@ -42,6 +43,9 @@ if len(sys.argv) <= 2:
 com = sys.argv[1]
 if com == "adjacent":
     from modules.htmldecoder.adjacent import decode_html
+    exec_game(decode_html)
+if com == "aquarium":
+    from modules.htmldecoder.aquarium import decode_html
     exec_game(decode_html)
 elif com == "bridges" or com == "ponts":
     from modules.htmldecoder.bridges import decode_html

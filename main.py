@@ -12,6 +12,7 @@ def exec_game(G):
 if len(sys.argv) <= 2:
     print("Vous disposez des commandes :")
     print('adjacent "<-- url ou code -->"')
+    print('aquarium "<-- url ou code -->"')
     print("bridges <-- url ou code -->")
     print('camping "<-- code -->"')
     print('galaxy <-- code -->')
@@ -39,6 +40,9 @@ if len(sys.argv) <= 2:
 com = sys.argv[1]
 if com == "adjacent":
     from modules.jeux.adjacent import Game
+    exec_game(Game)
+if com == "aquarium":
+    from modules.jeux.aquarium import Game
     exec_game(Game)
 elif com == "bridges" or com == "ponts":
     from modules.jeux.bridges import Game
