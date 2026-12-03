@@ -54,8 +54,8 @@ elif com == "camping":
     raise ValueError("Pas encore disponible pour extract")
     from modules.jeux.camping import Camping
 elif com == "galaxy":
-    raise ValueError("Pas encore disponible pour extract")
-    from modules.jeux.galaxy import Galaxy
+    from modules.htmldecoder.galaxy import decode_html
+    exec_game(decode_html)
 elif com == "kenken":
     raise ValueError("Pas encore disponible pour extract")
     from modules.jeux.kenken import Kenken

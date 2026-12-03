@@ -33,11 +33,12 @@ class Data:
         letters = []
         for (col, row) in self.__stars:
             index = col*S + row
-            saut = index - lastIndex - 1
+            saut = index - lastIndex
             assert saut > 0, "étoiles trop proches"
-            nzs = max(saut // 25 - 1, 0)
+            nzs = saut // 25 if saut > 25 else 0
             iletter = saut - nzs*25
             letters.append("z"*nzs + chr(ord('a') + iletter - 1))
+            lastIndex = index
         return f"{self.__width}x{self.__height}:{''.join(letters)}"
     
     @property

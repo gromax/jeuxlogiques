@@ -26,7 +26,7 @@ if len(sys.argv) <= 2:
     print('aquarium "<-- url ou code -->"')
     print("bridges <-- url ou code -->")
     print('camping "<-- code -->"')
-    print('galaxy <-- code -->')
+    print('galaxy <-- url ou code -->')
     print("kenken <-- code -->")
     print('loopy <-- url ou code -->')
     print('norinori "<-- url ou code -->"')
@@ -63,9 +63,8 @@ elif com == "camping":
     grid = Camping(tatham=sys.argv[2])
     print(grid.tex())
 elif com == "galaxy":
-    from modules.jeux.galaxy import Galaxy
-    g = Galaxy(tatham  = sys.argv[2])
-    print(g.tex())
+    from modules.jeux.galaxy import Game
+    exec_game(Game)
 elif com == "kenken":
     from modules.jeux.kenken import Kenken
     k = Kenken(tatham = sys.argv[2])

@@ -1,18 +1,19 @@
-from typing import List, Tuple
-from container.galaxy import Data
+from modules.container.galaxy import Data
 from ortools.sat.python import cp_model
 
+from modules.primitives.types import PAIRE
+
 class Solver:
-    H:int
-    W:int
-    stars:List[Tuple[int,int]]
+    __height:int
+    __width:int
+    stars:tuple[PAIRE,...]
 
     def __init__(self, data:Data):
-        self.H = data.height
-        self.W = data.width
+        self.__height = data.height
+        self.__width = data.width
         self.stars = data.stars
 
-    def __sticked_to_star(self, iStar:int) -> List[Tuple[int,int]]:
+    def __sticked_to_star(self, iStar:int) -> list[PAIRE]:
         """
         Liste des (i,j) des cells collées à une étoile
         """
@@ -25,7 +26,7 @@ class Solver:
                 output.append((line,col))
         return output
     
-    def __root_cell_for_star(self, iStar:int) -> Tuple[int,int]:
+    def __root_cell_for_star(self, iStar:int) -> PAIRE:
         """
         (i,j) de la première cellule collée à une étoile
         """
@@ -38,12 +39,12 @@ class Solver:
         for di,dj in [(1,0),(-1,0),(0,1),(0,-1)]:
             ni = i+di
             nj = j+dj
-            if 0 <= ni < self.H and 0 <= nj < self.W:
+            if 0 <= ni < self.__height and 0 <= nj < self.__width:
                 yield ni,nj
 
-    def solve(self):
+    def solve(self) -> list[int]|bool:
         G = len(self.stars)
-        N = self.H * self.W
+        N = self.__height * self.__width
         model = cp_model.CpModel()
 
         # -------------------------
@@ -51,37 +52,37 @@ class Solver:
         # -------------------------
 
         g = {}
-        for i in range(self.H):
-            for j in range(self.W):
-                g[i,j] = model.NewIntVar(0, G-1, f"g_{i}_{j}")
+        for i in range(self.__height):
+            for j in range(self.__width):
+                g[i,j] = model.new_int_var(0, G-1, f"g_{i}_{j}")
 
         # chaque étoile collé à une étoile
         # appartient à sa galaxie
         for k in range(G):
             for iline, icol in self.__sticked_to_star(k):
-                model.Add(g[iline,icol] == k)
+                model.add(g[iline,icol] == k)
 
         # -------------------------
         # Symétrie centrale
         # -------------------------
         is_gal = {}
-        for i in range(self.H):
-            for j in range(self.W):
+        for i in range(self.__height):
+            for j in range(self.__width):
                 for k,(si,sj) in enumerate(self.stars):
                     i2 = si - i # si est l'indice *2 !
                     j2 = sj - j
 
-                    b = model.NewBoolVar(f"is_{i}_{j}_{k}")
+                    b = model.new_bool_var(f"is_{i}_{j}_{k}")
                     is_gal[i,j,k] = b
                     # OnlyEnforceIf traduit une implication
                     # la contrainte n'est demandée que si b brai
-                    model.Add(g[i,j] == k).OnlyEnforceIf(b)
-                    model.Add(g[i,j] != k).OnlyEnforceIf(b.Not())
+                    model.add(g[i,j] == k).only_enforce_if(b)
+                    model.add(g[i,j] != k).only_enforce_if(b.Not())
 
-                    if 0 <= i2 < self.H and 0 <= j2 < self.W:
-                        model.Add(g[i2,j2] == k).OnlyEnforceIf(b)
+                    if 0 <= i2 < self.__height and 0 <= j2 < self.__width:
+                        model.add(g[i2,j2] == k).only_enforce_if(b)
                     else:
-                        model.Add(g[i,j] != k)
+                        model.add(g[i,j] != k)
 
         # -------------------------
         # taille des galaxies
@@ -90,11 +91,11 @@ class Solver:
         size = []
         for k in range(G):
             cells = []
-            for i in range(self.H):
-                for j in range(self.W):
+            for i in range(self.__height):
+                for j in range(self.__width):
                     cells.append(is_gal[i,j,k])
-            s = model.NewIntVar(1, N, f"size_{k}")
-            model.Add(s == sum(cells))
+            s = model.new_int_var(1, N, f"size_{k}")
+            model.add(s == sum(cells))
             size.append(s)
             # donc size[k] est la taille d'une galaxie
 
@@ -105,13 +106,13 @@ class Solver:
         # il faut autant de flux qu'il y a de galaxies
         f = {}
         for k in range(G):
-            for i in range(self.H):
-                for j in range(self.W):
+            for i in range(self.__height):
+                for j in range(self.__width):
                     for ni,nj in self.__neighbors(i,j):
-                        f[k,i,j,ni,nj] = model.NewIntVar(0, N, f"f_{k}_{i}_{j}_{ni}_{nj}")
+                        f[k,i,j,ni,nj] = model.new_int_var(0, N, f"f_{k}_{i}_{j}_{ni}_{nj}")
                        
-                        model.Add(f[k,i,j,ni,nj] <= N * is_gal[i,j,k])
-                        model.Add(f[k,i,j,ni,nj] <= N * is_gal[ni,nj,k])
+                        model.add(f[k,i,j,ni,nj] <= N * is_gal[i,j,k])
+                        model.add(f[k,i,j,ni,nj] <= N * is_gal[ni,nj,k])
 
         # -------------------------
         # conservation du flux
@@ -119,8 +120,8 @@ class Solver:
 
         for k in range(G):
             ri, rj = self.__root_cell_for_star(k)
-            for i in range(self.H):
-                for j in range(self.W):
+            for i in range(self.__height):
+                for j in range(self.__width):
                     incoming = []
                     outgoing = []
                     for ni,nj in self.__neighbors(i,j):
@@ -131,9 +132,9 @@ class Solver:
                     outgoing_sum = sum(outgoing)
 
                     if (i,j) == (ri,rj):
-                        model.Add(outgoing_sum - incoming_sum == size[k]-1)
+                        model.add(outgoing_sum - incoming_sum == size[k]-1)
                     else:
-                        model.Add(incoming_sum - outgoing_sum == is_gal[i,j,k])
+                        model.add(incoming_sum - outgoing_sum == is_gal[i,j,k])
 
         # -------------------------
         # solve
@@ -145,5 +146,8 @@ class Solver:
         status = solver.Solve(model)
 
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
-            return [[solver.Value(g[i,j]) for j in range(self.W)] for i in range(self.H)]
+            return [
+                solver.Value(g[index//self.__width,index%self.__width])
+                for index in range(self.__width*self.__height)
+            ]
         return False
