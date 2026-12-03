@@ -110,12 +110,13 @@ class Coord:
         """
         return self.__iline
 
-    def __eq__(self, other:"Coord") -> bool:
+    def __eq__(self, other:object) -> bool:
         """
         renvoie True si self et other représentent les mêmes coordonnées
          (même iline et même icol)
          False sinon
         """
+        assert isinstance(other, Coord)
         return self.__iline == other.__iline and self.__icol == other.__icol
  
 

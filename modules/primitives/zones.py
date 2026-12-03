@@ -1,5 +1,7 @@
-from typing import List, Tuple, Union
+from typing import Any
 from modules.primitives.cellgroup import CellGroup
+from modules.primitives.cell import Cell
+from modules.primitives.types import PAIRE
 import re
 
 class Zones:
@@ -9,13 +11,13 @@ class Zones:
     et à fournir les zones de la grille
     """
 
-    __labels:List[int]  # permet de donner un numéro de zone pour chaque cellule
+    __labels:list[int]  # permet de donner un numéro de zone pour chaque cellule
     __width:int
     __height:int
     __horNumber:int # nombre de murs horizontaux
     __verNumber:int # nombre de murs verticaux
-    __verWall:List[bool]
-    __horWall:List[bool]
+    __verWall:list[bool]
+    __horWall:list[bool]
     __cells:CellGroup
 
     def __init__(self, width:int, height:int):
@@ -78,18 +80,11 @@ class Zones:
         self.upLabel(oldLabel, newLabel)
 
     @property
-    def labels(self) -> List[int]:
+    def labels(self) -> list[int]:
         """
         renvoie une copie de la liste des labels des cellules
         """
         return self.__labels.copy()
-    
-    @property
-    def width(self) -> int:
-        """
-        renvoie la largeur de la grille
-        """
-        return self.__width
 
     @classmethod
     def tag_to_id(cls, chaine:str) -> str:
@@ -104,7 +99,7 @@ class Zones:
         return cls.array_to_id(lines)
 
     @classmethod
-    def array_to_id(cls, lines:List[Union[str,List]]) -> str:
+    def array_to_id(cls, lines:list[str]|list[list[Any]]) -> str:
         height = len(lines)
         s = [len(line) for line in lines]
         assert min(s) == max(s), "longueurs différentes !"
@@ -237,7 +232,7 @@ class Zones:
         chaine = "".join([letter + str(n) if n>2 else letter*n for (letter,n) in groupedLetters])
         return f"{self.__width}x{self.__height}:{chaine}"
 
-    def __coords_with_label(self, label:int) -> List[Tuple[int,int]]:
+    def __coords_with_label(self, label:int) -> list[PAIRE]:
         """
         label: numéro de zone demandée
         renvoie la liste des coordonnées des cellules de la zone de numéro label
@@ -257,7 +252,7 @@ class Zones:
         return self.__height
 
 
-    def zones(self)->Tuple[List[CellGroup], List[CellGroup], List[CellGroup]]:
+    def zones(self)->tuple[list[CellGroup], list[CellGroup], list[CellGroup]]:
         """
         renvoie les listes de zones pour les lignes, les colonnes, et les zones de la grille
         """
@@ -268,7 +263,7 @@ class Zones:
             z = CellGroup(lab)
             coordsList = self.__coords_with_label(lab)
             for iline, icol in coordsList:
-                cell = self.__cells[iline, icol]
+                cell:Cell = self.__cells.getCell(iline, icol)
                 lines[iline].add_coord(iline, icol,cell)
                 cols[icol].add_coord(iline, icol, cell)
                 z.add_coord(iline, icol, cell)
@@ -295,7 +290,7 @@ class Zones:
                 return
             self.removeHorWall(icol * (self.__height-1) + iline)
     
-    def zones_ij(self) -> List[List[Tuple[int,int]]]:
+    def zones_ij(self) -> list[list[PAIRE]]:
         """
         Chaque groupe est une liste de (i,j). Renvoie la liste de ces groupes
         """
@@ -308,7 +303,7 @@ class Zones:
         ABC
         BBC
         """
-        lines = ""
+        lines = []
         for iline in range(self.__height):
             tag_line = [self.__cellTag(iline, icol) for icol in range(self.__width)]
             letter_line = [chr(ord('A')+i) for i in tag_line]

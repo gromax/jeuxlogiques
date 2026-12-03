@@ -20,10 +20,11 @@ class Segment:
             raise IndexError("Segment index out of range")
         return self.__points[key]
     
-    def __eq__(self, other:"Segment") -> bool:
+    def __eq__(self, other:object) -> bool:
         """
         renvoie True si self et other représentent le même segment (même points de départ et d'arrivée), False sinon
         """
+        assert isinstance(other, Segment)
         return self.__points == other.__points
     
     @property
