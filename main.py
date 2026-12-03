@@ -1,10 +1,21 @@
 import sys
+import os
+import random
 
 def exec_game(G):
     chaine = sys.argv[2]
+    jeu = sys.argv[1]
     if chaine.startswith("http"):
         url = chaine.split(":",1)[1].strip() if ":" in chaine else ""
         grid = G(url=url)
+    elif chaine.startswith("file:"):
+        size = chaine.split(':')[1]
+        filename = f"./grids/{jeu}.{size}.txt"
+        assert os.path.exists(filename), f"{filename} n'existe pas."
+        with open(filename, 'r', encoding='utf8') as f:
+            lines = f.readlines()
+            game_id = random.choice(lines).strip()
+            grid = G(tatham=game_id)
     else:
         grid = G(tatham=chaine)
     print(grid.tex())
