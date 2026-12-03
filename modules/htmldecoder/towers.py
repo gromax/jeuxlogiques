@@ -1,19 +1,11 @@
 """
-Décodeur pour le site fr.puzzle-yin-yang.com
+Décodeur pour le site fr.puzzle-skyscrapers.com
 """
 
 import re
 from playwright.sync_api import sync_playwright
 from modules.container.towers import Data
-from modules.primitives.direction import Direction
 from modules.primitives.types import PAIRE
-
-CONNEXIONS:dict[str,list[Direction]] = {
-    'start': [Direction.UP],
-    'end': [Direction.UP],
-    'straight':[Direction.UP, Direction.DOWN],
-    'curve':[Direction.UP, Direction.RIGHT]
-}
 
 URL = "https://fr.puzzle-skyscrapers.com/"
 
