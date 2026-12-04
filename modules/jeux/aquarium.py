@@ -1,7 +1,7 @@
 from modules.htmldecoder.aquarium import decode_html
 from modules.container.aquarium import Data
 from modules.solvers.aquarium import Solver
-from modules.tex.misc import list_to_showList
+from modules.tex.misc import list_to_showList, sideItems
 
 class Game:
     __data:Data
@@ -32,10 +32,17 @@ class Game:
             f"% {game_id}",
             "\\begin{tikzpicture}[scale=1]"
         ]
-        strTop = "{" + ",".join(["" if c==-1 else str(c) for c in clues[:w]])+"}"
-        strLeft = "{" + ",".join(["" if c==-1 else str(c) for c in clues[w:]])+"}"
-        output.append("\\def\\bordsHBGD{"+strTop + ",{ },"+strLeft+",{ }}")
-        output.append("\\sideItems{"+str(w)+"}{"+str(h)+"}{\\bordsHBGD}{1}")
+
+        # valeurs sur les bords
+        output += sideItems(
+            w,
+            h,
+            clues[:w],
+            [],
+            [],
+            clues[w:],
+            size=1
+        )
 
         if isinstance(self.__sol, list):
             output += list_to_showList(

@@ -1,7 +1,7 @@
 from modules.htmldecoder.stitches import decode_html
 from modules.container.stitches import Data
 from modules.solvers.stitches import Solver
-from modules.tex.misc import list_command_raw
+from modules.tex.misc import list_command_raw, sideItems
 
 class Game:
     __data:Data
@@ -32,11 +32,17 @@ class Game:
             f"% {game_id}",
             "\\begin{tikzpicture}[scale=1]"
         ]
-        strTop = "{" + ",".join([str(c) for c in clues[:w]])+"}"
-        strLeft = "{" + ",".join([str(c) for c in clues[w:]])+"}"
-        output.append("\\def\\bordsHBGD{"+strTop + ",{ },"+strLeft+",{ }}")
-        output.append("\\sideItems{"+str(w)+"}{"+str(h)+"}{\\bordsHBGD}{1}")
 
+        # valeurs sur les bords
+        output += sideItems(
+            w,
+            h,
+            clues[:w],
+            [],
+            [],
+            clues[w:],
+            size=1
+        )
         output += [
             "\\begin{scope}[shift={(0," + str(h) + ")}, yscale=-1]",
             "\\draw[line width=.5pt] (0,0) grid[step=1] (" + str(w) + ", " + str(h) + ");"
