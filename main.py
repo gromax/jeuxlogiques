@@ -33,6 +33,7 @@ if len(sys.argv) <= 2:
     print('nurikabe "<-- url ou code -->"')
     print('palisade <-- code -->')
     print('pearl <-- code -->')
+    print("range <-- url ou code -->")
     print("slant <-- url ou code -->")
     print("square <-- url ou code -->")
     print("star <-- url ou code -->")
@@ -86,6 +87,9 @@ elif com == "pearl":
     from modules.jeux.pearl import Game
     grid = Game(tatham = sys.argv[2])
     print(grid.tex())
+elif com == "range":
+    from modules.jeux.range import Game
+    exec_game(Game)
 elif com == "slant":
     from modules.jeux.slant import Game
     exec_game(Game)

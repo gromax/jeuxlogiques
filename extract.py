@@ -28,6 +28,7 @@ if len(sys.argv) <= 2:
     print('nurikabe "<-- size -->"')
     print('palisade <-- size -->')
     print('pearl <-- size -->')
+    print('range <-- size -->')
     print("slant <-- size -->")
     print("square <-- size -->")
     print("stitches <-- size -->")
@@ -74,6 +75,9 @@ elif com == "palisade":
 elif com == "pearl":
     raise ValueError("Pas encore disponible pour extract")
     from modules.jeux.pearl import Game
+elif com == "range":
+    from modules.htmldecoder.range import decode_html
+    exec_game(decode_html)
 elif com == "slant":
     from modules.htmldecoder.slant import decode_html
     exec_game(decode_html)
