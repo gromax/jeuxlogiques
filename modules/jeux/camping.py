@@ -1,6 +1,6 @@
 from modules.container.camping import Data
 from modules.solvers.camping import Solver
-from modules.tex.misc import list_to_showList
+from modules.tex.misc import list_to_showList, sideItems
 
 class Camping:
     __data:Data
@@ -27,10 +27,16 @@ class Camping:
         output.append("\\begin{tikzpicture}[scale=.7]")
         output.append("\\draw[line width=0.5pt] (0,0) grid[step=1] ("+str(w)+","+str(h)+");")
         output += self.__trees_tex()
-        strTop = "{" + ",".join([str(c) for c in self.__data.top])+"}"
-        strRight = "{" + ",".join([str(c) for c in self.__data.right])+"}"
-        output.append("\\def\\bordsHBGD{"+strTop + ",{ },{ },"+strRight+"}")
-        output.append("\\sideItems{"+str(w)+"}{"+str(h)+"}{\\bordsHBGD}{1}")
+        # valeurs sur les bords
+        output += sideItems(
+            w,
+            h,
+            self.__data.top,
+            self.__data.right,
+            [],
+            [],
+            size=1
+        )
         output += self.__sol_tex()
         output.append("\\end{tikzpicture}")
         return "%\n".join(output)
