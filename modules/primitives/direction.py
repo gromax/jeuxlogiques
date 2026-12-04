@@ -47,6 +47,15 @@ class Direction(Enum):
         if self == Direction.DOWN:
             return Direction.LEFT
         return Direction.UP
+
+    def opposite(self) -> "Direction":
+        if self == Direction.UP:
+            return Direction.DOWN
+        if self == Direction.RIGHT:
+            return Direction.LEFT
+        if self == Direction.DOWN:
+            return Direction.UP
+        return Direction.RIGHT
     
     @property
     def label(self) -> str:
