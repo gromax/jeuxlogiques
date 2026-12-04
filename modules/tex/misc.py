@@ -4,7 +4,7 @@ fonctions tex utilitaires
 from typing import List, Tuple, Dict, Any, Union
 
 def __filter_exclude_list(
-        in_L:list,
+        in_L:list|tuple,
         width:int,
         exclude:list[int|tuple[int,int]],
         default:Any
@@ -31,7 +31,7 @@ def __filter_exclude_dict(
     exclude_ijs = [item if isinstance(item,tuple) else (item//width, item%width) for item in exclude]
     return [in_L.get((i,j), default) if (i,j) not in exclude_ijs else default for i,j in ijs ]
 
-def list_to_showList(width:int, height:int, in_L:list|dict, **options) -> list[str]:
+def list_to_showList(width:int, height:int, in_L:list|dict|tuple, **options) -> list[str]:
     """
     width: largeur de la grille
     height: hauteur de la grille
@@ -57,7 +57,7 @@ def list_to_showList(width:int, height:int, in_L:list|dict, **options) -> list[s
     flat_L = []
     exclude:List[Union[int, Tuple[int,int]]] = options.get("exclude", [])
 
-    if isinstance(in_L,list):
+    if isinstance(in_L,list) or isinstance(in_L,tuple):
         # default ne devrait pas subir symbol
         flat_L = [item if item is default else symbol(item) for item in __filter_exclude_list(in_L,width,exclude,default)]
     else:
@@ -131,6 +131,39 @@ def list_command(width:int, height:int, in_L:Union[list, dict], **options) -> Li
     if cor:
         output.append("}{ }")
     return output
+
+def indexes_to_command(width:int, height:int, in_L:list|tuple, **options) -> List[str]:
+    """
+    width: largeur de la grille
+    height: hauteur de la grille
+    in_L: liste des index concernés
+    options:
+        cor: si True, le code est conditionné par \\ifthenelse{\\showCor=1}{...}{}
+        commands: liste de commandes tex à exécuter pour chaque item. Par défaut ["\\draw <coord> node[scale=1]{\\item};"]
+    """
+    assert set(options) <= {"cor", "commands"}
+    if len(in_L) == 0:
+        return []
+    cor = options.get('cor', False)
+    commands = options.get('commands', ["\\draw <coord> node[scale=1]{\\item};"])
+    assert type(commands) == list
+    coord_replacement = "({mod(\\index,"+str(width)+")},{int(\\index/"+str(width)+")})"
+    for index in range(len(commands)):
+        commands[index] = commands[index].replace("<coord>", coord_replacement)
+    output = []
+    if cor:
+        output.append("\\ifthenelse{\\showCor = 1}{")
+    output.append("\\begin{scope}[shift={(.5," + str(height -.5) +")},yscale=-1]")
+    output.append("\\foreach \\index in {")
+    output.append(",".join([str(item) for item in in_L]))
+    output.append("}{")
+    output += commands
+    output.append("}")
+    output.append("\\end{scope}")
+    if cor:
+        output.append("}{ }")
+    return output
+
 
 def list_command_raw(width:int, height:int, in_L:list, **options) -> List[str]:
     """
