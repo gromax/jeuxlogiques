@@ -32,8 +32,8 @@ class Game:
             f"% {game_id}",
             "\\begin{tikzpicture}[scale=1]"
         ]
-        strTop = "{" + ",".join([str(c) for c in clues[:w]])+"}"
-        strLeft = "{" + ",".join([str(c) for c in clues[w:]])+"}"
+        strTop = "{" + ",".join(["" if c==-1 else str(c) for c in clues[:w]])+"}"
+        strLeft = "{" + ",".join(["" if c==-1 else str(c) for c in clues[w:]])+"}"
         output.append("\\def\\bordsHBGD{"+strTop + ",{ },"+strLeft+",{ }}")
         output.append("\\sideItems{"+str(w)+"}{"+str(h)+"}{\\bordsHBGD}{1}")
 
