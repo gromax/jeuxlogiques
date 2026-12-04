@@ -1,7 +1,9 @@
 import re
 from playwright.sync_api import sync_playwright
+from typing import Any, Callable
+from modules.primitives.zones import Zones
 
-def get_content(url:str, locator:str) -> str:
+def get_html(url:str, locator:str) -> str:
     """
     url: adresse de la page
     locator: identifiant pour accéder au noeud désiré
@@ -41,3 +43,50 @@ def get_size(text:str, pattern:str)->int:
     suppose une grille carrée
     """
     return int(len([True for _ in re.findall(pattern, text)])**.5)
+
+def get_items(text:str, pattern:str, transform:Callable[...,Any])->list[Any]:
+    """
+    on fournit un pattern qui détecte des morceaux dans le text
+    renvoie une liste avec ces morceaux
+    """
+    return [transform(item) if isinstance(item, str) else transform(*item) for item in re.findall(pattern, text)]
+
+
+def get_item(html:str, pattern:str, transform:Callable[...,Any]) -> Any:
+    match = re.search(pattern, html)
+    assert match
+    item = match.groups()
+    return transform(*item)
+
+ZONE_PATTERN = r'<div[^>]*class="cell selectable([^"]*)"(?:[^>]*)' 
+def get_zones(html:str, pattern:str="") -> Zones:
+    """
+    Cherche les murs dans la grille
+    les cases sélectionnées contiendront éventuellement
+      br pour border right
+      bb pour border bottom
+    """
+    pattern = pattern or ZONE_PATTERN
+    content = []
+    for n in re.findall(pattern, html):
+        content.append(("br" in n, "bb" in n))
+    size = int(len(content)**0.5)
+    z = Zones(size, size)
+    for index, (wr, wb) in enumerate(content):
+        iline = index // size
+        icol = index % size
+        if not wr:
+            z.removeRightWall(iline, icol)
+        if not wb:
+            z.removeBottomWall(iline, icol)
+    return z
+
+def get_list_int(html:str, pattern:str)->list[int]:
+    """
+    renvoie une list de valeur entière
+    typiquement pour les indices sur un bord
+    """
+    return [
+        -1 if v=="" else int(v)
+        for v in re.findall(pattern, html)
+    ]

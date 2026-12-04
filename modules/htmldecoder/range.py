@@ -13,9 +13,9 @@ def decode_html(url_complement:str):
     Décodeur pour le site https://fr.puzzle-kurodoko.com/
     """
     url = URL if url_complement == "" else URL + f"?size={url_complement}"
-    content = htmltools.get_content(url, "#game")
-    size = htmltools.get_size(content, PATTERN)
-    clues = htmltools.clues_to_dict(content, PATTERN, size)
+    html = htmltools.get_html(url, "#game")
+    size = htmltools.get_size(html, PATTERN)
+    clues = htmltools.clues_to_dict(html, PATTERN, size)
     return Data(size, size, clues)
 
 
