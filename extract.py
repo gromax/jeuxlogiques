@@ -21,6 +21,7 @@ if len(sys.argv) <= 2:
     print('aquarium "<-- size -->"')
     print("bridges <-- size -->")
     print('camping "<-- size -->"')
+    print('domino <-- size -->')
     print('galaxy <-- size -->')
     print("kenken <-- size -->")
     print('loopy <-- size -->')
@@ -54,6 +55,9 @@ elif com == "bridges" or com == "ponts":
 elif com == "camping":
     raise ValueError("Pas encore disponible pour extract")
     from modules.jeux.camping import Camping
+elif com == "domino":
+    from modules.htmldecoder.domino import decode_html
+    exec_game(decode_html)
 elif com == "galaxy":
     from modules.htmldecoder.galaxy import decode_html
     exec_game(decode_html)

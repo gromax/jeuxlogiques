@@ -26,6 +26,7 @@ if len(sys.argv) <= 2:
     print('aquarium "<-- url ou code -->"')
     print("bridges <-- url ou code -->")
     print('camping "<-- code -->"')
+    print('domino "<-- url ou code -->"')
     print('galaxy <-- url ou code -->')
     print("kenken <-- code -->")
     print('loopy <-- url ou code -->')
@@ -63,6 +64,9 @@ elif com == "camping":
     from modules.jeux.camping import Camping
     grid = Camping(tatham=sys.argv[2])
     print(grid.tex())
+elif com == "domino":
+    from modules.jeux.domino import Game
+    exec_game(Game)
 elif com == "galaxy":
     from modules.jeux.galaxy import Game
     exec_game(Game)
