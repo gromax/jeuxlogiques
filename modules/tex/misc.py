@@ -6,17 +6,17 @@ from typing import List, Tuple, Dict, Any, Union
 def __filter_exclude_list(
         in_L:list,
         width:int,
-        exclude:List[Union[int, Tuple[int,int]]],
+        exclude:list[int|tuple[int,int]],
         default:Any
     ) -> List[Any]:
     exclude_indexes = [item[0]*width + item[1] if type(item)==tuple else item for item in exclude]
     return [item if index not in exclude_indexes else default for index, item in enumerate(in_L)]
 
 def __filter_exclude_dict(
-        in_L:Dict[Tuple[int,int], Any],
+        in_L:dict[tuple[int,int], Any],
         width:int,
         height:int,
-        exclude:List[Union[int, Tuple[int,int]]],
+        exclude:list[int|tuple[int,int]],
         default:Any
     ) -> List[Any]:
     """
@@ -31,7 +31,7 @@ def __filter_exclude_dict(
     exclude_ijs = [item if isinstance(item,tuple) else (item//width, item%width) for item in exclude]
     return [in_L.get((i,j), default) if (i,j) not in exclude_ijs else default for i,j in ijs ]
 
-def list_to_showList(width:int, height:int, in_L:Union[list, dict], **options) -> List[str]:
+def list_to_showList(width:int, height:int, in_L:list|dict, **options) -> list[str]:
     """
     width: largeur de la grille
     height: hauteur de la grille
@@ -170,14 +170,14 @@ def list_command_raw(width:int, height:int, in_L:list, **options) -> List[str]:
 def sideItems(
     width:int,
     height:int,
-    top:List[Any]|tuple[Any,...],
-    right:List[Any]|tuple[Any,...],
-    bottom:List[Any]|tuple[Any,...],
-    left:List[Any]|tuple[Any,...],
+    top:list[Any]|tuple[Any,...],
+    right:list[Any]|tuple[Any,...],
+    bottom:list[Any]|tuple[Any,...],
+    left:list[Any]|tuple[Any,...],
     **options
     ) -> List[str]:
     assert set(options) <= {"symbol", "size"}
-    symbol = options.get("symbol", lambda item:str(item))
+    symbol = options.get("symbol", lambda item:"" if item==-1 else str(item))
     size = options.get("size", 1)
     t = ",".join(symbol(item) for item in top)
     r = ",".join(symbol(item) for item in right)
@@ -191,3 +191,6 @@ def sideItems(
         "{"+r+"}",
         "} }{"+str(size)+"}"
     ]
+
+def clues_to_textlist(clues:list[int]|tuple[int,...]) -> str:
+    return "{" + ",".join(["" if c==-1 else str(c) for c in clues])+"}"
