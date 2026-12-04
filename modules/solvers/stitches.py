@@ -117,9 +117,13 @@ class Solver:
 
         # il faut enfin respecter les clues
         for icol in range(self.__width):
+            if self.__top[icol] == -1:
+                continue
             col = [cells[iline*self.__width+icol] for iline in range(self.__height)]
             model.add(sum(col)==self.__top[icol])
         for iline in range(self.__height):
+            if self.__left[iline] == -1:
+                continue
             line = [cells[iline*self.__width+icol] for icol in range(self.__width)]
             model.add(sum(line)==self.__left[iline])
 

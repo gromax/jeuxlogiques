@@ -44,12 +44,18 @@ def __decode_zones(html:str) -> Zones:
     return z
 
 def __decode_clues(html:str)->list[int]:
-    pattern_v = r'<div class="cell task v"[^>]*>([0-9]+)'
+    pattern_v = r'<div class="cell task v"[^>]*>([0-9]*)<'
     values = []
     for v in re.findall(pattern_v, html):
-        values.append(int(v))
-    pattern_h = r'<div class="cell task h"[^>]*>([0-9]+)'
+        if v == "":
+            values.append(-1)
+        else:
+            values.append(int(v))
+    pattern_h = r'<div class="cell task h"[^>]*>([0-9]*)<'
     for v in re.findall(pattern_h, html):
-        values.append(int(v))
+        if v == "":
+            values.append(-1)
+        else:
+            values.append(int(v))
     return values
     
