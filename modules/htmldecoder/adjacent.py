@@ -71,7 +71,6 @@ def __decode(html:str) -> Data:
         d = DIRS[dir]
         top_pixels = int(top_str)
         left_pixels = int(left_str)
-        offset_top, offset_left = OFFSETS[d]
         iline = (top_pixels - 1)//46
         icol = (left_pixels - 1)//46
         # iline, icol tombe toujours sur le symbole à gauche ou au dessus
