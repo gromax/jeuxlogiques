@@ -31,11 +31,11 @@ class Data:
         # les coordonnées sont doublées pour conserver des entiers
         lastIndex = -1
         letters = []
-        for (col, row) in self.__stars:
-            index = col*S + row
+        for (iline, icol) in self.__stars:
+            index = iline*S + icol
             saut = index - lastIndex
             assert saut > 0, "étoiles trop proches"
-            nzs = saut // 25 if saut > 25 else 0
+            nzs = saut // 25-1 if saut%25==0 else saut//25
             iletter = saut - nzs*25
             letters.append("z"*nzs + chr(ord('a') + iletter - 1))
             lastIndex = index
