@@ -26,7 +26,7 @@ class Data:
 
     @property
     def game_id(self) -> str:
-        return self._zones.toTathamStr() + ";" + ",".join([str(item) for item in self._clues])
+        return self._zones.toTathamStr() + ";" + ",".join(["" if item ==-1 else str(item) for item in self._clues])
 
     def toStringDbg(self) -> str:
         """
@@ -41,7 +41,7 @@ class Data:
         """
         zones_str, clues_str = game_id.split(';')
         z = Zones.makeFromStr(zones_str)
-        clues = [int(v) for v in clues_str.split(',')]
+        clues = [-1 if v=="" else int(v)  for v in clues_str.split(',')]
         return Data(z, clues)
 
     @property

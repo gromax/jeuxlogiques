@@ -41,11 +41,15 @@ class Solver:
 
         # somme sur une ligne
         for iline in range(self.__height):
+            if self.__left[iline] == -1:
+                continue
             line_cells = [cells[iline,icol] for icol in range(self.__width)]
             model.add(sum(line_cells) == self.__left[iline])
 
         # somme sur une colonne
         for icol in range(self.__width):
+            if self.__top[icol] == -1:
+                continue
             col_cells = [cells[iline,icol] for iline in range(self.__height)]
             model.add(sum(col_cells) == self.__top[icol])
 
