@@ -35,8 +35,8 @@ class Solver:
             b = model.new_bool_var(f"c_exists_({i1},{j1})--({i2},{j2})")
             connexion_value[(i1,j1,i2,j2)] = v
             connexion_exists[(i1,j1,i2,j2)] = b
-            model.add(v >= 0).OnlyEnforceIf(b)
-            model.add(v == 0).OnlyEnforceIf(b.Not())
+            model.add(v >= 0).only_enforce_if(b)
+            model.add(v == 0).only_enforce_if(b.Not())
             bridges_from_island[i1,j1].append(v)
             bridges_from_island[i2,j2].append(v)
         
