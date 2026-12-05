@@ -28,6 +28,7 @@ if len(sys.argv) <= 2:
     print('camping "<-- code -->"')
     print('domino "<-- url ou code -->"')
     print('galaxy <-- url ou code -->')
+    print('hitori <-- url ou code -->')
     print("kenken <-- code -->")
     print('loopy <-- url ou code -->')
     print('norinori "<-- url ou code -->"')
@@ -69,6 +70,9 @@ elif com == "domino":
     exec_game(Game)
 elif com == "galaxy":
     from modules.jeux.galaxy import Game
+    exec_game(Game)
+elif com == "hitori":
+    from modules.jeux.hitori import Game
     exec_game(Game)
 elif com == "kenken":
     from modules.jeux.kenken import Kenken

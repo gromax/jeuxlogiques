@@ -61,6 +61,9 @@ elif com == "domino":
 elif com == "galaxy":
     from modules.htmldecoder.galaxy import decode_html
     exec_game(decode_html)
+elif com == "hitori":
+    from modules.htmldecoder.hitori import decode_html
+    exec_game(decode_html)
 elif com == "kenken":
     raise ValueError("Pas encore disponible pour extract")
     from modules.jeux.kenken import Kenken
