@@ -11,7 +11,6 @@ class Game:
         """
         initialise les cellules selon le code fournit
         """
-
         assert set(options) <= {"url", "tatham"}, "options incorrectes"
         # pour l'instant seulement avec url
         assert "url" in options or "tatham" in options, "option url ou tatham obligatoire"
