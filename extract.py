@@ -77,8 +77,8 @@ elif com == "palisade":
     raise ValueError("Pas encore disponible pour extract")
     from modules.jeux.palisade import Palisade
 elif com == "pearl":
-    raise ValueError("Pas encore disponible pour extract")
-    from modules.jeux.pearl import Game
+    from modules.htmldecoder.pearl import decode_html
+    exec_game(decode_html)
 elif com == "range":
     from modules.htmldecoder.range import decode_html
     exec_game(decode_html)

@@ -1,15 +1,24 @@
 from modules.container.pearl import Data
 from modules.solvers.pearl import Solver
 from modules.tex.misc import list_to_showList
-
+from modules.htmldecoder.pearl import decode_html
 class Game:
     __data:Data
     __sol:list[tuple[int,int]]|bool
     def __init__(self, **options):
-        assert set(options) <= {"tatham"}, "options incorrectes"
-        self.__data = Data.decode(options["tatham"])
+        assert set(options) <= {"url", "tatham"}, "options incorrectes"
+        # pour l'instant seulement avec url
+        assert "url" in options or "tatham" in options, "option url ou tatham obligatoire"
+        if "url" in options:
+            self.__data = decode_html(options["url"])
+        else:
+            self.__data = Data.decode(options["tatham"])
         solver = Solver(self.__data)
         self.__sol = solver.solve()
+
+    @property
+    def game_id(self) -> str:
+        return self.__data.game_id
 
     def tex(self):
         w = self.__data.width
