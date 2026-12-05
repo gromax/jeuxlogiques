@@ -3,34 +3,23 @@ from modules.solvers.adjacent import Solver
 from modules.tex.misc import list_to_showList
 from modules.container.adjacent import Data
 from modules.htmldecoder.adjacent import decode_html
+from typing import cast
 
-class Game:
+from modules.jeux.game import AbstractGame
+
+class Game(AbstractGame):
     """
     Grille de jeu pour unequal
     """
-    __data:Data
-    __sol:list[int]|bool
-
-    def __init__(self, **options):
-        assert set(options) <= {"url", "tatham"}, "options incorrectes"
-        # pour l'instant seulement avec internet
-        if "url" in options:
-            self.__data = decode_html(options["url"])
-        elif "tatham" in options:
-            self.__data = Data.decode(options["tatham"])
-        else:
-            raise ValueError("Aucun paramètre valide")
-        solver = Solver(self.__data)
-        self.__sol = solver.solve()
-
-    @property
-    def game_id(self) -> str:
-        return self.__data.game_id
+    DATA_CLASS = Data
+    HTML_METHOD = staticmethod(decode_html)
+    SOLVER = Solver
 
     def __adj_symbols(self) -> list[str]:
         output = []
         # seulement les Right et Down (car en doublons)
-        for (iline,icol,d) in self.__data.constraints:
+        data = cast(Data, self.data)
+        for (iline,icol,d) in data.constraints:
             if d == Direction.UP or d == Direction.LEFT:
                 continue
             output.append(f"{icol}/{iline}/{d.tex_angle()}")
@@ -40,10 +29,11 @@ class Game:
         """
         Retourne le code LaTeX pour générer le jeu
         """
-        S = self.__data.size
+        data = cast(Data, self.data)
+        S = data.size
         output = [
             "% adjaccent",
-            f"% {self.__data.game_id}"
+            f"% {data.game_id}"
         ]
         output.append("\\begin{tikzpicture}[scale=1.5]")
         output.append("\\inequalGrid{"+str(S)+"}")
@@ -56,11 +46,12 @@ class Game:
             output.append("  }")
         output.append("\\end{scope}")
 
-        output += list_to_showList(S, S, self.__data.knowns,
+        output += list_to_showList(S, S, data.knowns,
             size = 1.5
         )
-        if not isinstance(self.__sol, bool):
-            output += list_to_showList(S, S, self.__sol,
+        solution = self.solution
+        if isinstance(solution, list):
+            output += list_to_showList(S, S, solution,
                 size = 1.5,
                 cor = True
             )
