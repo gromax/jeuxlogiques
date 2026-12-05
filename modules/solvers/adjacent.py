@@ -42,6 +42,8 @@ class Solver:
 
     def solve(self) -> list[int]|bool:
         model = cp_model.CpModel()
+        print(self)
+        print(self.data)
         S = self.data.size
         # -------------------------
         # cellules
