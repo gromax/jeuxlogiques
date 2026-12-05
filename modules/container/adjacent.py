@@ -1,9 +1,10 @@
 from modules.primitives.direction import Direction
 from modules.primitives.types import PAIRE
+from modules.container.container import AbstractData
 
 CONSTRAINT = tuple[int,int,Direction]
 
-class Data:
+class Data(AbstractData):
     """
     Contient les informations de jeu
     """
