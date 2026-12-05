@@ -134,23 +134,6 @@ class Solver:
         if status == cp_model.INFEASIBLE:
             print("Insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
-            print([
-                int(solver.Value(downs[index//W,index%W]))
-                for index in range(N)
-            ])
-            print([
-                int(solver.Value(ups[index//W,index%W]))
-                for index in range(N)
-            ])
-            print([
-                int(solver.Value(lefts[index//W,index%W]))
-                for index in range(N)
-            ])
-            print([
-                int(solver.Value(rights[index//W,index%W]))
-                for index in range(N)
-            ])
-            
             return [
                 bool(solver.Value(blacks[index//W,index%W]))
                 for index in range(N)
