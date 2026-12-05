@@ -9,7 +9,7 @@ class Data:
             self,
             width:int,
             height:int,
-            clues:dict[PAIRE, bool]
+            clues:dict[PAIRE, bool] # True pour black
         ):
         self.__width = width
         self.__height = height
