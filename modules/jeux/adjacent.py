@@ -37,8 +37,8 @@ class Game(AbstractGame):
             f"% {data.game_id}"
         ]
         output.append("\\begin{tikzpicture}[scale=1.5]")
-        output.append("\\inequalGrid{"+str(max(H,W))+"}")
-        output.append("\\begin{scope}[shift={(0.5,"+str(H-0.5)+")}, yscale=-1]")
+        output.append(f"\\inequalGrid{{ {max(H,W)} }}")
+        output.append(f"\\begin{{scope}}[shift={{(0.5,{H-0.5})}}, yscale=-1]")
 
         adjSymbols = self.__adj_symbols()
         if len(adjSymbols)>0:
