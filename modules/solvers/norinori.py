@@ -1,4 +1,3 @@
-from typing import Dict, List, Tuple, Union
 from ortools.sat.python import cp_model
 from modules.container.norinori import Data
 from modules.primitives.cellgroup import CellGroup
@@ -6,14 +5,14 @@ from modules.primitives.cellgroup import CellGroup
 class Solver:
     __width:int
     __height:int
-    __zones:List[CellGroup]
+    __zones:list[CellGroup]
 
     def __init__(self, data:Data):
         self.__width = data.width
         self.__height = data.height
         self.__zones = data.zones
 
-    def __neighbors(self, index:int) -> List[int]:
+    def __neighbors(self, index:int) -> list[int]:
         """
         itérateur
         """
@@ -26,7 +25,7 @@ class Solver:
             if 0 <= iline + dline < self.__height and 0 <= icol + dcol < self.__width
         ]
     
-    def solve(self) -> Union[List[bool], bool]:
+    def solve(self) -> list[bool]|bool:
         N = self.__height * self.__width
         model = cp_model.CpModel()
 
