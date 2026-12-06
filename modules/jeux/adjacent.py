@@ -30,14 +30,15 @@ class Game(AbstractGame):
         Retourne le code LaTeX pour générer le jeu
         """
         data = cast(Data, self.data)
-        S = data.size
+        W = data.width
+        H = data.height
         output = [
             "% adjaccent",
             f"% {data.game_id}"
         ]
         output.append("\\begin{tikzpicture}[scale=1.5]")
-        output.append("\\inequalGrid{"+str(S)+"}")
-        output.append("\\begin{scope}[shift={(0.5,"+str(S-0.5)+")}, yscale=-1]")
+        output.append("\\inequalGrid{"+str(max(H,W))+"}")
+        output.append("\\begin{scope}[shift={(0.5,"+str(H-0.5)+")}, yscale=-1]")
 
         adjSymbols = self.__adj_symbols()
         if len(adjSymbols)>0:
@@ -46,12 +47,12 @@ class Game(AbstractGame):
             output.append("  }")
         output.append("\\end{scope}")
 
-        output += list_to_showList(S, S, data.knowns,
+        output += list_to_showList(W, H, data.knowns,
             size = 1.5
         )
         solution = self.solution
         if isinstance(solution, list):
-            output += list_to_showList(S, S, solution,
+            output += list_to_showList(W, H, solution,
                 size = 1.5,
                 cor = True
             )

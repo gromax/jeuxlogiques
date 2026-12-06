@@ -44,14 +44,16 @@ class Solver:
         model = cp_model.CpModel()
         print(self)
         print(self.data)
-        S = self.data.size
+        H = self.data.height
+        W = self.data.width
+        S = max(H,W) # normalement égaux
         # -------------------------
         # cellules
         # -------------------------
 
         c:dict[PAIRE,cp_model.IntVar] = {}
-        for i in range(self.data.size):
-            for j in range(S):
+        for i in range(H):
+            for j in range(W):
                 c[i,j] = model.new_int_var(1, S, f"c_{i}_{j}")
 
         # valeurs connues
@@ -59,23 +61,24 @@ class Solver:
             model.add(c[i,j] == self.data.knowns[i,j])
 
         # valeurs différentes
-        for i in range(S):
-            model.add_all_different([c[i,j] for j in range(S)])
-            model.add_all_different([c[j,i] for j in range(S)])
+        for i in range(H):
+            model.add_all_different([c[i,j] for j in range(W)])
+        for j in range(W):
+            model.add_all_different([c[i,j] for i in range(H)])
 
         # -------------------------
         # contraintes
         # -------------------------
         constraints = self.data.constraints_as_dict()
-        for i in range(S-1):
-            for j in range(S):
+        for i in range(H-1):
+            for j in range(W):
                 if constraints[i,j,Direction.DOWN]:
                     self.__enforce_adj_constraint(model, c, i, j, True)
                 else:
                     self.__enforce_not_adj_constraint(model, c, i, j, True)
                 
-        for i in range(S):
-            for j in range(S-1):
+        for i in range(H):
+            for j in range(W-1):
                 if constraints[i,j,Direction.RIGHT]:
                     self.__enforce_adj_constraint(model, c, i, j, False)
                 else:
@@ -92,5 +95,5 @@ class Solver:
         if status == cp_model.INFEASIBLE:
             print("Insoluble !!")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
-            return [solver.Value(c[index//S,index%S]) for index in range(S**2)]
+            return [solver.Value(c[index//W,index%W]) for index in range(H*W)]
         return False

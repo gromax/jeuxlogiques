@@ -10,7 +10,6 @@ class Data(AbstractData):
     """
     __knowns: dict[PAIRE,int]
     __constraints: tuple[CONSTRAINT, ...]
-    __size: int
 
     def __init__(
         self,
@@ -19,7 +18,6 @@ class Data(AbstractData):
         constraints:tuple[CONSTRAINT,...]
     ):
         super().__init__(size, size)
-        self.__size = size
         self.__knowns = knowns
         self.__constraints = constraints
 
@@ -29,8 +27,8 @@ class Data(AbstractData):
 
     def constraints_as_dict(self) -> dict[tuple[int,int,Direction], bool]:
         out:dict[tuple[int,int,Direction], bool] = {}
-        for i in range(self.__size):
-            for j in range(self.__size):
+        for i in range(self.height):
+            for j in range(self.width):
                 for d in [Direction.DOWN, Direction.RIGHT]:
                     out[i,j,d] = False
         for iline, icol, d in self.__constraints:
@@ -44,7 +42,7 @@ class Data(AbstractData):
     
     @property
     def game_id(self) -> str:
-        return f"{self.size}:{",".join(self.__cell_tag(index) for index in range(self.height*self.width))}"
+        return f"{self.width}:{",".join(self.__cell_tag(index) for index in range(self.height*self.width))}"
 
     def __cell_tag(self, index:int) -> str:
         iline = index//self.width
@@ -57,9 +55,6 @@ class Data(AbstractData):
         k = self.__knowns.get((iline, icol), 0)
         return f"{k}{symb}"
     
-    @property
-    def size(self) -> int:
-        return self.__size
 
     @classmethod
     def decode(cls, game_id:str) -> "Data":
