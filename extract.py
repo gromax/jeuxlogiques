@@ -23,6 +23,8 @@ if len(sys.argv) <= 2:
     print('camping "<-- size -->"')
     print('domino <-- size -->')
     print('galaxy <-- size -->')
+    print('heyawake <-- size -->')
+    print('hitori <-- size -->')
     print("kenken <-- size -->")
     print('loopy <-- size -->')
     print('norinori "<-- size -->"')
@@ -60,6 +62,9 @@ elif com == "domino":
     exec_game(decode_html)
 elif com == "galaxy":
     from modules.htmldecoder.galaxy import decode_html
+    exec_game(decode_html)
+elif com == "heyawake":
+    from modules.htmldecoder.heyawake import decode_html
     exec_game(decode_html)
 elif com == "hitori":
     from modules.htmldecoder.hitori import decode_html
