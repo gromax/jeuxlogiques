@@ -1,22 +1,16 @@
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
+from modules.container.container import AbstractData
 
-class Data:
+class Data(AbstractData):
     """
     Objet contenant les données utiles
     """
     _zones:Zones
 
     def __init__(self, z:Zones):
+        super().__init__(z.width, z.height)
         self._zones = z
-
-    @property
-    def width(self) -> int:
-        return self._zones.width
-
-    @property
-    def height(self) -> int:
-        return self._zones.height
 
     @property
     def game_id(self) -> str:

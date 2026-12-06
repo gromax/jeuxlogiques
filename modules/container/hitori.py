@@ -6,9 +6,10 @@
 # un numéro ne doit pas apparaître qu'une fois au plus par ligne et colonne
 # (il faut donc cacher les doublons avec les cases noires)
 
-class Data:
-    __width:int
-    __height:int
+from modules.tathamdecoder.misc import code_list_int, decode_list_int
+from modules.container.container import AbstractData
+
+class Data(AbstractData):
     __clues:tuple[int,...]
 
     def __init__(
@@ -17,23 +18,15 @@ class Data:
             height:int,
             clues:tuple[int,...]
         ):
-        self.__width = width
-        self.__height = height
+        super().__init__(width,height)
         self.__clues = clues
-
-    @property
-    def width(self) -> int:
-        return self.__width
-
-    @property
-    def height(self) -> int:
-        return self.__height
 
     @property
     def game_id(self) -> str:
         # construit un game_id version tatham
-        # ex : 9x9:1,2,3...
-        return f"{self.__width}x{self.__height}:{','.join(str(c) for c in self.__clues)}"
+        # ex : 9x9:abc
+        return f"{self.width}x{self.height}:{code_list_int(self.__clues, z_extends=False, delta=False)}"
+
     
     @property
     def clues(self) -> tuple[int,...]:
@@ -48,5 +41,5 @@ class Data:
         wStr, hStr = sizeStr.split("x")
         width = int(wStr)
         height = int(hStr)
-        clues = [int(v) for v in contentStr.split(',')]
+        clues = decode_list_int(contentStr, delta=False, z_extends=False)
         return Data(width, height, tuple(clues))

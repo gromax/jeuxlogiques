@@ -1,8 +1,7 @@
 from modules.primitives.types import PAIRE
+from modules.container.container import AbstractData
 
-class Data:
-    __height:int
-    __width:int
+class Data(AbstractData):
     __stars:tuple[PAIRE,...]
 
     def __init__(
@@ -11,23 +10,14 @@ class Data:
             height:int,
             stars:list[PAIRE]
         ):
-        self.__width = width
-        self.__height = height
+        super().__init__(width,height)
         self.__stars = tuple(stars)
-
-    @property
-    def width(self) -> int:
-        return self.__width
-
-    @property
-    def height(self) -> int:
-        return self.__height
 
     @property
     def game_id(self) -> str:
         # construit un game_id version tatham
         # ex : 7x7:akisdznfrqtkh
-        S = 2*self.__width - 1
+        S = 2*self.width - 1
         # les coordonnées sont doublées pour conserver des entiers
         lastIndex = -1
         letters = []
@@ -39,7 +29,7 @@ class Data:
             iletter = saut - nzs*25
             letters.append("z"*nzs + chr(ord('a') + iletter - 1))
             lastIndex = index
-        return f"{self.__width}x{self.__height}:{''.join(letters)}"
+        return f"{self.width}x{self.height}:{''.join(letters)}"
     
     @property
     def stars(self) -> tuple[PAIRE, ...]:

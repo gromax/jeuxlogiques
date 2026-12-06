@@ -4,20 +4,26 @@ class AbstractData(ABC):
     """
     Contient les informations de jeu
     """
+    __width:int
+    __height:int
+
+    def __init__(self, width:int, height:int):
+        self.__width = width
+        self.__height = height
 
     @property
-    @abstractmethod
     def height(self) -> int:
         """
         hauteur de la grille
         """
+        return self.__height
 
     @property
-    @abstractmethod
     def width(self) -> int:
         """
         largeur de la grille
         """
+        return self.__width
 
     @property
     @abstractmethod

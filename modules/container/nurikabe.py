@@ -1,8 +1,8 @@
 from modules.primitives.types import PAIRE
+from modules.container.container import AbstractData
+from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
 
-class Data:
-    __width:int
-    __height:int
+class Data(AbstractData):
     __clues:dict[PAIRE, int]
 
     def __init__(
@@ -11,43 +11,13 @@ class Data:
             height:int,
             clues:dict[PAIRE, int]
         ):
-        self.__width = width
-        self.__height = height
+        super().__init__(width,height)
         self.__clues = clues.copy()
-
-    @property
-    def width(self) -> int:
-        return self.__width
-
-    @property
-    def height(self) -> int:
-        return self.__height
 
     @property
     def game_id(self) -> str:
         # construit un game_id version tatham
-        # ex : 5x5n5:aBzzcV...
-        cluesStr = []
-        lastIndex = -1
-        for iLine, iCol in self.__clues:
-            clue = self.__clues[iLine, iCol]
-            assert 0 < clue < 27
-            clueLetter = chr(ord('A') + clue - 1)
-            index = iLine*self.__width + iCol
-            cluesStr.append(self.__value_to_letter(index-lastIndex-1))
-            cluesStr.append(clueLetter)
-            lastIndex = index
-        dlast = self.__width * self.__height - lastIndex - 1
-        cluesStr.append(self.__value_to_letter(dlast))
-        return f"{self.__width}x{self.__height}:{''.join(cluesStr)}"
-
-    def __value_to_letter(self, value:int) -> str:
-        assert value >= 0
-        if value == 0:
-            return ""
-        if value % 26 == 0:
-            return "z"*(value//26)
-        return "z"*(value//26) + chr(ord('a') + value%26 - 1)
+        return f"{self.width}x{self.height}:{code_grid_clues(self.width, self.height, self.__clues,extends="z")}"
 
     @property
     def clues(self) -> dict[PAIRE, int]:
@@ -62,14 +32,5 @@ class Data:
         wStr,hStr = sizeStr.split("x")
         width = int(wStr)
         height = int(hStr)
-        index = 0
-        clues = {}
-        for letter in cluesStr:
-            if ord("A") <= ord(letter) <= ord("Z"):
-                clues[index//width, index%width] = ord(letter) - ord("A") + 1
-                index += 1
-            elif ord("a") <= ord(letter) <= ord("z"):
-                index += ord(letter) - ord("a") + 1
-            else:
-                raise ValueError(f"{letter}: symbole inconnu")
+        clues = decode_grid_clues(width, cluesStr, extends="z")
         return Data(width, height, clues)

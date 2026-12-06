@@ -1,7 +1,8 @@
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
+from modules.container.container import AbstractData
 
-class Data:
+class Data(AbstractData):
     """
     Objet contenant les données utiles
     """
@@ -9,16 +10,9 @@ class Data:
     _clues: tuple[int,...]
 
     def __init__(self, z:Zones, clues:list[int]):
+        super().__init__(z.width, z.height)
         self._zones = z
         self._clues = tuple(clues)
-
-    @property
-    def width(self) -> int:
-        return self._zones.width
-
-    @property
-    def height(self) -> int:
-        return self._zones.height
 
     @property
     def clues(self) -> tuple[int,...]:

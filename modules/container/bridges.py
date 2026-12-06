@@ -1,8 +1,8 @@
 from modules.primitives.types import PAIRE
 import re
-class Data:
-    __width:int
-    __height:int
+from modules.container.container import AbstractData
+
+class Data(AbstractData):
     __islands:tuple[PAIRE,...]
     __max_bridges:int
     __cons:tuple[tuple[int,int,int,int]]
@@ -14,19 +14,10 @@ class Data:
             islands:list[PAIRE],
             max_bridges:int
         ):
-        self.__width = width
-        self.__height = height
+        super().__init__(width, height)
         self.__islands = tuple(islands)
         self.__max_bridges = max_bridges
         self.__make_connexions()
-
-    @property
-    def width(self) -> int:
-        return self.__width
-
-    @property
-    def height(self) -> int:
-        return self.__height
 
     @property
     def game_id(self) -> str:
@@ -47,13 +38,13 @@ class Data:
             else:
                 chaine += chr(ord('A')  + value - 10)
             currentIndex = index + 1
-        S = self.__width * self.__height
+        S = self.width * self.height
         while S - currentIndex > 26:
             chaine += "z"
             currentIndex += 26
         if S - currentIndex > 0:
             chaine += chr(ord("a") + S - currentIndex - 1)
-        return f"{self.__width}x{self.height}m{self.__max_bridges}:{chaine}"
+        return f"{self.width}x{self.height}m{self.__max_bridges}:{chaine}"
     
     @property
     def islands(self) -> tuple[PAIRE,...]:
@@ -62,8 +53,8 @@ class Data:
     def islands_as_dict(self) -> dict[PAIRE, int]:
         out = {}
         for index, value in self.__islands:
-            i = index // self.__width
-            j = index % self.__width
+            i = index // self.width
+            j = index % self.width
             out[i,j] = value
         return out
     
@@ -92,7 +83,7 @@ class Data:
         self.__cons = tuple(cons)
 
     def neighborhood(self) -> dict[PAIRE,list[PAIRE]]:
-        n = {(index//self.__width,index%self.__width):[] for index, _ in self.__islands}
+        n = {(index//self.width,index%self.width):[] for index, _ in self.__islands}
         for i1,j1,i2,j2 in self.__cons:
             n[i1,j1].append((i2,j2))
             n[i2,j2].append((i1,j1))

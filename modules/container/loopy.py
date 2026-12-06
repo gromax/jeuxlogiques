@@ -1,8 +1,8 @@
 from modules.primitives.types import PAIRE
+from modules.container.container import AbstractData
+from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
 
-class Data:
-    __width:int
-    __height:int
+class Data(AbstractData):
     __clues:dict[PAIRE, int]
 
     def __init__(
@@ -11,36 +11,15 @@ class Data:
             height:int,
             clues:dict[PAIRE, int]
         ):
-        self.__width = width
-        self.__height = height
+        super().__init__(width,height)
         self.__clues = clues.copy()
-
-    @property
-    def width(self) -> int:
-        return self.__width
-
-    @property
-    def height(self) -> int:
-        return self.__height
 
     @property
     def game_id(self) -> str:
         # construit un game_id version tatham
         # ex : 7x7t0:a22d3c1b3022a3c3a2b02b2b1b31a1d2b
-        cluesStr = []
-        lastIndex = -1
-        for iLine, iCol in self.__clues:
-            clue = self.__clues[iLine, iCol]
-            index = iLine*self.__width + iCol
-            saut = index - lastIndex - 1
-            if saut > 0:
-                cluesStr.append(chr(ord('a') + saut - 1))
-            cluesStr.append(str(clue))
-            lastIndex = index
-        dlast = self.__width * self.__height - lastIndex - 1
-        if dlast > 0:
-            cluesStr.append(chr(ord('a') + dlast - 1))
-        return f"{self.__width}x{self.__height}t0:{''.join(cluesStr)}"
+        cluesStr = code_grid_clues(self.width, self.height, self.__clues,show_zero_jump=False)
+        return f"{self.width}x{self.height}t0:{cluesStr}"
     
     @property
     def clues(self) -> dict[PAIRE, int]:
@@ -57,19 +36,7 @@ class Data:
         width = int(wStr)
         assert hStr.endswith("t0"), "game_id incorrect"
         height = int(hStr[:-2]) # supprime le "t0"
-        clues = {}
-        i = 0
-        for car in contentStr:
-            if car in "01234":
-                # c'est un digit à placer
-                c = int(car)
-                iline = i // width
-                icol = i % width
-                clues[iline, icol] = c
-                i += 1
-                continue
-            delta = ord(car) - ord('a') + 1
-            i += delta
+        clues = decode_grid_clues(width, contentStr, show_zero_jump=False)
         return Data(width, height, clues)
 
 

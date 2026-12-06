@@ -18,13 +18,10 @@ class Data(AbstractData):
         knowns:dict[PAIRE, int],
         constraints:tuple[CONSTRAINT,...]
     ):
+        super().__init__(size, size)
         self.__size = size
         self.__knowns = knowns
         self.__constraints = constraints
-
-    @property
-    def height(self) -> int:
-        return self.__size
 
     @property
     def constraints(self) -> tuple[CONSTRAINT,...]:
@@ -46,16 +43,12 @@ class Data(AbstractData):
         return self.__knowns
     
     @property
-    def width(self) -> int:
-        return self.__size
-    
-    @property
     def game_id(self) -> str:
-        return f"{self.__size}:{",".join(self.__cell_tag(index) for index in range(self.__size**2))}"
+        return f"{self.size}:{",".join(self.__cell_tag(index) for index in range(self.height*self.width))}"
 
     def __cell_tag(self, index:int) -> str:
-        iline = index//self.__size
-        icol = index%self.__size
+        iline = index//self.width
+        icol = index%self.width
         symb = ""
         if (iline,icol,Direction.RIGHT) in self.__constraints:
             symb += "R"
