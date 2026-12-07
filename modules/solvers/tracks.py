@@ -1,4 +1,4 @@
-from typing import Dict, Tuple, Union, List
+from __future__ import annotations
 from ortools.sat.python import cp_model
 from modules.primitives.direction import Direction
 from modules.container.tracks import Data
@@ -7,8 +7,8 @@ DELTAS = ((-1,0),(0,1),(1,0),(0,-1)) # parcouru HDBG
 # j'appelerai address une paire d'index, toujours dans l'ordre
 # portant sur deux cases voisines dont les index sont donnés
 # désigne ainsi de façon unique un mur de connexion entre ces cases
-ADDRESS = Tuple[int,int]
-Symbol = Tuple[Direction,Direction]
+ADDRESS = tuple[int,int]
+Symbol = tuple[Direction,Direction]
 
 class Cell:
     """
@@ -21,8 +21,8 @@ class Cell:
         height:int,
         iline:int,
         icol:int,
-        cells:Dict[Tuple[int,int],"Cell"],
-        walls:Dict[ADDRESS,"Wall"],
+        cells:dict[tuple[int,int],Cell],
+        walls:dict[ADDRESS,Wall],
         model:cp_model.CpModel,
         isEnd:bool
     ):
@@ -51,57 +51,57 @@ class Cell:
         return self.iline*self.width + self.icol
 
     @property
-    def left(self) -> Union["Cell",None]:
+    def left(self) -> Cell|None:
         if (self.iline, self.icol-1) in self.__all_cells:
             return self.__all_cells[self.iline, self.icol-1]
         else:
             return None
         
     @property
-    def right(self) -> Union["Cell",None]:
+    def right(self) -> Cell|None:
         if (self.iline, self.icol+1) in self.__all_cells:
             return self.__all_cells[self.iline, self.icol+1]
         else:
             return None
 
     @property
-    def up(self) -> Union["Cell",None]:
+    def up(self) -> Cell|None:
         if (self.iline-1, self.icol) in self.__all_cells:
             return self.__all_cells[self.iline-1, self.icol]
         else:
             return None
         
     @property
-    def bottom(self) -> Union["Cell",None]:
+    def bottom(self) -> Cell|None:
         if (self.iline+1, self.icol) in self.__all_cells:
             return self.__all_cells[self.iline+1, self.icol]
         else:
             return None
 
-    def neighbors(self) -> List[Union["Cell", None]]:
+    def neighbors(self) -> list[Cell|None]:
         return [self.up, self.right, self.bottom, self.left]
 
-    def neighbor(self, rank:int) -> Union["Cell", None]:
+    def neighbor(self, rank:int) -> Cell|None:
         assert 0 <= rank < 4
         return self.neighbors()[rank]
 
-    def walls(self) -> List[Union["Wall",None]]:
+    def walls(self) -> list[Wall|None]:
         return [self.paire_to_wall(n) for n in self.neighbors()]
 
-    def paire_to_address(self, other:Union["Cell",None]) -> Union[ADDRESS,None]:
+    def paire_to_address(self, other:Cell|None) -> ADDRESS|None:
         if other is None:
             return None
         i1 = self.index
         i2 = other.index
         return min(i1,i2), max(i1,i2)
 
-    def paire_to_wall(self, other:Union["Cell",None]) -> Union["Wall",None]:
+    def paire_to_wall(self, other:Cell|None) -> Wall|None:
         address = self.paire_to_address(other)
         if address is None or address not in self.__all_walls:
             return None
         return self.__all_walls[address]
 
-    def force_walls_number(self, rails:Dict[Tuple[int,int],Symbol], model:cp_model.CpModel):
+    def force_walls_number(self, rails:dict[tuple[int,int],Symbol], model:cp_model.CpModel):
         """
         force le nombre de murs en fonction des cas.
         Pour ends, est 1,
@@ -159,7 +159,7 @@ class Wall:
         i2 = self.cell2.index
         return min(i1,i2), max(i1,i2)
 
-    def neighbors(self) -> Tuple[Cell, Cell]:
+    def neighbors(self) -> tuple[Cell, Cell]:
         return (self.cell1, self.cell2)
 
     def has_cell(self, cell:Cell) -> bool:
@@ -177,8 +177,8 @@ class Solver:
     __width:int
     __height:int
     __clues:tuple[int,...]
-    __rails:Dict[Tuple[int,int], Symbol]
-    __AB:Tuple[int,int]
+    __rails:dict[tuple[int,int], Symbol]
+    __AB:tuple[int,int]
 
     def __init__(self, data:Data):
         self.__width = data.width
@@ -187,7 +187,7 @@ class Solver:
         self.__rails = data.rails
         self.__AB = data.AB
 
-    def __getEndCellCoord(self, index:int) -> Tuple[int,int]:
+    def __getEndCellCoord(self, index:int) -> tuple[int,int]:
         """
         Crée les cellules sur aux extrémités
         """
@@ -202,8 +202,8 @@ class Solver:
     def solve(self) -> list[tuple[int,int]]|bool:
         # on commence par créer la grille de cellules
         model = cp_model.CpModel()
-        walls:Dict[ADDRESS, Wall] = {}
-        cells:Dict[Tuple[int,int],Cell] = {}
+        walls:dict[ADDRESS, Wall] = {}
+        cells:dict[tuple[int,int],Cell] = {}
         for iline in range(self.__height):
             for icol in range(self.__width):
                 c = Cell(self.__width, self.__height, iline, icol, cells, walls, model, False)
@@ -296,7 +296,7 @@ class Solver:
             return self.reorder(ends[0], activ_walls)
         return False
 
-    def reorder(self, start_cell:Cell, activ_walls:List[Wall]) -> List[Tuple[int,int]]:
+    def reorder(self, start_cell:Cell, activ_walls:list[Wall]) -> list[tuple[int,int]]:
         """
         reçoit une liste de paires d'index qui forment mis bout à bout une boucle
         construit la liste d'index dans l'ordre et produit la liste de (iline,icol)

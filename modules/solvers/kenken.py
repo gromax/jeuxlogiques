@@ -1,57 +1,62 @@
 from ortools.sat.python import cp_model
-from typing import Tuple, List, Union
+from modules.container.kenken import Data, CLUE
+from modules.primitives.cellgroup import CellGroup
 
 class Solver:
-    S:int # taille
-    constraints:List[Tuple[List[Tuple[int, int]], str, int]] # forme [ ( [(i,j), ...], op, k), ... ]
+    __size:int # taille
+    __zones:tuple[CellGroup, ...]
+    __clues:tuple[CLUE,...]
 
-    def __init__(self, size:int, constraints:List[Tuple[List[Tuple[int, int]], str, int]]):
-        self.S = size
-        self.constraints = constraints
-    
-    def solve(self) -> Union[List[List[int]], False]:
+    def __init__(self, data:Data):
+        assert data.width == data.height
+        self.__size = data.width
+        self.__zones = data.__zones
+        self.__clues = data.__clues
+
+    def solve(self) -> list[int]|bool:
         model = cp_model.CpModel()
-        # -------------------------
-        # cellules
-        # -------------------------
 
-        c = {}
-        for i in range(self.S):
-            for j in range(self.S):
-                c[i,j] = model.NewIntVar(1, self.S, f"c_{i}_{j}")
+        cells:dict[tuple[int,int],cp_model.IntVar] = {}
+        for iline in range(self.__size):
+            for icol in range(self.__size):
+                cells[iline,icol] = model.new_int_var(1, self.__size, f"cells[{iline},{icol}]")
 
         # valeurs différentes
-        for i in range(self.S):
-            model.AddAllDifferent([c[i,j] for j in range(self.S)])
-            model.AddAllDifferent([c[j,i] for j in range(self.S)])
+        for iline in range(self.__size):
+            model.add_all_different([cells[iline,icol] for icol in range(self.__size)])
+        for icol in range(self.__size):
+            model.add_all_different([cells[iline,icol] for iline in range(self.__size)])
 
         # -------------------------
         # contraintes
         # -------------------------
-        for cellscoords, op, k in self.constraints:
-            cells = [c[i,j] for (i,j) in cellscoords]
-            if op == 'a':
-                model.Add(sum(cells) == k)
-            elif op == 's':
-                assert len(cells) == 2, "contraintes de soustraction seulement pour 2 cellules"
-                a, b = cells
-                diff = model.NewIntVar(-self.S, self.S, "diff")
-                model.Add(diff == a - b)
-                model.AddAbsEquality(k, diff) 
-            elif op == 'm':
+        for z, clue in zip(self.__zones, self.__clues):
+            op, result = clue
+            z_cells = [cells[iline,icol] for (iline,icol) in z.coords()]
+            if op == 'a': # addition
+                model.add(sum(z_cells) == result)
+            elif op == 's': # soustraction
+                assert len(z_cells) == 2, "contraintes de soustraction seulement pour 2 cellules"
+                a, b = z_cells
+                c1 = model.new_bool_var("a_eq_kpb")
+                c2 = model.new_bool_var("b_eq_kpa")
+                model.add(a == result + b).OnlyEnforceIf(c1)
+                model.add(b == result + a).OnlyEnforceIf(c2)
+                model.add_bool_or([c1, c2])
+            elif op == 'm': # multiplication
                 # on introduit une variable pour le produit
-                prod = model.NewIntVar(1,self.S**len(cells), "prod")
-                model.AddMultiplicationEquality(prod, cells)
-                model.Add(prod == k)
-            elif op == 'd':
-                assert len(cells) == 2, "contraintes de division seulement pour 2 cellules"
+                prod = model.new_int_var(1,self.__size**len(z_cells), "prod")
+                model.add_multiplication_equality(prod, z_cells)
+                model.add(prod == result)
+            elif op == 'd': # division
+                assert len(z_cells) == 2, "contraintes de division seulement pour 2 cellules"
                 # on introduit une variable pour le quotient
-                a, b = cells
-                c1 = model.NewBoolVar("a_eq_kb")
-                c2 = model.NewBoolVar("b_eq_ka")
-                model.Add(a == k * b).OnlyEnforceIf(c1)
-                model.Add(b == k * a).OnlyEnforceIf(c2)
-                model.AddBoolOr([c1, c2])
+                a, b = z_cells
+                c1 = model.new_bool_var("a_eq_kb")
+                c2 = model.new_bool_var("b_eq_ka")
+                model.add(a == result * b).OnlyEnforceIf(c1)
+                model.add(b == result * a).OnlyEnforceIf(c2)
+                model.add_bool_or([c1, c2])
 
         # -------------------------
         # solve
@@ -64,5 +69,8 @@ class Solver:
         if status == cp_model.INFEASIBLE:
             print("Insoluble !!")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
-            return [[solver.Value(c[i,j]) for j in range(self.S)] for i in range(self.S)]
+            return [
+                solver.Value(cells[index//self.__size, index%self.__size])
+                for index in range(self.__size**2)
+            ]
         return False
