@@ -25,6 +25,14 @@ class Data:
         return self._clues
 
     @property
+    def top(self) -> tuple[int,...]:
+        return self._clues[:self.width]
+
+    @property
+    def left(self) -> tuple[int,...]:
+        return self._clues[self.width:]
+
+    @property
     def game_id(self) -> str:
         return self._zones.toTathamStr() + ";" + ",".join(["" if item ==-1 else str(item) for item in self._clues])
 
