@@ -7,21 +7,14 @@ from typing import cast
 from modules.jeux.game import AbstractGame
 
 class Game(AbstractGame):
-    """
-    Grille de jeu pour unequal
-    """
     DATA_CLASS = Data
     HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
     def tex(self) -> str:
-        """
-        Retourne le code LaTeX pour générer le jeu
-        """
         data = cast(Data,self.data)
         H = data.height
         W = data.width
-        clues = data.clues
         zones = data.zones
         output = [
             "% heyawake",
@@ -52,7 +45,7 @@ class Game(AbstractGame):
         output += list_to_showList(
             W,
             H,
-            clues
+            data.clues
         )
 
         output.append("\\end{tikzpicture}")

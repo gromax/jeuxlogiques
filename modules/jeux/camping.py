@@ -1,68 +1,61 @@
 from modules.container.camping import Data
 from modules.solvers.camping import Solver
 from modules.tex.misc import list_to_showList, sideItems
+from typing import cast
 
-class Camping:
-    __data:Data
-    __sol:tuple[list[bool], list[int]]|bool
+from modules.jeux.game import AbstractGame
 
-    def __init__(self, **options):
-        assert set(options) <= {"tatham"}, "options incorrectes"
-        # pour l'instant seule possibilité : tatham
-        assert "tatham" in options
-        self.__data = Data.decode(options["tatham"])
-        s = Solver(self.__data)
-        self.__sol = s.solve()
+class Camping(AbstractGame):
+    DATA_CLASS = Data
+    SOLVER = Solver
 
     def tex(self) -> str:
         """
         Retourne le code LaTeX pour générer le jeu
         """
-        w = self.__data.width
-        h = self.__data.height
+        data = cast(Data, self.data)
+        W = data.width
+        H = data.height
         output = [
             "% camping",
-            f"% {self.__data.game_id}"
+            f"% {data.game_id}"
         ]
         output.append("\\begin{tikzpicture}[scale=.7]")
-        output.append("\\draw[line width=0.5pt] (0,0) grid[step=1] ("+str(w)+","+str(h)+");")
-        output += self.__trees_tex()
-        # valeurs sur les bords
+        output.append(f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W}, {H});")
+
+        output += list_to_showList(
+            W,
+            H,
+            {(index//W,index%W):"B" for index in data.trees},
+            size = 0.2,
+            macroname = "showCircleList"
+        )
         output += sideItems(
-            w,
-            h,
-            self.__data.top,
-            self.__data.right,
+            W,
+            H,
+            data.top,
+            data.right,
             [],
             [],
             size=1
         )
-        output += self.__sol_tex()
+
+        solution:tuple[list[bool], list[int]]|bool = self.solution
+        if isinstance(solution, tuple):
+            tents, ownerships = solution
+            output += self.__sol_tex(data, tents, ownerships)
         output.append("\\end{tikzpicture}")
         return "%\n".join(output)
 
-    def __trees_tex(self) -> list[str]:
-        w = self.__data.width
-        h = self.__data.height
-        posTrees = {(index//w,index%w):"B" for index in self.__data.trees}
-        return list_to_showList(
-            w,
-            h,
-            posTrees,
-            size = 0.2,
-            macroname = "showCircleList"
-        )
-    
-    def __sol_tex(self) -> list[str]:
-        if not isinstance(self.__sol, tuple):
-            return []
-        w = self.__data.width
-        h = self.__data.height
-        tents, ownerships = self.__sol
-        output = ["\\ifthenelse{\\showCor = 1}{"]
+    def __sol_tex(self, data:Data, tents:list[int], ownerships:list[int]) -> list[str]:
+        W = self.data.width
+        H = self.data.height
+        output = [
+            "\\ifthenelse{\\showCor = 1}{"
+        ]
         output+= list_to_showList(
-            w,
-            h,
+            W,
+            H,
             tents,
             size = 1,
             symbol = lambda item: "T" if item else " "
@@ -70,11 +63,11 @@ class Camping:
         # on va séparer les possessions horizontales des possessions verticales
         hor = []
         ver = []
-        for (tree, tent) in zip(self.__data.trees, ownerships):
-            iTree = tree // self.__data.width
-            jTree = tree % self.__data.width
-            iTent = tent // self.__data.width
-            jTent = tent % self.__data.width
+        for (tree, tent) in zip(data.trees, ownerships):
+            iTree = tree // W
+            jTree = tree % W
+            iTent = tent // W
+            jTent = tent % W
             iRef = min(iTree, iTent)
             jRef = min(jTree, jTent)
             if iTree != iTent: # vertical
@@ -83,11 +76,11 @@ class Camping:
                 hor.append(f"{iRef}/{jRef}")
         horStr = ",".join(hor)
         verStr = ",".join(ver)
-        output.append("\\begin{scope}[shift={(0,"+str(self.__data.height)+")}, yscale=-1]")
+        output.append(f"\\begin{{scope}}[shift={{(0,{H})}}, yscale=-1]")
         if horStr != "":
-            output.append("\\foreach \\y/\\x in {"+horStr+"} {\\draw[line width=1.5pt] (\\x,\\y) rectangle ++ (2,1);}" )
+            output.append(f"\\foreach \\y/\\x in {{{horStr}}} {{\\draw[line width=1.5pt] (\\x,\\y) rectangle ++ (2,1);}}" )
         if verStr != "":
-            output.append("\\foreach \\y/\\x in {"+verStr+"} {\\draw[line width=1.5pt] (\\x,\\y) rectangle ++ (1,2);}" )
+            output.append(f"\\foreach \\y/\\x in {{{verStr}}} {{\\draw[line width=1.5pt] (\\x,\\y) rectangle ++ (1,2);}}" )
         output.append("\\end{scope}")
         output.append("}{ }")
         return output

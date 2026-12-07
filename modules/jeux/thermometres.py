@@ -3,58 +3,41 @@ from modules.container.thermometres import Data
 from modules.solvers.thermometres import Solver
 from modules.tex.misc import sideItems, list_to_showList
 from primitives.types import PAIRE
+from typing import cast
 
+from modules.jeux.game import AbstractGame
 
-class Game:
-    """
-    Grille de jeu pour unequal
-    """
-    __data:Data
-    __sol:list[bool]|bool
-
-    def __init__(self, **options):
-        assert set(options) <= {"url", "tatham"}, "options incorrectes"
-        # pour l'instant seulement avec internet
-        if "url" in options:
-            self.__data = decode_html(options["url"])
-        elif "tatham" in options:
-            self.__data = Data.decode(options["tatham"])
-        else:
-            raise ValueError("Aucun paramètre valide")
-        solver = Solver(self.__data)
-        self.__sol = solver.solve()
-
-    @property
-    def game_id(self) -> str:
-        return self.__data.game_id
+class Game(AbstractGame):
+    DATA_CLASS = Data
+    HTML_METHOD = staticmethod(decode_html)
+    SOLVER = Solver
 
     def tex(self) -> str:
-        """
-        Retourne le code LaTeX pour générer le jeu
-        """
-        H = self.__data.height
-        W = self.__data.width
+        data = cast(Data, self.data)
+        H = data.height
+        W = data.width
 
         output = [
             "% thermometers",
-            f"% {self.__data.game_id}",
+            f"% {data.game_id}",
             "\\begin{tikzpicture}[scale=1.2]",
         ]
         output += sideItems(
             W,
             H,
-            self.__data.top,
-            self.__data.right,
+            data.top,
+            data.right,
             [],
             [],
             size = 1.5,
         )
 
-        if not isinstance(self.__sol, bool):
+        solution:list[bool]|bool = self.solution
+        if isinstance(solution, list):
             output += list_to_showList(
                 W,
                 H,
-                self.__sol,
+                solution,
                 cor = True,
                 macroname = "showColorList",
                 symbol = lambda item:'r' if item else ''
@@ -63,7 +46,7 @@ class Game:
         output += list_to_showList(
             W,
             H,
-            self.__thermo_grid(),
+            self.__thermo_grid(data),
             macroname = "showListThermo",
         )
 
@@ -75,7 +58,7 @@ class Game:
         output.append("\\end{tikzpicture}")
         return "%\n".join(output)
     
-    def __thermo_grid(self) -> dict[PAIRE, str]:
+    def __thermo_grid(self, data:Data) -> dict[PAIRE, str]:
         out = {}
         cas = {
             ( 0, 0,-1, 0):"S/0",
@@ -99,7 +82,7 @@ class Game:
             (-1, 0, 0, 1):"C/-90",
             ( 0,-1, 1, 0):"C/-90",
         }
-        for thermo in self.__data.thermometres:
+        for thermo in data.thermometres:
             assert len(thermo) >= 2
             for index in range(len(thermo)):
                 i_current, j_current = thermo[index]

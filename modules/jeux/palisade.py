@@ -2,47 +2,43 @@ from modules.primitives.cellgroup import CellGroup
 from modules.solvers.palisade import Solver
 from modules.container.palisade import Data
 from modules.tex.misc import list_to_showList
+from typing import cast
 
-class Palisade:
-    __data:Data
-    __sol:list[int]|bool
-
-    def __init__(self, **options):
-        """
-        initialise les cellules selon le code fournit
-        """
-        assert set(options) <= {"tatham"}, "options incorrectes"
-        self.__data = Data.decode(options["tatham"])
-        solver = Solver(self.__data)
-        self.__sol = solver.solve()
+from modules.jeux.game import AbstractGame
+class Palisade(AbstractGame):
+    DATA_CLASS = Data
+    SOLVER = Solver
 
     def tex(self) -> str:
         """
         Retourne le code LaTeX pour générer le jeu
         """
-        w = self.__data.width
-        h = self.__data.height
+        data = cast(Data, self.data)
+        W = data.width
+        H = data.height
         output = [
             "% palisade",
-            f"% {self.__data.game_id}"
+            f"% {data.game_id}"
         ]
         output.append("\\begin{tikzpicture}[scale=.7]")
-        output.append("\\draw[line width=0.5pt] (0,0) grid[step=1] ("+str(w)+","+str(h)+");")
+        output.append(f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W}, {H});")
         output += list_to_showList(
-            w,
-            h,
-            self.__data.clues,
+            W,
+            H,
+            data.clues,
             size = 1.5,
             default = " "
         )
-        if isinstance(self.__sol,list):
+
+        solution:list[int]|bool = self.solution
+        if isinstance(solution,list):
             # tracer un cadre pour chaque zone
             NZ = self.__data.zoneSize
             output.append("\\ifthenelse{\\showCor=1}{")
-            output.append("\\begin{scope}[shift={(0,"+str(h)+")}, yscale=-1]")
+            output.append(f"\\begin{scope}[shift={(0,{H})}, yscale=-1]")
             for iZone in range(1, NZ+1):
                 cells = CellGroup(f"zone #{iZone}")
-                coords = [(index//w, index%w) for (index, value) in enumerate(self.__sol) if value == iZone]
+                coords = [(index//w, index%w) for (index, value) in enumerate(solution) if value == iZone]
                 cells.add_coords(coords)
                 output.append(cells.cadre().tex())
             output.append("\\end{scope}")

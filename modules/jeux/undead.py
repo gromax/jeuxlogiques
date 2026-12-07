@@ -1,53 +1,52 @@
-from typing import List, Union
 from modules.solvers.undead import Solver
 from modules.container.undead import Data
 from modules.tex.misc import sideItems, list_to_showList
+from typing import cast
 
-class Undead:
-    __data:Data
-    __sol: Union[List[str], False]
+from modules.jeux.game import AbstractGame
 
-    def __init__(self, **options):
-        assert set(options) <= {"tatham"}, "options incorrectes"
-        # pour l'instant seulement avec tatham
-        assert "tatham" in options
-        self.__data = Data.decode(options["tatham"])
-        solver = Solver(self.__data)
-        self.__sol = solver.solve()
+class Game(AbstractGame):
+    DATA_CLASS = Data
+    SOLVER = Solver
 
     def tex(self):
+        data = cast(Data, self.data)
+        H = data.height
+        W = data.width
         output = [
             "% undead",
-            f"% {self.__data.game_id}",
-            f"{{\\Large G = {self.__data.ghosts} \\quad V = {self.__data.vampires} \\quad Z = {self.__data.zombies} }}",
+            f"% {data.game_id}",
+            f"{{\\Large G = {data.ghosts} \\quad V = {data.vampires} \\quad Z = {data.zombies} }}",
             "\\medskip",
-            "\n"
+            "\n",
             "\\begin{tikzpicture}[scale=1]",
-            "\\draw[line width=1pt] (0,0) rectangle (" + str(self.__data.width) + ", " + str(self.__data.height) + ");",
-            "\\draw[line width=0.2pt] (0,0) grid[step=1] (" + str(self.__data.width) + ", " + str(self.__data.height) + ");"
+            f"\\draw[line width=1pt] (0,0) rectangle ({W}, {H});",
+            f"\\draw[line width=0.2pt] (0,0) grid[step=1] ({W}, {H});"
         ]
         output += list_to_showList(
-            self.__data.width,
-            self.__data.height,
-            self.__data.mirrors,
+            W,
+            H,
+            data.mirrors,
             default = " ",
             symbol = lambda item: "L" if item is True else "R",
             macroname = "undead",
         )
         output += sideItems(
-            self.__data.width,
-            self.__data.height,
-            self.__data.top,
-            self.__data.right,
-            self.__data.bottom,
-            self.__data.left,
+            W,
+            H,
+            data.top,
+            data.right,
+            data.bottom,
+            data.left,
             size = 1.5
         )
-        if self.__sol is not False:
+
+        solution:list[str]|bool = self.solution
+        if isinstance(solution, list):
             output += list_to_showList(
-                self.__data.width,
-                self.__data.height,
-                self.__sol,
+                W,
+                H,
+                solution,
                 size = 1,
                 cor = True
             )

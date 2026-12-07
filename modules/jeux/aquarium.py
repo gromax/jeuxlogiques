@@ -2,64 +2,53 @@ from modules.htmldecoder.aquarium import decode_html
 from modules.container.aquarium import Data
 from modules.solvers.aquarium import Solver
 from modules.tex.misc import list_to_showList, sideItems
+from typing import cast
 
-class Game:
-    __data:Data
-    __sol:list[bool]|bool
-    def __init__(self, **options):
-        assert set(options) <= {"url", "tatham"}, "options incorrectes"
-        # pour l'instant seulement avec url
-        assert "url" in options or "tatham" in options, "option url ou tatham obligatoire"
-        if "url" in options:
-            self.__data = decode_html(options["url"])
-        else:
-            self.__data = Data.decode(options["tatham"])
-        solver = Solver(self.__data)
-        self.__sol = solver.solve()
+from modules.jeux.game import AbstractGame
 
-    @property
-    def game_id(self) -> str:
-        return self.__data.game_id
+class Game(AbstractGame):
+    DATA_CLASS = Data
+    HTML_METHOD = staticmethod(decode_html)
+    SOLVER = Solver
 
     def tex(self):
-        game_id = self.__data.game_id
-        h = self.__data.height
-        w = self.__data.width
-        clues = self.__data.clues
-        zones = self.__data.zones
+        data = cast(Data, self.data)
+        H = self.__data.height
+        W = self.__data.width
         output = [
             "% aquarium",
-            f"% {game_id}",
+            f"% {data.game_id}",
             "\\begin{tikzpicture}[scale=1]"
         ]
 
         # valeurs sur les bords
         output += sideItems(
-            w,
-            h,
-            clues[:w],
+            W,
+            H,
+            data.top,
             [],
             [],
-            clues[w:],
+            data.left,
             size=1
         )
 
-        if isinstance(self.__sol, list):
+        solution = self.solution
+        if isinstance(solution, list):
             output += list_to_showList(
-                w,
-                h,
-                self.__sol,
+                W,
+                H,
+                solution,
                 cor = True,
                 symbol = lambda item: "b" if item else " ",
                 macroname = "showColorList",
             )
 
         output += [
-            "\\begin{scope}[shift={(0," + str(h) + ")}, yscale=-1]",
-            "\\draw[line width=.5pt] (0,0) grid[step=1] (" + str(w) + ", " + str(h) + ");"
+            f"\\begin{{scope}}[shift={{(0,{H})}}, yscale=-1]",
+            f"\\draw[line width=.5pt] (0,0) grid[step=1] ({W},{H});"
         ]
         
-        for z in zones:
+        for z in data.zones:
             output.append(z.cadre().tex())
         output.append("\\end{scope}")
 

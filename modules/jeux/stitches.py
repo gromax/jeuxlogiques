@@ -2,64 +2,53 @@ from modules.htmldecoder.stitches import decode_html
 from modules.container.stitches import Data
 from modules.solvers.stitches import Solver
 from modules.tex.misc import list_command_raw, sideItems
+from typing import cast
 
-class Game:
-    __data:Data
-    __sol:list[tuple[int,int]]|bool
-    def __init__(self, **options):
-        assert set(options) <= {"url", "tatham"}, "options incorrectes"
-        # pour l'instant seulement avec url
-        assert "url" in options or "tatham" in options, "option url ou tatham obligatoire"
-        if "url" in options:
-            self.__data = decode_html(options["url"])
-        else:
-            self.__data = Data.decode(options["tatham"])
-        solver = Solver(self.__data)
-        self.__sol = solver.solve()
+from modules.jeux.game import AbstractGame
 
-    @property
-    def game_id(self) -> str:
-        return self.__data.game_id
+class Game(AbstractGame):
+    DATA_CLASS = Data
+    HTML_METHOD = staticmethod(decode_html)
+    SOLVER = Solver
 
     def tex(self):
-        game_id = self.__data.game_id
-        h = self.__data.height
-        w = self.__data.width
-        clues = self.__data.clues
-        zones = self.__data.zones
+        data = cast(Data,self.data)
+        H = data.height
+        W = data.width
         output = [
             "% stitches",
-            f"% {game_id}",
+            f"% {data.game_id}",
             "\\begin{tikzpicture}[scale=1]"
         ]
 
         # valeurs sur les bords
         output += sideItems(
-            w,
-            h,
-            clues[:w],
+            W,
+            H,
+            data.top,
             [],
             [],
-            clues[w:],
+            data.left,
             size=1
         )
         output += [
-            "\\begin{scope}[shift={(0," + str(h) + ")}, yscale=-1]",
-            "\\draw[line width=.5pt] (0,0) grid[step=1] (" + str(w) + ", " + str(h) + ");"
+            f"\\begin{{scope}}[shift={{(0,{H})}}, yscale=-1]",
+            f"\\draw[line width=.5pt] (0,0) grid[step=1] ({W}, {H});"
         ]
         
-        for z in zones:
+        for z in data.zones:
             output.append(z.cadre().tex())
         output.append("\\end{scope}")
 
-        if isinstance(self.__sol, list):
+        solution:list[tuple[int,int]]|bool = self.solution
+        if isinstance(solution, list):
             output += list_command_raw(
-                w,
-                h,
-                self.__sol,
+                W,
+                H,
+                solution,
                 cor = True,
                 varname = '\\a/\\b/\\c/\\d',
-                symbol = lambda paire: f"{paire[0]%w}/{paire[0]//w}/{paire[1]%w}/{paire[1]//w}",
+                symbol = lambda paire: f"{paire[0]%W}/{paire[0]//W}/{paire[1]%W}/{paire[1]//W}",
                 commands = [
                     "\\draw[line width=4pt, red!50!black] (\\a,\\b) -- (\\c,\\d);"
                     "\\draw[line width=2pt, red!50!black, fill=white] (\\a,\\b) circle(.2) (\\c,\\d) circle(.2);"
