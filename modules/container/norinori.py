@@ -15,21 +15,21 @@ class Data(AbstractData):
     """
     Objet contenant les données utiles
     """
-    _zones:Zones
+    __zones:Zones
 
     def __init__(self, z:Zones):
         super().__init__(z.width, z.height)
-        self._zones = z
+        self.__zones = z
 
     @property
     def game_id(self) -> str:
-        return self._zones.toTathamStr()
+        return self.__zones.toTathamStr()
 
     def toStringDbg(self) -> str:
         """
         donne une représentation de la grille, afin de débugage
         """
-        return self._zones.toLettersTags()
+        return self.__zones.toLettersTags()
 
     @classmethod
     def decode(cls, game_id:str) -> "Data":
@@ -41,5 +41,5 @@ class Data(AbstractData):
 
     @property
     def zones(self) -> list[CellGroup]:
-        _, _, z = self._zones.zones()
+        _, _, z = self.__zones.zones()
         return z
