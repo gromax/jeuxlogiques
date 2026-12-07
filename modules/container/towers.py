@@ -1,5 +1,8 @@
 from modules.primitives.types import PAIRE
-class Data:
+from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
+from modules.container.container import AbstractData
+
+class Data(AbstractData):
     """
     Contient les informations de jeu
     """
@@ -10,12 +13,13 @@ class Data:
     def __init__(
         self,
         size:int,
-        clues:list[int],
+        clues:tuple[int,...],
         knowns:dict[PAIRE,int]
     ):
+        super().__init__(size, size)
         self.__size = size
         self.__knowns = knowns
-        self.__clues = tuple(clues)
+        self.__clues = clues
 
     @property
     def height(self) -> int:
@@ -35,31 +39,14 @@ class Data:
         # size:[borders séparés de /][,cases connues]
         # ex: 5:///4//3//2//3/4/////////2,2k2l
         str_clues = [str(item) if item > 0 else "" for item in self.__clues]
-        return f"{self.__size}:{'/'.join(str_clues)}{self.__game_id_knowns()}"
-
-    def __game_id_knowns(self) -> str:
         if len(self.__knowns) == 0:
-            return ""
-        ijs = sorted(self.__knowns)
-        current_index = 0
-        cars = []
-        for (i,j) in ijs:
-            index = i*self.__size + j
-            while index > current_index:
-                d = min(26, index - current_index)
-                letter = chr(ord('a') + d - 1)
-                current_index += d
-                cars.append(letter)
-            value = self.__knowns[i,j]
-            cars.append(str(value))
-            current_index += 1
-        N = self.__size**2
-        while current_index < N:
-            d = min(26, N - current_index)
-            letter = chr(ord('a') + d - 1)
-            current_index += d
-            cars.append(letter)
-        return "," + "".join(cars)
+            return f"{self.__size}:{'/'.join(str_clues)}"
+        code_knowns = code_grid_clues(
+            self.width,
+            self.height,
+            self.knowns,
+        )
+        return f"{self.__size}:{'/'.join(str_clues)},{code_knowns}"
 
     @property
     def top(self) -> tuple[int, ...]:
@@ -84,3 +71,19 @@ class Data:
     @property
     def clues(self) -> tuple[int, ...]:
         return self.__clues
+
+    @classmethod
+    def decode(cls, game_id:str) -> "Data":
+        # ex: 5:///4//3//2//3/4/////////2,2k2l
+        sizeStr, content = game_id.split(':')
+        size = int(sizeStr)
+        if ',' in content:
+            cluesStr, knownsStr = content.split(',')
+        else:
+            cluesStr = content
+            knownsStr = ""
+        clues = tuple([-1 if item =="" else int(item) for item in cluesStr.split('/')])
+        knowns = decode_grid_clues(size, knownsStr)
+        return Data(size, clues, knowns)
+
+
