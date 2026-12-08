@@ -26,8 +26,6 @@ def code_grid_clues(width:int, height:int, clues:dict[tuple[int,int],int], **opt
     assert set(options) <= {"extends", "count_empty_spaces", "show_zero_jump", "fill"}
     opt_extends = options.get("extends", "z")
     assert opt_extends in ("no", "z", "cumul")
-    cumulative = opt_extends == "cumul"
-    z_extends = opt_extends == "z"
     count_empty_spaces = int(options.get("count_empty_spaces", True))
     fill = bool(options.get("fill", True))
     show_zero_jump = bool(options.get("show_zero_jump", True))
@@ -117,6 +115,8 @@ def int_to_letter(value:int, **options)->str:
     assert value >= 0
     if value == 0:
         return "_"
+    if value == -1:
+        return '?'
     assert set(options) <= {"extends"}
     opt_extends = options.get("extends", "z")
     assert opt_extends in ("no", "z", "cumul")
@@ -157,6 +157,8 @@ def letter_to_int(letters:str, **options)->int:
     assert not(z_extends and cumulative), "cumulative et z_extends ne peuvent être True en même temps"
     if letters == "_":
         return 0
+    if letters == "?":
+        return -1
     assert len(letters)==1 or z_extends
     if len(letters) == 1:
         assert not(letters == "z" and z_extends), "z sert à étendre, ne peut être seul"
@@ -232,10 +234,10 @@ def decode_list_int(code:str, **options)->list[int]:
     if not z_extends:
         intervalles = [letter_to_int(letter, extends="no")+count_empty_spaces for letter in code]
     else:
-        assert re.match("^((z*[a-y])|_)*$", code)
+        assert re.match("^((z*[a-y])|[_?])*$", code)
         intervalles = [
             letter_to_int(c,extends="z")+count_empty_spaces
-            for c in re.findall("(?:z*[a-y])|_", code)
+            for c in re.findall("(?:z*[a-y])|[_?]", code)
         ]
     if not delta:
         return intervalles
