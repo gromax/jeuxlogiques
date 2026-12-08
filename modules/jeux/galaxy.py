@@ -1,6 +1,6 @@
 from modules.primitives.cellgroup import CellGroup
 from modules.solvers.galaxy import Solver
-from modules.container.galaxy import Data
+from modules.container.galaxy import Galaxy as Data
 from modules.htmldecoder.galaxy import decode_html
 from typing import cast
 

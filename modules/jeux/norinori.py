@@ -1,5 +1,5 @@
 from modules.htmldecoder.norinori import decode_html
-from modules.container.norinori import Data
+from modules.container.norinori import Norinori as Data
 from modules.solvers.norinori import Solver
 from modules.tex.misc import list_to_showList
 from typing import cast

@@ -1,5 +1,5 @@
 from modules.htmldecoder.thermometres import decode_html
-from modules.container.thermometres import Data
+from modules.container.thermometres import Thermometres as Data
 from modules.solvers.thermometres import Solver
 from modules.tex.misc import sideItems, list_to_showList
 from primitives.types import PAIRE

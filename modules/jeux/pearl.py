@@ -1,4 +1,4 @@
-from modules.container.pearl import Data
+from modules.container.pearl import Pearl as Data
 from modules.solvers.pearl import Solver
 from modules.tex.misc import list_to_showList
 from modules.htmldecoder.pearl import decode_html

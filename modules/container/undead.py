@@ -1,12 +1,9 @@
 
 from modules.primitives.types import PAIRE
+from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues, decode_list_int, code_list_int
+from modules.container.container import AbstractData
 
-class Data:
-    """
-    Contient les informations de jeu
-    """
-    __width:int
-    __height:int
+class Undead(AbstractData):
     __clues:tuple[int, ...]
     __ghosts:int
     __vampires:int
@@ -30,10 +27,9 @@ class Data:
         :param ghosts: nombre de fantômes
         :param vampires: nombre de vampires
         :param zombies: nombre de zombies
-        :param mirrors: dictionnaire des miroirs, clé = (i,j), valeur = True si miroir, False sinon
+        :param mirrors: dictionnaire des miroirs, clé = (i,j), valeur = True si miroir L, False sinon
         """
-        self.__width = width
-        self.__height = height
+        super().__init__(width, height)
         self.__clues = tuple(clues)
         self.__ghosts = ghosts
         self.__vampires = vampires
@@ -41,50 +37,36 @@ class Data:
         self.__mirrors = mirrors.copy()
 
     @property
-    def height(self) -> int:
-        return self.__height
-
-    @property
-    def width(self) -> int:
-        return self.__width
-
-    @property
     def game_id(self) -> str:
         # Forme : sizexsize:mirrors,laterals Clues
-        mirrors = []
-        lastIndex = -1
-        for index in range(self.__width*self.__height):
-            col = index % self.__width
-            row = index // self.__width
-            if (row,col) not in self.__mirrors:
-                continue
-            delta = index - lastIndex
-            if delta > 1:
-                letter = chr(ord('a') + delta - 2)
-                mirrors.append(letter)
-            mirrors.append("L" if self.mirrors[row,col] else "R")
-            lastIndex = index
-        delta = self.__width * self.__height - lastIndex
-        if delta > 1:
-            letter = chr(ord('a') + delta - 2)
-            mirrors.append(letter)
-        return f"{self.__width}x{self.__height}:{self.__ghosts},{self.__vampires},{self.__zombies},{''.join(mirrors)},{",".join(str(c) for c in self.__clues)}"
+        mirrors10 = {(i,j):int(v) for (i,j),v in self.__mirrors.items()}
+        mirrorsStr = code_grid_clues(
+            self.width,
+            self.height,
+            mirrors10,
+            show_zero_jump = False
+        )
+        latStr = code_list_int(
+            self.__clues,
+            delta=False
+        )
+        return f"{self.width}x{self.height}:{self.__ghosts},{self.__vampires},{self.__zombies},{mirrorsStr},{latStr}"
 
     @property
     def top(self) -> tuple[int, ...]:
-        return self.__clues[:self.__width]
+        return self.__clues[:self.width]
 
     @property
     def right(self) -> tuple[int, ...]:
-        return self.__clues[self.__width:self.__width + self.__height]
+        return self.__clues[self.width:self.width + self.height]
 
     @property
     def bottom(self) -> tuple[int, ...]:
-        return self.__clues[self.__width + self.__height:2 * self.__width + self.__height][::-1]
+        return self.__clues[self.width + self.height:2 * self.width + self.height][::-1]
 
     @property
     def left(self) -> tuple[int, ...]:
-        return self.__clues[2 * self.__width + self.__height:][::-1]
+        return self.__clues[2 * self.width + self.height:][::-1]
 
     @property
     def mirrors(self) -> dict[PAIRE, bool]:
@@ -103,7 +85,7 @@ class Data:
         return self.__zombies
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Undead":
         """
         game_id: chaîne selon jeu keen de simon tatham
         """
@@ -118,16 +100,18 @@ class Data:
         vampires = int(items[1])
         zombies = int(items[2])
 
-        # 4ème item : miroir. minuscules indiquent le nombre de case à sauter
-        # majuscule L ou R pour la position du miroir
-        mirrors = {}
-        index = 0
-        for car in items[3]:
-            if car in "LR":
-                mirrors[(index//width, index%width)] = (car == "L")
-                index += 1
-            else:
-                index += ord(car) - ord('a') + 1
-        latCounts = list(map(int, items[4:]))
-        
-        return Data(width, height, latCounts, ghosts, vampires, zombies, mirrors)
+        mirrorsStr = items[3].replace('L','1').replace('R','0')
+        mirrorsBrut = decode_grid_clues(
+            width,
+            mirrorsStr,
+            show_zero_jump=False
+        )
+        mirrors = {(i,j):bool(v) for (i,j),v in mirrorsBrut.items()}
+        if len(items)>5:
+            latCounts = list(map(int, items[4:]))
+        else:
+            latCounts = decode_list_int(
+                items[4],
+                delta=False
+            )
+        return Undead(width, height, latCounts, ghosts, vampires, zombies, mirrors)

@@ -1,5 +1,5 @@
 from modules.htmldecoder.star import decode_html
-from modules.container.star import Data
+from modules.container.star import Star as Data
 from modules.solvers.star import Solver
 from modules.tex.misc import list_to_showList
 from typing import cast

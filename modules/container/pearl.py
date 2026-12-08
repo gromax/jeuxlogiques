@@ -1,6 +1,6 @@
 from modules.primitives.types import PAIRE
 
-class Data:
+class Pearl:
     __width:int
     __height:int
     __clues:dict[PAIRE, bool]
@@ -46,7 +46,7 @@ class Data:
         return self.__clues.copy()
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Pearl":
         """
         game_id: chaîne selon jeu pearl de simon tatham
         exemple : 12x8:nBaWcWWWeWWBeWWWfBfWWbWaBcWBWcWaBmBbBWaBWWc
@@ -63,5 +63,5 @@ class Data:
                 index += 1
             else:
                 index += ord(car) - ord('a') + 1
-        return Data(width, height, clues)
+        return Pearl(width, height, clues)
 

@@ -1,4 +1,4 @@
-from modules.container.towers import Data
+from modules.container.towers import Towers as Data
 from modules.solvers.towers import Solver
 from modules.tex.misc import list_to_showList, sideItems
 from modules.htmldecoder.towers import decode_html

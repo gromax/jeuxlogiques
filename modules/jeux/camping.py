@@ -1,4 +1,4 @@
-from modules.container.camping import Data
+from modules.container.camping import Camping as Data
 from modules.solvers.camping import Solver
 from modules.tex.misc import list_to_showList, sideItems
 from typing import cast

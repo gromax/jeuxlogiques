@@ -2,7 +2,7 @@ from modules.primitives.types import PAIRE
 from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
 from modules.container.container import AbstractData
 
-class Data(AbstractData):
+class Towers(AbstractData):
     """
     Contient les informations de jeu
     """
@@ -73,7 +73,7 @@ class Data(AbstractData):
         return self.__clues
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Towers":
         # ex: 5:///4//3//2//3/4/////////2,2k2l
         sizeStr, content = game_id.split(':')
         size = int(sizeStr)
@@ -84,6 +84,6 @@ class Data(AbstractData):
             knownsStr = ""
         clues = tuple([-1 if item =="" else int(item) for item in cluesStr.split('/')])
         knowns = decode_grid_clues(size, knownsStr)
-        return Data(size, clues, knowns)
+        return Towers(size, clues, knowns)
 
 

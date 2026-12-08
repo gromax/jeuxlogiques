@@ -1,5 +1,5 @@
 from modules.htmldecoder.aquarium import decode_html
-from modules.container.aquarium import Data
+from modules.container.aquarium import Aquarium as Data
 from modules.solvers.aquarium import Solver
 from modules.tex.misc import list_to_showList, sideItems
 from typing import cast

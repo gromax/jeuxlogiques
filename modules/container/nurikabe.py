@@ -2,7 +2,7 @@ from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
 from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
 
-class Data(AbstractData):
+class Nurikabe(AbstractData):
     __clues:dict[PAIRE, int]
 
     def __init__(
@@ -24,7 +24,7 @@ class Data(AbstractData):
         return self.__clues.copy()
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Nurikabe":
         """
         renvoie un objet Data à partir d'un code
         """
@@ -33,4 +33,4 @@ class Data(AbstractData):
         width = int(wStr)
         height = int(hStr)
         clues = decode_grid_clues(width, cluesStr, extends="z")
-        return Data(width, height, clues)
+        return Nurikabe(width, height, clues)

@@ -9,7 +9,7 @@ from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
 # . les indices indiquent le nombre de case blanche visible horizontalement et verticalement
 #   depuis la case numérotée, y compris elle-même
 
-class Data:
+class Range:
     __width:int
     __height:int
     __clues:dict[PAIRE, int]
@@ -44,7 +44,7 @@ class Data:
         return self.__clues.copy()
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Range":
         """
         game_id: chaîne selon jeu palisade de simon tatham
         exemple, uniquement pour les carrés : 9x6:a3b3_7_5q9a3_9a11q10_5_8b5a
@@ -54,4 +54,4 @@ class Data:
         width = int(wStr)
         height = int(hStr)
         clues = decode_grid_clues(width, contentStr)
-        return Data(width, height, clues)
+        return Range(width, height, clues)

@@ -1,7 +1,7 @@
 from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
 
-class Data(AbstractData):
+class Galaxy(AbstractData):
     __stars:tuple[PAIRE,...]
 
     def __init__(
@@ -36,7 +36,7 @@ class Data(AbstractData):
         return self.__stars
     
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Galaxy":
         """
         game_id: chaîne selon jeu galaxy de simon tatham
         ex: 7x7:akisdznfrqtkh
@@ -56,4 +56,4 @@ class Data(AbstractData):
                 t -= 1
                 continue
             stars.append((t//S, t%S))
-        return Data(width, height, stars)
+        return Galaxy(width, height, stars)

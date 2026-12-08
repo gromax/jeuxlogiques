@@ -1,4 +1,4 @@
-from modules.container.range import Data
+from modules.container.range import Range as Data
 from modules.solvers.range import Solver
 from modules.tex.misc import list_to_showList
 from modules.htmldecoder.range import decode_html

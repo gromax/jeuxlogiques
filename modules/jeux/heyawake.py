@@ -1,6 +1,6 @@
 from modules.solvers.heyawake import Solver
 from modules.tex.misc import list_to_showList
-from modules.container.heyawake import Data
+from modules.container.heyawake import Heyawake as Data
 from modules.htmldecoder.heyawake import decode_html
 from typing import cast
 

@@ -1,7 +1,7 @@
 from modules.primitives.direction import Direction
 from modules.solvers.adjacent import Solver
 from modules.tex.misc import list_to_showList
-from modules.container.adjacent import Data
+from modules.container.adjacent import Adjacent as Data
 from modules.htmldecoder.adjacent import decode_html
 from typing import cast
 

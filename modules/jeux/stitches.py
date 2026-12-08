@@ -1,5 +1,5 @@
 from modules.htmldecoder.stitches import decode_html
-from modules.container.stitches import Data
+from modules.container.stitches import Stitches as Data
 from modules.solvers.stitches import Solver
 from modules.tex.misc import list_command_raw, sideItems
 from typing import cast

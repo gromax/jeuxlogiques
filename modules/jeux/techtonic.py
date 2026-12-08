@@ -1,4 +1,4 @@
-from modules.container.techtonic import Data
+from modules.container.techtonic import Techtonic as Data
 from modules.solvers.techtonic import Solver
 from modules.tex.misc import list_to_showList
 from typing import cast

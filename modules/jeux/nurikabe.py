@@ -1,5 +1,5 @@
 from modules.htmldecoder.nurikabe import decode_html
-from modules.container.nurikabe import Data
+from modules.container.nurikabe import Nurikabe as Data
 from modules.solvers.nurikabe import Solver
 from modules.tex.misc import list_to_showList
 from typing import cast

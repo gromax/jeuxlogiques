@@ -1,5 +1,5 @@
 from modules.solvers.undead import Solver
-from modules.container.undead import Data
+from modules.container.undead import Undead as Data
 from modules.tex.misc import sideItems, list_to_showList
 from typing import cast
 

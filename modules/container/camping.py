@@ -1,7 +1,7 @@
 from modules.tathamdecoder.misc import code_list_int, decode_list_int
 from modules.container.container import AbstractData
 
-class Data(AbstractData):
+class Camping(AbstractData):
     __trees:tuple[int,...]
     __right:tuple[int,...]
     __top:tuple[int,...]
@@ -41,7 +41,7 @@ class Data(AbstractData):
         return self.__right
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Camping":
         """
         game_id: chaîne selon jeu tentss
         """
@@ -64,4 +64,4 @@ class Data(AbstractData):
         clues = [int(car) for car in parts[1:]]
         top = clues[:width]
         right = clues[width:]
-        return Data(width, height, trees, right, top)
+        return Camping(width, height, trees, right, top)

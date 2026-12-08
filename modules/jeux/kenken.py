@@ -1,4 +1,4 @@
-from modules.container.kenken import Data
+from modules.container.kenken import Kenken as Data
 from modules.solvers.kenken import Solver
 from modules.tex.misc import list_to_showList
 from typing import cast

@@ -14,7 +14,7 @@ import re
 
 CLUE = tuple[str, int]
 
-class Data(AbstractData):
+class Kenken(AbstractData):
     """
     Objet contenant les données utiles
     """
@@ -35,14 +35,14 @@ class Data(AbstractData):
         return self.__grid.toTathamStr() + "," + "".join(f"{oper}{result}" for oper, result in self.__clues)
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Kenken":
         """
         game_id: chaîne selon le style tatham
         """
         zonesStr, cluesStr = game_id.split(',')
         z = Zones.makeFromStr(zonesStr)
         clues = [(it[0], int(it[1:])) for it in re.findall(r"[a-z][1-9][0-9]*", cluesStr)]
-        return Data(z, tuple(clues))
+        return Kenken(z, tuple(clues))
 
     @property
     def zones(self) -> tuple[CellGroup,...]:

@@ -2,7 +2,7 @@ from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
 
-class Data(AbstractData):
+class Aquarium(AbstractData):
     """
     Objet contenant les données utiles
     """
@@ -37,14 +37,14 @@ class Data(AbstractData):
         return self._zones.toLettersTags()
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Aquarium":
         """
         game_id: chaîne selon le style tatham
         """
         zones_str, clues_str = game_id.split(';')
         z = Zones.makeFromStr(zones_str)
         clues = [-1 if v=="" else int(v)  for v in clues_str.split(',')]
-        return Data(z, clues)
+        return Aquarium(z, clues)
 
     @property
     def zones(self) -> list[CellGroup]:

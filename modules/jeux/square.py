@@ -1,4 +1,4 @@
-from modules.container.square import Data
+from modules.container.square import Square as Data
 from modules.solvers.square import Solver
 from modules.tex.misc import list_to_showList, list_command_raw
 from modules.htmldecoder.square import decode_html

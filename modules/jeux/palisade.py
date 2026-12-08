@@ -1,6 +1,6 @@
 from modules.primitives.cellgroup import CellGroup
 from modules.solvers.palisade import Solver
-from modules.container.palisade import Data
+from modules.container.palisade import Palisade as Data
 from modules.tex.misc import list_to_showList
 from typing import cast
 

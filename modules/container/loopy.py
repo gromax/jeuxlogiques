@@ -2,7 +2,7 @@ from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
 from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
 
-class Data(AbstractData):
+class Loopy(AbstractData):
     __clues:dict[PAIRE, int]
 
     def __init__(
@@ -26,7 +26,7 @@ class Data(AbstractData):
         return self.__clues.copy()
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Loopy":
         """
         game_id: chaîne selon jeu loopy de simon tatham
         exemple, uniquement pour les carrés : 7x7t0:a22d3c1b3022a3c3a2b02b2b1b31a1d2b
@@ -37,6 +37,6 @@ class Data(AbstractData):
         assert hStr.endswith("t0"), "game_id incorrect"
         height = int(hStr[:-2]) # supprime le "t0"
         clues = decode_grid_clues(width, contentStr, show_zero_jump=False)
-        return Data(width, height, clues)
+        return Loopy(width, height, clues)
 
 

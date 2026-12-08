@@ -12,7 +12,7 @@ from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
 from modules.tathamdecoder.misc import decode_grid_clues, code_grid_clues
 
-class Data(AbstractData):
+class Heyawake(AbstractData):
     """
     Objet contenant les données utiles
     """
@@ -35,14 +35,14 @@ class Data(AbstractData):
         return self.__zones.toLettersTags()
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Heyawake":
         """
         game_id: chaîne selon le style tatham
         """
         zonesStr, cluesStr = game_id.split(';')
         z = Zones.makeFromStr(zonesStr)
         clues = decode_grid_clues(z.width, cluesStr)
-        return Data(z, clues)
+        return Heyawake(z, clues)
 
     @property
     def zones(self) -> list[CellGroup]:

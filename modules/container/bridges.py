@@ -2,7 +2,7 @@ from modules.primitives.types import PAIRE
 import re
 from modules.container.container import AbstractData
 
-class Data(AbstractData):
+class Bridges(AbstractData):
     __islands:tuple[PAIRE,...]
     __max_bridges:int
     __cons:tuple[tuple[int,int,int,int]]
@@ -94,7 +94,7 @@ class Data(AbstractData):
         return self.__cons
     
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Bridges":
         """
         game_id: chaîne selon jeu loopy de simon tatham
         ex: 7x7m2:a3d31h3c42b2a3b2e3a6b3b2d3
@@ -119,4 +119,4 @@ class Data(AbstractData):
                 n = ord(number) - ord('A') + 10
             islands.append((currentIndex,n))
             currentIndex += 1
-        return Data(width, height, islands, m)
+        return Bridges(width, height, islands, m)

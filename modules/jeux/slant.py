@@ -1,4 +1,4 @@
-from modules.container.slant import Data
+from modules.container.slant import Slant as Data
 from modules.solvers.slant import Solver
 from modules.tex.misc import list_to_showList
 from modules.htmldecoder.slant import decode_html

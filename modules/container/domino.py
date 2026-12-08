@@ -7,7 +7,7 @@
 from modules.tathamdecoder.misc import code_list_int, decode_list_int
 from modules.container.container import AbstractData
 
-class Data(AbstractData):
+class Domino(AbstractData):
     __clues:tuple[int,...]
 
     def __init__(
@@ -30,7 +30,7 @@ class Data(AbstractData):
         return self.__clues
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Domino":
         """
         game_id: chaîne codant le jeu
         """
@@ -39,4 +39,4 @@ class Data(AbstractData):
         width = int(wStr)
         height = int(hStr)
         clues = decode_list_int(contentStr, delta=False, z_extends=False)
-        return Data(width, height, tuple(clues))
+        return Domino(width, height, tuple(clues))

@@ -1,7 +1,7 @@
 from modules.htmldecoder.unequal import decode_html
 from modules.solvers.unequal import Solver
 from modules.primitives.direction import Direction
-from modules.container.unequal import Data, CONSTRAINT
+from modules.container.unequal import Unequal as Data, CONSTRAINT
 from modules.tex.misc import list_to_showList
 from typing import cast
 

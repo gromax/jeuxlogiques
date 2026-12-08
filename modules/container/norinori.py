@@ -11,7 +11,7 @@ from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
 
-class Data(AbstractData):
+class Norinori(AbstractData):
     """
     Objet contenant les données utiles
     """
@@ -32,12 +32,12 @@ class Data(AbstractData):
         return self.__zones.toLettersTags()
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Norinori":
         """
         game_id: chaîne selon le style tatham
         """
         z = Zones.makeFromStr(game_id)
-        return Data(z)
+        return Norinori(z)
 
     @property
     def zones(self) -> list[CellGroup]:

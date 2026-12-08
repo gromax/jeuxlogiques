@@ -1,5 +1,5 @@
 from modules.htmldecoder.domino import decode_html
-from modules.container.domino import Data
+from modules.container.domino import Domino as Data
 from modules.solvers.domino import Solver
 from modules.tex.misc import list_to_showList, indexes_to_command
 from typing import cast

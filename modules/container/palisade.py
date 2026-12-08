@@ -2,7 +2,7 @@ from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
 from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
 
-class Data(AbstractData):
+class Palisade(AbstractData):
     __zoneSize:int
     __clues:dict[PAIRE, int]
 
@@ -32,7 +32,7 @@ class Data(AbstractData):
         return self.__clues.copy()
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Palisade":
         """
         game_id: chaîne selon jeu palisade de simon tatham
         exemple, uniquement pour les carrés : 10x8n8:a22d3c1b3022a3c3a2b02b2b1b31a1d2b
@@ -45,4 +45,4 @@ class Data(AbstractData):
         zoneSize = int(nStr)
         assert (width*height)%zoneSize == 0, "la taille de zone doit diviser la taille de la grille"
         clues = decode_grid_clues(width, contentStr, show_zero_jump=False)
-        return Data(width, height, zoneSize, clues)
+        return Palisade(width, height, zoneSize, clues)

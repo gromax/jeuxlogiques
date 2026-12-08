@@ -1,5 +1,5 @@
 from modules.htmldecoder.yingyang import decode_html
-from modules.container.yingyang import Data
+from modules.container.yingyang import YingYang as Data
 from modules.solvers.yingyang import Solver
 from modules.tex.misc import list_to_showList
 from typing import cast

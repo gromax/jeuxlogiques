@@ -1,4 +1,4 @@
-from modules.container.tracks import Data
+from modules.container.tracks import Tracks as Data
 from modules.solvers.tracks import Solver
 from modules.tex.misc import sideItems, list_command_raw
 from typing import cast

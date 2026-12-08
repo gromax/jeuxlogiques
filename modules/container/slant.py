@@ -1,6 +1,6 @@
 from modules.primitives.types import PAIRE
 
-class Data:
+class Slant:
     """
     Contient les informations de jeu
     """
@@ -58,7 +58,7 @@ class Data:
         return self.__clues.copy()
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Slant":
         """
         game_id: chaîne selon jeu keen de simon tatham
         """
@@ -77,5 +77,5 @@ class Data:
                 index += 1
             else:
                 index += ord(car) - ord('a') + 1
-        return Data(width, height, constraints)
+        return Slant(width, height, constraints)
 

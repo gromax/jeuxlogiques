@@ -3,7 +3,7 @@ import re
 from modules.primitives.direction import Direction
 from modules.primitives.types import TuPAIRES as THERMO
 
-class Data:
+class Thermometres:
     __width:int
     __height:int
     __thermometres:tuple[tuple[tuple[int,int],...],...]
@@ -54,7 +54,7 @@ class Data:
         return self.__clues[self.__width:]
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Thermometres":
         dims, thermos_str, clues_str = game_id.split(":")
         if "x" in dims:
             wStr, hStr = dims.split("x")
@@ -79,4 +79,4 @@ class Data:
                     t.append((i,j))
             thermos.append(tuple(t))
         clues = [int(it) for it in clues_str.split(',')]
-        return Data(width, height, tuple(thermos), clues)
+        return Thermometres(width, height, tuple(thermos), clues)

@@ -4,7 +4,7 @@ from modules.container.container import AbstractData
 
 CONSTRAINT = tuple[int,int,Direction]
 
-class Data(AbstractData):
+class Adjacent(AbstractData):
     """
     Contient les informations de jeu
     """
@@ -57,7 +57,7 @@ class Data(AbstractData):
     
 
     @classmethod
-    def decode(cls, game_id:str) -> "Data":
+    def decode(cls, game_id:str) -> "Adjacent":
         """
         game_id: chaîne selon jeu loopy de simon tatham
         """
@@ -81,4 +81,4 @@ class Data(AbstractData):
             if k != 0:
                 knowns[iline,icol] = k
         
-        return Data(size, knowns, tuple(constraints))
+        return Adjacent(size, knowns, tuple(constraints))
