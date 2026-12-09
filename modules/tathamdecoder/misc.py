@@ -1,7 +1,12 @@
 # fonctions utilitaires pour codage / décodage façon tatham
+from collections.abc import Mapping
 import re
 
-def code_grid_clues(width:int, height:int, clues:dict[tuple[int,int],int], **options) -> str:
+PAIRE = tuple[int,int]
+CLUES = dict[PAIRE,int]
+MCLUES = Mapping[PAIRE,int]
+
+def code_grid_clues(width:int, height:int, clues:CLUES|MCLUES, **options) -> str:
     """
     width: largeur de la grille
     height: hauteur de la grille
@@ -52,7 +57,7 @@ def code_grid_clues(width:int, height:int, clues:dict[tuple[int,int],int], **opt
         symbols.append(int_to_letter(saut, extends=opt_extends))
     return "".join(symbols)
 
-def decode_grid_clues(width:int, code:str, **options) -> dict[tuple[int,int],int]:
+def decode_grid_clues(width:int, code:str, **options) -> CLUES:
     """
     width: largeur de la grille
     code: chaîne comme a3b3_7_5q9a3_9a11q10_5_8b5a où
@@ -249,6 +254,16 @@ def decode_list_int(code:str, **options)->list[int]:
         out.pop()
     return out
 
-    
+def get_with_height(tatham_id) -> tuple[int,int,str]:
+    sizeStr, contentStr = tatham_id.split(':')
+    if 'x' in sizeStr:
+        wStr, hStr = sizeStr.split("x")
+        width = int(wStr)
+        height = int(hStr)
+    else:
+        wStr = int(sizeStr)
+        width = int(wStr)
+        height = width
+    return width, height, contentStr
 
 
