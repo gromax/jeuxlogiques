@@ -1,12 +1,14 @@
 from modules.solvers.undead import Solver
 from modules.container.undead import Undead as Data
 from modules.tex.misc import sideItems, list_to_showList
+from modules.htmldecoder.undead import decode_html
 from typing import cast
 
 from modules.jeux.game import AbstractGame
 
 class Undead(AbstractGame):
     DATA_CLASS = Data
+    HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
     def tex_items(self) -> list[str]:
