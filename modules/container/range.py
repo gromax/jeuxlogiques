@@ -1,6 +1,6 @@
 from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
-import modules.tathamdecoder.misc as tat
+import modules.tathamdecoder as tat
 
 # jeu range
 # on a une grille et des numéros dans les cases.

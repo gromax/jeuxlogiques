@@ -1,6 +1,6 @@
 
 from modules.primitives.types import PAIRE, MCLUES_B, DCLUES_B
-import modules.tathamdecoder.misc as tat
+import modules.tathamdecoder as tat
 from modules.container.container import AbstractData
 from types import MappingProxyType
 

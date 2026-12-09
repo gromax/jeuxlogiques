@@ -1,4 +1,4 @@
-from modules.tathamdecoder.misc import code_list_int, decode_list_int
+from modules.tathamdecoder import code_list_int, decode_list_int
 from modules.container.container import AbstractData
 
 class Camping(AbstractData):

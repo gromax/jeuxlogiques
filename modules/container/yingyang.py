@@ -1,6 +1,6 @@
 from modules.primitives.types import PAIRE, MCLUES_B, DCLUES_B
 from modules.container.container import AbstractData
-import modules.tathamdecoder.misc as tat
+import modules.tathamdecoder as tat
 from types import MappingProxyType
 
 class YingYang(AbstractData):

@@ -11,7 +11,7 @@ from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
 from modules.primitives.types import MCLUES, DCLUES
-import modules.tathamdecoder.misc as tat
+import modules.tathamdecoder as tat
 from types import MappingProxyType
 
 class Heyawake(AbstractData):
@@ -40,12 +40,10 @@ class Heyawake(AbstractData):
 
     @classmethod
     def decode(cls, game_id:str) -> "Heyawake":
-        """
-        game_id: chaîne selon le style tatham
-        """
-        zonesStr, cluesStr = game_id.split(';')
-        z = Zones.makeFromStr(zonesStr)
-        clues = tat.decode_grid_clues(z.width, cluesStr)
+        width, height, contentStr = tat.get_with_height(game_id)
+        zones_str, clues_str = contentStr.split(';')
+        z = Zones.makeFromStr(width, height, zones_str)
+        clues = tat.decode_grid_clues(z.width, clues_str)
         return Heyawake(z, clues)
 
     @property

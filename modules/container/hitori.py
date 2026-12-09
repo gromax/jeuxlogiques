@@ -6,9 +6,9 @@
 # un numéro ne doit pas apparaître qu'une fois au plus par ligne et colonne
 # (il faut donc cacher les doublons avec les cases noires)
 
-import modules.tathamdecoder.misc as tat
+import modules.tathamdecoder as tat
 from modules.container.container import AbstractData
-
+import re
 class Hitori(AbstractData):
     __clues:tuple[int,...]
 
@@ -46,9 +46,12 @@ class Hitori(AbstractData):
         wStr, hStr = sizeStr.split("x")
         width = int(wStr)
         height = int(hStr)
-        clues = tat.decode_list_int(
-            contentStr,
-            delta=False,
-            z_extends=False
-        )
+        if re.match("^[0-9]*$", contentStr):
+            clues = tuple([int(car) for car in contentStr])
+        else:
+            clues = tat.decode_list_int(
+                contentStr,
+                delta=False,
+                z_extends=False
+            )
         return Hitori(width, height, tuple(clues))

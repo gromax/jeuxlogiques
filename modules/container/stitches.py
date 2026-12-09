@@ -1,7 +1,7 @@
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
-import modules.tathamdecoder.misc as tat
+import modules.tathamdecoder as tat
 
 class Stitches(AbstractData):
     """
@@ -43,11 +43,9 @@ class Stitches(AbstractData):
 
     @classmethod
     def decode(cls, game_id:str) -> "Stitches":
-        """
-        game_id: chaîne selon le style tatham
-        """
-        zones_str, clues_str = game_id.split(';')
-        z = Zones.makeFromStr(zones_str)
+        width, height, content_str = tat.get_with_height(game_id)
+        zones_str, clues_str = content_str.split(';')
+        z = Zones.makeFromStr(width, height, zones_str)
         if "," in clues_str:
             clues = [-1 if v=="" else int(v) for v in clues_str.split(',')]
         else:

@@ -1,7 +1,7 @@
 from modules.primitives.types import PAIRE, DCLUES, MCLUES
 import re
 from modules.container.container import AbstractData
-import modules.tathamdecoder.misc as tat
+import modules.tathamdecoder as tat
 from types import MappingProxyType
 
 class Bridges(AbstractData):

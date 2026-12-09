@@ -10,6 +10,7 @@
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
+import modules.tathamdecoder as tat
 
 class Norinori(AbstractData):
     """
@@ -34,7 +35,8 @@ class Norinori(AbstractData):
         """
         game_id: chaîne selon le style tatham
         """
-        z = Zones.makeFromStr(game_id)
+        width, height, zones_str = tat.get_with_height(game_id)
+        z = Zones.makeFromStr(width, height, zones_str)
         return Norinori(z)
 
     @property

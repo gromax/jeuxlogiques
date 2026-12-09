@@ -9,6 +9,7 @@
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
+import modules.tathamdecoder as tat
 import re
 
 CLUE = tuple[str, int]
@@ -35,12 +36,10 @@ class Kenken(AbstractData):
 
     @classmethod
     def decode(cls, game_id:str) -> "Kenken":
-        """
-        game_id: chaîne selon le style tatham
-        """
-        zonesStr, cluesStr = game_id.split(',')
-        z = Zones.makeFromStr(zonesStr)
-        clues = [(it[0], int(it[1:])) for it in re.findall(r"[a-z][1-9][0-9]*", cluesStr)]
+        width, height, contentStr = tat.get_with_height(game_id)
+        zones_str, clues_str = contentStr.split(',')
+        z = Zones.makeFromStr(width, height, zones_str)
+        clues = [(it[0], int(it[1:])) for it in re.findall(r"[a-z][1-9][0-9]*", clues_str)]
         return Kenken(z, tuple(clues))
 
     @property

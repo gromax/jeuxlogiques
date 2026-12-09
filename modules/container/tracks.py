@@ -1,7 +1,7 @@
 from modules.primitives.direction import Direction
 from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
-from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
+from modules.tathamdecoder import code_grid_clues, decode_grid_clues
 
 
 Symbol = tuple[Direction, Direction]

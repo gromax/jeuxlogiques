@@ -2,7 +2,7 @@ import re
 from modules.primitives.direction import Direction
 from modules.primitives.types import TuPAIRES as THERMO
 from modules.container.container import AbstractData
-import modules.tathamdecoder.misc as tat
+import modules.tathamdecoder as tat
 
 class Thermometres(AbstractData):
     __thermometres:tuple[tuple[tuple[int,int],...],...]

@@ -1,6 +1,7 @@
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
+import modules.tathamdecoder as tat
 
 class Star(AbstractData):
     """
@@ -24,12 +25,10 @@ class Star(AbstractData):
 
     @classmethod
     def decode(cls, game_id:str) -> "Star":
-        """
-        game_id: chaîne selon le style tatham
-        """
-        zonesStr, spzStr = game_id.split(';')
-        z = Zones.makeFromStr(zonesStr)
-        spz = int(spzStr)
+        width, height, content_str = tat.get_with_height(game_id)
+        zones_str, spz_str = content_str.split(';')
+        z = Zones.makeFromStr(width, height, zones_str)
+        spz = int(spz_str)
         return Star(z, spz)
 
     @property

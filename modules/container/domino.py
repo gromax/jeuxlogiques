@@ -4,7 +4,7 @@
 # on doit marquer les dominos, c'est dire associer les cases par paires
 # de sorte qu'un domino ne se répète jamais
 
-import modules.tathamdecoder.misc as tat
+import modules.tathamdecoder as tat
 from modules.container.container import AbstractData
 
 class Domino(AbstractData):
