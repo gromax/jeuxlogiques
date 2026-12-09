@@ -1,6 +1,9 @@
 from abc import ABC, abstractmethod
 from typing import Callable
 from modules.container.container import AbstractData
+from random import randrange
+import os
+PATH = "./grids/"
 
 class AbstractGame(ABC):
     DATA_CLASS:type[AbstractData] | None = None
@@ -56,19 +59,28 @@ class AbstractGame(ABC):
         return solver.solve()
 
     def __init__(self, **options):
-        assert set(options) <= {"url", "tatham"}, "options incorrectes"
+        assert set(options) <= {"url", "tatham", "data", "file", "rank"}, "options incorrectes"
         # pour l'instant seulement avec internet
         if self.DATA_CLASS is None:
             raise NotImplementedError("DATA_CLASS must be defined")
+        if not issubclass(self.DATA_CLASS, AbstractData):
+            raise ValueError("DATA_CLASS must inherit AbstractData")
         if "url" in options:
             if self.HTML_METHOD is None:
                 raise NotImplementedError("HTML_METHOD must be defined")
             self.__data = self.HTML_METHOD(options["url"])
             assert isinstance(self.__data, self.DATA_CLASS)
         elif "tatham" in options:
-            if not issubclass(self.DATA_CLASS, AbstractData):
-                raise ValueError("DATA_CLASS must inherit AbstractData")
             self.__data = self.DATA_CLASS.decode(options["tatham"])
+        elif "data" in options:
+            data = options.get("data")
+            assert isinstance(data, self.DATA_CLASS)
+            self.__data = data
+        elif "file" in options:
+            file = str(options.get("fil"))
+            game_name = self.DATA_CLASS.__name__.lower()
+            filename = f"{game_name}.{file}"
+            self.__data = self.__class__.get_data_from_file(filename, options.get("rank", -1))
         else:
             raise ValueError("Aucun paramètre valide")
 
@@ -77,8 +89,25 @@ class AbstractGame(ABC):
         return self.__data
 
     @classmethod
-    def get_data_from_html(cls, commands)->AbstractData:
+    def get_data_from_html(cls, difficulty:str)->AbstractData:
         if cls.HTML_METHOD is None:
             raise NotImplementedError(f"Le chargement html n'est pas implémentée pour {cls.__name__}")
-        return cls.HTML_METHOD(commands)
+        return cls.HTML_METHOD(difficulty)
+
+    @classmethod
+    def get_data_from_file(cls, filename:str, rank:int=-1):
+        if not filename.endswith(".txt"):
+            filename += ".txt"
+        assert os.path.exists(PATH + filename), f"{PATH}{filename} n'existe pas."
+        assert isinstance(cls.DATA_CLASS, AbstractData)
+        with open(PATH + filename, 'r', encoding='utf8') as f:
+            lines = f.readlines()
+        n = len(lines)
+        if rank >= 0:
+            rank = rank % n
+        else:
+            rank = randrange(n)
+        game_id = lines[rank].strip()
+        return cls.DATA_CLASS.decode(game_id)
+        
 
