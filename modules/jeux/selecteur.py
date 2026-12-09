@@ -4,6 +4,34 @@ selon le nom demandé
 """
 from modules.jeux.game import AbstractGame
 
+GAMES = [
+    'adjacent',
+    'aquarium',
+    'bridges',
+    'camping',
+    'domino',
+    'galaxy',
+    'heyawake',
+    'hitori',
+    'kenken',
+    'loopy',
+    'norinori',
+    'nurikabe',
+    'palisade',
+    'pearl',
+    'range',
+    'slant',
+    'square',
+    'stitches',
+    'techtonic',
+    'thermometres',
+    'towers',
+    'tracks',
+    'undead',
+    'unequal',
+    'yingyang'
+]
+
 def select(name:str) -> type[AbstractGame]:
     if name == "adjacent":
         from modules.jeux.adjacent import Adjacent
