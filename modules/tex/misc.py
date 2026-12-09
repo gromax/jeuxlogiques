@@ -1,7 +1,7 @@
 """
 fonctions tex utilitaires
 """
-from typing import List, Tuple, Dict, Any, Union
+from typing import List, Tuple, Dict, Any, Union, Mapping
 
 def __filter_exclude_list(
         in_L:list|tuple,
@@ -13,7 +13,7 @@ def __filter_exclude_list(
     return [item if index not in exclude_indexes else default for index, item in enumerate(in_L)]
 
 def __filter_exclude_dict(
-        in_L:dict[tuple[int,int], Any],
+        in_L:dict[tuple[int,int], Any]|Mapping[tuple[int,int],Any],
         width:int,
         height:int,
         exclude:list[int|tuple[int,int]],
@@ -31,7 +31,7 @@ def __filter_exclude_dict(
     exclude_ijs = [item if isinstance(item,tuple) else (item//width, item%width) for item in exclude]
     return [in_L.get((i,j), default) if (i,j) not in exclude_ijs else default for i,j in ijs ]
 
-def list_to_showList(width:int, height:int, in_L:list|dict|tuple, **options) -> list[str]:
+def list_to_showList(width:int, height:int, in_L:list|dict|tuple|Mapping, **options) -> list[str]:
     """
     width: largeur de la grille
     height: hauteur de la grille
