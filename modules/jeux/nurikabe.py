@@ -24,9 +24,9 @@ class Nurikabe(AbstractGame):
         solution:list[bool]|bool = self.solution
         if isinstance(solution, list):
             output += list_to_showList(
-                w,
-                h,
-                self.__sol,
+                W,
+                H,
+                solution,
                 cor = True,
                 macroname = "showColorList",
                 symbol = lambda v: 'k' if v else ' '
