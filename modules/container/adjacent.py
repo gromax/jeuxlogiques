@@ -58,9 +58,6 @@ class Adjacent(AbstractData):
 
     @classmethod
     def decode(cls, game_id:str) -> "Adjacent":
-        """
-        game_id: chaîne selon jeu loopy de simon tatham
-        """
         knowns = {}
         sizeStr, valuesStr = game_id.split('a:')
         size = int(sizeStr)
