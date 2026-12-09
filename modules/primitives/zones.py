@@ -2,7 +2,7 @@ from typing import Any
 from modules.primitives.cellgroup import CellGroup
 from modules.primitives.cell import Cell
 from modules.primitives.types import PAIRE
-import re
+import modules.tathamdecoder as tat
 
 class Zones:
     """
@@ -99,6 +99,23 @@ class Zones:
         return cls.array_to_id(lines)
 
     @classmethod
+    def from_tag_array(cls, width:int, tags:list[Any]) -> "Zones":
+        assert width > 0
+        N = len(tags)
+        height = N//width
+        assert width*height == N
+        z = Zones(width, height)
+        for iline in range(height):
+            for icol in range(width-1):
+                if tags[iline*width+icol] != tags[iline*width+icol+1]:
+                    z.removeVerWall(iline*(width-1)+icol)
+        for icol in range(width):
+            for iline in range(height-1):
+                if tags[iline*width+icol] != tags[(iline+1)*width+icol]:
+                    z.removeHorWall(icol*(height-1)+iline)
+        return z
+
+    @classmethod
     def array_to_id(cls, lines:list[str]|list[list[Any]]) -> str:
         height = len(lines)
         s = [len(line) for line in lines]
@@ -146,49 +163,32 @@ class Zones:
         return str(width)+"x"+str(height)+":"+wallsStr
 
     @classmethod
-    def makeFromStr(cls, chaine:str) -> "Zones":
+    def makeFromStr(cls, width:int, height:int, code:str) -> "Zones":
         """
-        chaine: une chaîne de caractères décrivant la grille de jeu, au format:
-            size:description des murs
+        code: une chaîne de caractères décrivant la grille de jeu, au format:
             Par exemple, pour une grille de taille 6, on peut avoir:
-            6:aa_4a_3a_a_3a__a_a_aa_a_3a_a__aa_a4
+            aa_4a_3a_a_3a__a_a_aa_a_3a_a__aa_a4
             où:
             - le chiffre indique une répétition. Par ex _4 veut dire _ _ _ _
             - _ veut dire que la prochaine limite verticale sera une cloison
             - a veut dire que l'on sautera la prochaine cloison, b on sautera 2 cloisons...
         renvoie l'objet Zones correspondant à la description de la grille
         """
-        # 6:aa_4a_3a_a_3a__a_a_aa_a_3a_a__aa_a4
-        parts = chaine.split(':')
-        if 'x' in parts[0]:
-            wStr, hStr = parts[0].split('x')
-            width = int(wStr)
-            height = int(hStr)
-        else:
-            width = int(parts[0])
-            height = width
-        wallsStr = parts[1]
+        # aa_4a_3a_a_3a__a_a_aa_a_3a_a__aa_a4
         # le chiffre indique une répétition. Par ex _4 veut dire _ _ _ _
         # _ veut dire que la prochaine limite verticale sera une cloison
         # a veut dire que l'on sautera la prochaine cloison, b on sautera 2 cloisons...
-        wallsParts = re.findall(r"[a-z_][0-9]*", wallsStr)
-        wallsParts.reverse()
-        walls = []
-        N_hor = width*(height-1)
-        N_ver = height*(width-1)
-        while len(wallsParts) > 0:
-            item = wallsParts.pop()
-            if len(item) > 1:
-                rep = int(item[1:])
-                wallsParts = wallsParts + [item[0]]*rep
-                continue
-            L = 0 if item[0] == '_' else ord(item[0]) - ord('a') + 1
-            # L est le nombre de cloisons qu'il faut sauter
-            walls = walls + [False]*L + [True]
-        # Il pourrait y avoir un problème s'il n'y avait pas 2*N...
-        # s'il y en a 2N+1 et que le dernier est True, là c'est bon
-        if not (len(walls) ==N_hor + N_ver or  len(walls)== N_hor + N_ver + 1 and walls[-1]):
-            print(f"On obtient {len(walls)} au lieu de {N_hor + N_ver} marques de murs, peut être problème.")
+        N_hor = width*(height-1) # nombre max de murs horizontaux
+        N_ver = height*(width-1) # nombre max de murs verticaux
+        N = N_hor + N_ver
+        indices = tat.decode_list_int(
+            code,
+            size=N,
+            count_empty_spaces=True
+        )
+        walls = [False]*N
+        for index in indices:
+            walls[index] = True
         
         verWalls = walls[:N_ver]
         horWalls = walls[N_ver:]
@@ -200,37 +200,21 @@ class Zones:
         for i, item in enumerate(horWalls):
             if not item:
                 g.removeHorWall(i)
-        
-        L = g.labels
         return g
 
     def toTathamStr(self) -> str:
         walls = self.__verWall + self.__horWall
         assert len(walls) > 0
-        letters = []
-        jump = 0
-        for w in walls:
-            if not w:
-                jump +=1
-            elif jump>0:
-                letter = chr(ord('a') + jump - 1)
-                letters.append(letter)
-                jump = 0
-            else:
-                letters.append('_')
-        if jump>0:
-            letter = chr(ord('a') + jump - 1)
-            letters.append(letter)
-        # on peut compresser encore dans le cas où on a plus de 2 repétition
-        groupedLetters = [[letters[0], 1]]
-        for letter in letters[1:]:
-            if letter == groupedLetters[-1][0]:
-                groupedLetters[-1][1] += 1
-            else:
-                groupedLetters.append([letter, 1])
-        # il reste à produire la chaîne
-        chaine = "".join([letter + str(n) if n>2 else letter*n for (letter,n) in groupedLetters])
-        return f"{self.__width}x{self.__height}:{chaine}"
+        indices = [i for i,v in enumerate(walls) if v]
+        code = tat.code_list_int(
+            indices,
+            size=len(walls),
+            count_empty_spaces=True,
+            group=True
+        )
+        if self.width == self.height:
+            return f"{self.width}:{code}"
+        return f"{self.width}x{self.height}:{code}"
 
     def __coords_with_label(self, label:int) -> list[PAIRE]:
         """
