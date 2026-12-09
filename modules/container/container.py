@@ -12,6 +12,13 @@ class AbstractData(ABC):
         self.__height = height
 
     @property
+    def name(self) -> str:
+        """
+        renvoie le nom du jeu
+        """
+        return self.__class__.__name__.lower()
+
+    @property
     def height(self) -> int:
         """
         hauteur de la grille
@@ -24,6 +31,10 @@ class AbstractData(ABC):
         largeur de la grille
         """
         return self.__width
+
+    @property
+    def full_game_id(self) -> str:
+        return f"{self.name}>{self.game_id}"
 
     @property
     @abstractmethod

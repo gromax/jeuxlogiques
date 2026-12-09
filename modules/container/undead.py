@@ -1,14 +1,15 @@
 
-from modules.primitives.types import PAIRE
-from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues, decode_list_int, code_list_int
+from modules.primitives.types import PAIRE, MCLUES_B, DCLUES_B
+import modules.tathamdecoder.misc as tat
 from modules.container.container import AbstractData
+from types import MappingProxyType
 
 class Undead(AbstractData):
     __clues:tuple[int, ...]
     __ghosts:int
     __vampires:int
     __zombies:int
-    __mirrors:dict[PAIRE, bool]
+    __mirrors:MCLUES_B
 
     def __init__(
         self,
@@ -18,7 +19,7 @@ class Undead(AbstractData):
         ghosts:int,
         vampires:int,
         zombies:int,
-        mirrors:dict[PAIRE, bool],
+        mirrors:DCLUES_B,
     ):
         """
         :param width: largeur du jeu
@@ -34,19 +35,19 @@ class Undead(AbstractData):
         self.__ghosts = ghosts
         self.__vampires = vampires
         self.__zombies = zombies
-        self.__mirrors = mirrors.copy()
+        self.__mirrors = MappingProxyType(mirrors.copy())
 
     @property
     def game_id(self) -> str:
         # Forme : sizexsize:mirrors,laterals Clues
         mirrors10 = {(i,j):int(v) for (i,j),v in self.__mirrors.items()}
-        mirrorsStr = code_grid_clues(
+        mirrorsStr = tat.code_grid_clues(
             self.width,
             self.height,
             mirrors10,
             show_zero_jump = False
         )
-        latStr = code_list_int(
+        latStr = tat.code_list_int(
             self.__clues,
             delta=False
         )
@@ -69,8 +70,8 @@ class Undead(AbstractData):
         return self.__clues[2 * self.width + self.height:][::-1]
 
     @property
-    def mirrors(self) -> dict[PAIRE, bool]:
-        return self.__mirrors.copy()
+    def mirrors(self) -> MCLUES_B:
+        return self.__mirrors
 
     @property
     def ghosts(self) -> int:
@@ -89,11 +90,7 @@ class Undead(AbstractData):
         """
         game_id: chaîne selon jeu keen de simon tatham
         """
-        sizeStr, contentStr = game_id.split(':')
-        wStr, hStr = sizeStr.split('x')
-        width = int(wStr)
-        height = int(hStr)
-
+        width, height, contentStr = tat.get_with_height(game_id)
         items = contentStr.split(',')
         # 3 premiers items : nombre de ghosts, vampire, zombies
         ghosts = int(items[0])
@@ -101,7 +98,7 @@ class Undead(AbstractData):
         zombies = int(items[2])
 
         mirrorsStr = items[3].replace('L','1').replace('R','0')
-        mirrorsBrut = decode_grid_clues(
+        mirrorsBrut = tat.decode_grid_clues(
             width,
             mirrorsStr,
             show_zero_jump=False
@@ -110,7 +107,7 @@ class Undead(AbstractData):
         if len(items)>5:
             latCounts = list(map(int, items[4:]))
         else:
-            latCounts = decode_list_int(
+            latCounts = tat.decode_list_int(
                 items[4],
                 delta=False
             )

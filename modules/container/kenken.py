@@ -9,7 +9,6 @@
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
-from modules.tathamdecoder.misc import decode_grid_clues, code_grid_clues
 import re
 
 CLUE = tuple[str, int]

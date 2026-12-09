@@ -1,8 +1,8 @@
 from modules.primitives.types import PAIRE
+from modules.container.container import AbstractData
+import modules.tathamdecoder.misc as tat
 
-class Pearl:
-    __width:int
-    __height:int
+class Pearl(AbstractData):
     __clues:dict[PAIRE, bool]
 
     def __init__(
@@ -11,35 +11,22 @@ class Pearl:
             height:int,
             clues:dict[PAIRE, bool] # True pour black
         ):
-        self.__width = width
-        self.__height = height
+        super().__init__(width,height)
         self.__clues = clues.copy()
-
-    @property
-    def width(self) -> int:
-        return self.__width
-
-    @property
-    def height(self) -> int:
-        return self.__height
 
     @property
     def game_id(self) -> str:
         """
         produit un id à la tatham : wxh:cBaNN...
         """
-        gid = f"{self.__width}x{self.__height}:"
-        keys = sorted(self.__clues.keys())
-        index = 0
-        for i,j in keys:
-            new_index = i*self.__width+j
-            delta = new_index - index
-            if delta > 0:
-                gid += chr(ord('a')+delta-1)
-            index = new_index
-            gid += "B" if self.__clues[(i,j)] is True else "W"
-            index += 1
-        return gid
+        clues10 = {(i,j):int(v) for (i,j),v in self.__clues.items()}
+        cluesStr = tat.code_grid_clues(
+            self.width,
+            self.height,
+            clues10,
+            show_zero_jump=False
+        )
+        return f"{self.width}x{self.height}:{cluesStr}"
     
     @property
     def clues(self) -> dict[PAIRE, bool]:
@@ -51,17 +38,14 @@ class Pearl:
         game_id: chaîne selon jeu pearl de simon tatham
         exemple : 12x8:nBaWcWWWeWWBeWWWfBfWWbWaBcWBWcWaBmBbBWaBWWc
         """
-        sizeStr, contentStr = game_id.split(':')
-        wStr, hStr = sizeStr.split("x")
-        width = int(wStr)
-        height = int(hStr)
-        clues = {}
-        index = 0
-        for car in contentStr:
-            if car in "BW":
-                clues[(index//width, index%width)] = (car == "B")
-                index += 1
-            else:
-                index += ord(car) - ord('a') + 1
+        width, height, contentStr = tat.get_with_height(game_id)
+        if "B" in contentStr or "W" in contentStr:
+            contentStr = contentStr.replace("B", '1').replace("W","0")
+        clues10 = tat.decode_grid_clues(
+            width,
+            contentStr,
+            show_zero_jump = False
+        )
+        clues = {(i,j):bool(v) for (i,j),v in clues10.items()}
         return Pearl(width, height, clues)
 

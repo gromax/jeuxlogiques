@@ -8,7 +8,7 @@ class Galaxy(AbstractData):
             self,
             width:int,
             height:int,
-            stars:list[PAIRE]
+            stars:tuple[PAIRE, ...]|list[PAIRE]
         ):
         super().__init__(width,height)
         self.__stars = tuple(stars)

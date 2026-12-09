@@ -1,9 +1,11 @@
-from modules.primitives.types import PAIRE
+from modules.primitives.types import PAIRE, DCLUES, MCLUES
 import re
 from modules.container.container import AbstractData
+import modules.tathamdecoder.misc as tat
+from types import MappingProxyType
 
 class Bridges(AbstractData):
-    __islands:tuple[PAIRE,...]
+    __islands:MCLUES
     __max_bridges:int
     __cons:tuple[tuple[int,int,int,int]]
 
@@ -11,11 +13,11 @@ class Bridges(AbstractData):
             self,
             width:int,
             height:int,
-            islands:list[PAIRE],
+            islands:DCLUES,
             max_bridges:int
         ):
         super().__init__(width, height)
-        self.__islands = tuple(islands)
+        self.__islands = MappingProxyType(islands.copy())
         self.__max_bridges = max_bridges
         self.__make_connexions()
 
@@ -23,41 +25,17 @@ class Bridges(AbstractData):
     def game_id(self) -> str:
         # construit un game_id version tatham
         # ex : 7x7m2:a3d31h3c42b2a3b2e3a6b3b2d3
-        currentIndex = 0
-        chaine = ""
-        for index, value in self.__islands:
-            delta = index - currentIndex
-            while delta > 26:
-                chaine += "z"
-                currentIndex += 26
-                delta -= 26
-            if delta > 0:
-                chaine += chr(ord("a") + delta - 1)
-            if value < 10:
-                chaine += str(value)
-            else:
-                chaine += chr(ord('A')  + value - 10)
-            currentIndex = index + 1
-        S = self.width * self.height
-        while S - currentIndex > 26:
-            chaine += "z"
-            currentIndex += 26
-        if S - currentIndex > 0:
-            chaine += chr(ord("a") + S - currentIndex - 1)
-        return f"{self.width}x{self.height}m{self.__max_bridges}:{chaine}"
+        islands = tat.code_grid_clues(
+            self.width,
+            self.height,
+            self.__islands
+        )
+        return f"{self.width}x{self.height}m{self.__max_bridges}:{islands}"
     
     @property
-    def islands(self) -> tuple[PAIRE,...]:
+    def islands(self) -> MCLUES:
         return self.__islands
-    
-    def islands_as_dict(self) -> dict[PAIRE, int]:
-        out = {}
-        for index, value in self.__islands:
-            i = index // self.width
-            j = index % self.width
-            out[i,j] = value
-        return out
-    
+
     @property
     def max_bridges(self) -> int:
         return self.__max_bridges
@@ -67,7 +45,7 @@ class Bridges(AbstractData):
         renvoie la liste des coordonnées connectées (i1,j1) -> (i2,j2)
         en un seul exemplaire
         """
-        islands = self.islands_as_dict()
+        islands = self.__islands
         pos_per_lines = sorted(islands.keys()) 
         pos_per_columns = sorted(islands.keys(), key = lambda it:(it[1],it[0])) 
 
@@ -99,24 +77,15 @@ class Bridges(AbstractData):
         game_id: chaîne selon jeu loopy de simon tatham
         ex: 7x7m2:a3d31h3c42b2a3b2e3a6b3b2d3
         """
-        pattern = r'^(?P<w>[1-9][0-9]*)x(?P<h>[1-9][0-9]*)m(?P<m>[1-4]):(?P<i>(?:[a-z]*[0-9A-Z])+)[a-z]*$'
+        pattern = r'^(?P<w>[1-9][0-9]*)x(?P<h>[1-9][0-9]*)m(?P<m>[1-4]):(?P<i>.*)$'
         res = re.match(pattern, game_id)
-        if res is None:
-            raise ValueError("game_id invalide")
-
+        if not res:
+            raise ValueError(f"{game_id} est un code invalide pour Bridges")
         width = int(res["w"])
         height = int(res["h"])
         m = int(res["m"])
-        islands = []
-        currentIndex = 0
-        step_pattern = r'([a-z]*)([0-9A-Z])'
-        for delta_cars, number in re.findall(step_pattern, res["i"]):
-            for car in delta_cars:
-                currentIndex += ord(car) - ord('a') + 1
-            if number in "0123456789":
-                n = int(number)
-            else:
-                n = ord(number) - ord('A') + 10
-            islands.append((currentIndex,n))
-            currentIndex += 1
+        islands = tat.decode_grid_clues(
+            width,
+            res["i"]
+        )
         return Bridges(width, height, islands, m)

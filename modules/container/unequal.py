@@ -1,21 +1,22 @@
 from modules.primitives.direction import Direction
-from modules.primitives.types import PAIRE
+from modules.primitives.types import PAIRE, MCLUES, DCLUES
 from modules.container.container import AbstractData
+from types import MappingProxyType
 
 CONSTRAINT = tuple[PAIRE,PAIRE]
 
 class Unequal(AbstractData):
-    __knowns:dict[PAIRE,int]
+    __knowns:MCLUES
     __constraints:tuple[CONSTRAINT,...]
 
     def __init__(
         self,
         size:int,
-        knowns:dict[PAIRE, int],
+        knowns:DCLUES,
         constraints:tuple[CONSTRAINT,...]
     ):
         super().__init__(size, size)
-        self.__knowns = knowns
+        self.__knowns = MappingProxyType(knowns.copy())
         self.__constraints = constraints
   
     @property
@@ -31,7 +32,7 @@ class Unequal(AbstractData):
         return f"{k}{"".join(dirs)}"
 
     @property
-    def knowns(self) -> dict[PAIRE, int]:
+    def knowns(self) -> MCLUES:
         return self.__knowns
 
     @property

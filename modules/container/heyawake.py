@@ -10,29 +10,33 @@
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
-from modules.tathamdecoder.misc import decode_grid_clues, code_grid_clues
+from modules.primitives.types import MCLUES, DCLUES
+import modules.tathamdecoder.misc as tat
+from types import MappingProxyType
 
 class Heyawake(AbstractData):
     """
     Objet contenant les données utiles
     """
-    __zones:Zones
-    __clues:dict[tuple[int,int],int]
+    __zonesContainer:Zones
+    __zones_list:tuple[CellGroup,...]
+    __clues:MCLUES
 
-    def __init__(self, z:Zones, clues:dict[tuple[int,int],int]):
+    def __init__(self, z:Zones, clues:DCLUES):
         super().__init__(z.width, z.height)
-        self.__zones = z
-        self.__clues = clues.copy()
+        self.__zonesContainer = z
+        _,_,zlst = z.zones()
+        self.__zones_list = tuple(zlst)
+        self.__clues = MappingProxyType(clues.copy())
 
     @property
     def game_id(self) -> str:
-        return self.__zones.toTathamStr() + ";" + code_grid_clues(self.width, self.height, self.__clues)
-
-    def toStringDbg(self) -> str:
-        """
-        donne une représentation de la grille, afin de débugage
-        """
-        return self.__zones.toLettersTags()
+        clues_str = tat.code_grid_clues(
+            self.width,
+            self.height,
+            self.__clues
+        )
+        return f"{self.__zonesContainer.toTathamStr()};{clues_str}"
 
     @classmethod
     def decode(cls, game_id:str) -> "Heyawake":
@@ -41,14 +45,13 @@ class Heyawake(AbstractData):
         """
         zonesStr, cluesStr = game_id.split(';')
         z = Zones.makeFromStr(zonesStr)
-        clues = decode_grid_clues(z.width, cluesStr)
+        clues = tat.decode_grid_clues(z.width, cluesStr)
         return Heyawake(z, clues)
 
     @property
-    def zones(self) -> list[CellGroup]:
-        _, _, z = self.__zones.zones()
-        return z
+    def zones(self) -> tuple[CellGroup,...]:
+        return self.__zones_list
 
     @property
-    def clues(self) -> dict[tuple[int,int],int]:
-        return self.__clues.copy()
+    def clues(self) -> MCLUES:
+        return self.__clues

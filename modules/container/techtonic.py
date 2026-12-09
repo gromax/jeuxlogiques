@@ -8,7 +8,7 @@
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
 from modules.container.container import AbstractData
-from modules.tathamdecoder.misc import decode_grid_clues, code_grid_clues
+import modules.tathamdecoder.misc as tat
 
 class Techtonic(AbstractData):
     """
@@ -24,7 +24,8 @@ class Techtonic(AbstractData):
 
     @property
     def game_id(self) -> str:
-        return self.__zones.toTathamStr() + ";" + code_grid_clues(self.width, self.height, self.__clues)
+        clues_str = tat.code_grid_clues(self.width, self.height, self.__clues)
+        return f"{self.__zones.toTathamStr()};{clues_str}"
 
     def toStringDbg(self) -> str:
         """
@@ -39,7 +40,7 @@ class Techtonic(AbstractData):
         """
         zonesStr, cluesStr = game_id.split(';')
         z = Zones.makeFromStr(zonesStr)
-        clues = decode_grid_clues(z.width, cluesStr)
+        clues = tat.decode_grid_clues(z.width, cluesStr)
         return Techtonic(z, clues)
 
     @property

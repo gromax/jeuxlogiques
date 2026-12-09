@@ -1,7 +1,8 @@
 from modules.primitives.zones import Zones
 from modules.primitives.cellgroup import CellGroup
+from modules.container.container import AbstractData
 
-class Star:
+class Star(AbstractData):
     """
     Objet contenant les données utiles
     """
@@ -9,16 +10,9 @@ class Star:
     __stars_per_zone:int
 
     def __init__(self, z:Zones, stars_per_zone:int):
+        super().__init__(z.width, z.height)
         self.__zones = z
         self.__stars_per_zone = stars_per_zone
-
-    @property
-    def width(self) -> int:
-        return self.__zones.width
-
-    @property
-    def height(self) -> int:
-        return self.__zones.height
 
     @property
     def game_id(self) -> str:
@@ -27,12 +21,6 @@ class Star:
     @property
     def stars_per_zone(self)->int:
         return self.__stars_per_zone
-
-    def toStringDbg(self) -> str:
-        """
-        donne une représentation de la grille, afin de débugage
-        """
-        return self.__zones.toLettersTags()
 
     @classmethod
     def decode(cls, game_id:str) -> "Star":

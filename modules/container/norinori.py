@@ -15,21 +15,19 @@ class Norinori(AbstractData):
     """
     Objet contenant les données utiles
     """
-    __zones:Zones
+    __zonesContainer:Zones
+    __zones_list:tuple[CellGroup,...]
+
 
     def __init__(self, z:Zones):
         super().__init__(z.width, z.height)
-        self.__zones = z
+        self.__zonesContainer = z
+        _, _, z_list = z.zones()
+        self.__zones_list = tuple(z_list)
 
     @property
     def game_id(self) -> str:
-        return self.__zones.toTathamStr()
-
-    def toStringDbg(self) -> str:
-        """
-        donne une représentation de la grille, afin de débugage
-        """
-        return self.__zones.toLettersTags()
+        return self.__zonesContainer.toTathamStr()
 
     @classmethod
     def decode(cls, game_id:str) -> "Norinori":
@@ -40,6 +38,5 @@ class Norinori(AbstractData):
         return Norinori(z)
 
     @property
-    def zones(self) -> list[CellGroup]:
-        _, _, z = self.__zones.zones()
-        return z
+    def zones(self) -> tuple[CellGroup,...]:
+        return self.__zones_list

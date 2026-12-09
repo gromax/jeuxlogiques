@@ -1,11 +1,10 @@
 import re
-
 from modules.primitives.direction import Direction
 from modules.primitives.types import TuPAIRES as THERMO
+from modules.container.container import AbstractData
+import modules.tathamdecoder.misc as tat
 
-class Thermometres:
-    __width:int
-    __height:int
+class Thermometres(AbstractData):
     __thermometres:tuple[tuple[tuple[int,int],...],...]
     __clues:tuple[int,...]
 
@@ -16,30 +15,22 @@ class Thermometres:
             thermometres:tuple[THERMO,...],
             clues:list[int],
         ):
-        self.__width = width
-        self.__height = height
+        super().__init__(width,height)
         self.__thermometres = thermometres
         self.__clues = tuple(clues)
 
     @property
-    def width(self) -> int:
-        return self.__width
-
-    @property
-    def height(self) -> int:
-        return self.__height
-
-    @property
     def game_id(self) -> str:
-        thermos_str = []
+        thermos_str_list = []
         for t in self.__thermometres:
             iStart, jStart = t[0]
-            thermos_str.append(f"{iStart*self.__width+jStart}>{Direction.path_to_str(t)}")
-        if self.__height == self.__width:
-            dims = str(self.__width)
-        else:
-            dims = f"{self.__width}x{self.__height}"
-        return f"{dims}:{"".join(thermos_str)}:{",".join(str(it) for it in self.__clues)}"
+            thermos_str_list.append(f"{iStart*self.__width+jStart}>{Direction.path_to_str(t)}")
+        thermo_str = "".join(thermos_str_list)
+        clues_str = tat.code_list_int(
+            self.__clues,
+            delta=False
+        )
+        return f"{self.width}x{self.height}:{thermo_str};{clues_str}"
     
     @property
     def thermometres(self) -> tuple[THERMO,...]:
@@ -47,22 +38,17 @@ class Thermometres:
     
     @property
     def top(self) -> tuple[int,...]:
-        return self.__clues[:self.__width]
+        return self.__clues[:self.width]
     
     @property
     def right(self) -> tuple[int,...]:
-        return self.__clues[self.__width:]
+        return self.__clues[self.width:]
 
     @classmethod
     def decode(cls, game_id:str) -> "Thermometres":
-        dims, thermos_str, clues_str = game_id.split(":")
-        if "x" in dims:
-            wStr, hStr = dims.split("x")
-            width = int(wStr)
-            height = int(hStr)
-        else:
-            width = int(dims)
-            height = width
+        width, height, content_str = tat.get_with_height(game_id)
+        thermos_str, clues_str = content_str.split(';')
+
         pattern = r'([0-9]*)>((?:[UDLR][a-z]*)+)'
         brut_content = [(int(start), path) for start, path in re.findall(pattern, thermos_str)]
         thermos:list[THERMO] = []
@@ -78,5 +64,9 @@ class Thermometres:
                     j += djStep
                     t.append((i,j))
             thermos.append(tuple(t))
-        clues = [int(it) for it in clues_str.split(',')]
+
+        clues = tat.decode_list_int(
+            clues_str,
+            delta=False
+        )
         return Thermometres(width, height, tuple(thermos), clues)

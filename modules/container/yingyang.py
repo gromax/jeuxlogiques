@@ -1,18 +1,19 @@
-from modules.primitives.types import PAIRE
+from modules.primitives.types import PAIRE, MCLUES_B, DCLUES_B
 from modules.container.container import AbstractData
-from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
+import modules.tathamdecoder.misc as tat
+from types import MappingProxyType
 
 class YingYang(AbstractData):
-    __clues:dict[PAIRE, bool]
+    __clues:MCLUES_B
 
     def __init__(
             self,
             width:int,
             height:int,
-            clues:dict[PAIRE, bool]
+            clues:DCLUES_B
         ):
         super().__init__(width,height)
-        self.__clues = clues.copy()
+        self.__clues = MappingProxyType(clues.copy())
 
     @property
     def game_id(self) -> str:
@@ -20,7 +21,7 @@ class YingYang(AbstractData):
         produit un id à la tatham : wxh:cBaNN...
         """
         clues10 = {(i,j):int(v) for (i,j),v in self.__clues.items()}
-        cluesStr = code_grid_clues(
+        cluesStr = tat.code_grid_clues(
             self.width,
             self.height,
             clues10,
@@ -29,8 +30,8 @@ class YingYang(AbstractData):
         return f"{self.width}x{self.height}:{cluesStr}"
     
     @property
-    def clues(self) -> dict[PAIRE, bool]:
-        return self.__clues.copy()
+    def clues(self) -> MCLUES_B:
+        return self.__clues
 
     @classmethod
     def decode(cls, game_id:str) -> "YingYang":
@@ -45,7 +46,7 @@ class YingYang(AbstractData):
         # on peut donc remplacer toutes les occurences de c### par "c"*###
         if "B" in contentStr or "N" in contentStr:
             contentStr = contentStr.replace("B", '1').replace("N","0")
-        clues10 = decode_grid_clues(
+        clues10 = tat.decode_grid_clues(
             width,
             contentStr,
             show_zero_jump = False

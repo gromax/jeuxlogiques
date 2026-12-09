@@ -4,7 +4,7 @@
 # on doit marquer les dominos, c'est dire associer les cases par paires
 # de sorte qu'un domino ne se répète jamais
 
-from modules.tathamdecoder.misc import code_list_int, decode_list_int
+import modules.tathamdecoder.misc as tat
 from modules.container.container import AbstractData
 
 class Domino(AbstractData):
@@ -23,7 +23,12 @@ class Domino(AbstractData):
     def game_id(self) -> str:
         # construit un game_id version tatham
         # ex : 9x9:1,2,3...
-        return f"{self.width}x{self.height}:{code_list_int(self.__clues, z_extends=False, delta=False)}"
+        clues_str = tat.code_list_int(
+            self.__clues,
+            z_extends=False,
+            delta=False
+        )
+        return f"{self.width}x{self.height}:{clues_str}"
     
     @property
     def clues(self) -> tuple[int,...]:
@@ -34,9 +39,10 @@ class Domino(AbstractData):
         """
         game_id: chaîne codant le jeu
         """
-        sizeStr, contentStr = game_id.split(':')
-        wStr, hStr = sizeStr.split("x")
-        width = int(wStr)
-        height = int(hStr)
-        clues = decode_list_int(contentStr, delta=False, z_extends=False)
+        width, height, contentStr = tat.get_with_height(game_id)
+        clues = tat.decode_list_int(
+            contentStr,
+            delta=False,
+            z_extends=False
+        )
         return Domino(width, height, tuple(clues))

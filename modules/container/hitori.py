@@ -6,7 +6,7 @@
 # un numéro ne doit pas apparaître qu'une fois au plus par ligne et colonne
 # (il faut donc cacher les doublons avec les cases noires)
 
-from modules.tathamdecoder.misc import code_list_int, decode_list_int
+import modules.tathamdecoder.misc as tat
 from modules.container.container import AbstractData
 
 class Hitori(AbstractData):
@@ -25,7 +25,12 @@ class Hitori(AbstractData):
     def game_id(self) -> str:
         # construit un game_id version tatham
         # ex : 9x9:abc
-        return f"{self.width}x{self.height}:{code_list_int(self.__clues, z_extends=False, delta=False)}"
+        clues_str = tat.code_list_int(
+            self.__clues,
+            z_extends=False,
+            delta=False
+        )
+        return f"{self.width}x{self.height}:{clues_str}"
 
     
     @property
@@ -41,5 +46,9 @@ class Hitori(AbstractData):
         wStr, hStr = sizeStr.split("x")
         width = int(wStr)
         height = int(hStr)
-        clues = decode_list_int(contentStr, delta=False, z_extends=False)
+        clues = tat.decode_list_int(
+            contentStr,
+            delta=False,
+            z_extends=False
+        )
         return Hitori(width, height, tuple(clues))

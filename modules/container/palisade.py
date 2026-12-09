@@ -1,6 +1,6 @@
 from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
-from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
+import modules.tathamdecoder.misc as tat
 
 class Palisade(AbstractData):
     __zoneSize:int
@@ -25,7 +25,13 @@ class Palisade(AbstractData):
     def game_id(self) -> str:
         # construit un game_id version tatham
         # ex : 5x5n5:a1c2c123a2
-        return f"{self.width}x{self.height}b{self.__zoneSize}:{code_grid_clues(self.width,self.height,self.clues,show_zero_jump=False)}"
+        clues_str = tat.code_grid_clues(
+            self.width,
+            self.height,
+            self.clues,
+            show_zero_jump=False
+        )
+        return f"{self.width}x{self.height}b{self.__zoneSize}:{clues_str}"
     
     @property
     def clues(self) -> dict[PAIRE, int]:
@@ -44,5 +50,9 @@ class Palisade(AbstractData):
         height = int(hStr)
         zoneSize = int(nStr)
         assert (width*height)%zoneSize == 0, "la taille de zone doit diviser la taille de la grille"
-        clues = decode_grid_clues(width, contentStr, show_zero_jump=False)
+        clues = tat.decode_grid_clues(
+            width,
+            contentStr,
+            show_zero_jump=False
+        )
         return Palisade(width, height, zoneSize, clues)

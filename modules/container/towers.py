@@ -1,12 +1,13 @@
-from modules.primitives.types import PAIRE
-from modules.tathamdecoder.misc import code_grid_clues, decode_grid_clues
+from modules.primitives.types import PAIRE, DCLUES, MCLUES
+import modules.tathamdecoder.misc as tat
 from modules.container.container import AbstractData
+from types import MappingProxyType
 
 class Towers(AbstractData):
     """
     Contient les informations de jeu
     """
-    __knowns:dict[PAIRE, int]
+    __knowns:MCLUES
     __clues:tuple[int, ...]
     __size:int
 
@@ -14,11 +15,11 @@ class Towers(AbstractData):
         self,
         size:int,
         clues:tuple[int,...],
-        knowns:dict[PAIRE,int]
+        knowns:DCLUES
     ):
         super().__init__(size, size)
         self.__size = size
-        self.__knowns = knowns
+        self.__knowns = MappingProxyType(knowns.copy())
         self.__clues = clues
 
     @property
@@ -38,10 +39,13 @@ class Towers(AbstractData):
         # Forme :
         # size:[borders séparés de /][,cases connues]
         # ex: 5:///4//3//2//3/4/////////2,2k2l
-        str_clues = [str(item) if item > 0 else "" for item in self.__clues]
+        str_clues = tat.code_list_int(
+            self.__clues,
+            delta = False
+        )
         if len(self.__knowns) == 0:
             return f"{self.__size}:{'/'.join(str_clues)}"
-        code_knowns = code_grid_clues(
+        code_knowns = tat.code_grid_clues(
             self.width,
             self.height,
             self.knowns,
@@ -65,7 +69,7 @@ class Towers(AbstractData):
         return self.__clues[3*self.__size:]
 
     @property
-    def knowns(self) -> dict[tuple[int,int], int]:
+    def knowns(self) -> MCLUES:
         return self.__knowns
     
     @property
@@ -82,8 +86,14 @@ class Towers(AbstractData):
         else:
             cluesStr = content
             knownsStr = ""
-        clues = tuple([-1 if item =="" else int(item) for item in cluesStr.split('/')])
-        knowns = decode_grid_clues(size, knownsStr)
-        return Towers(size, clues, knowns)
+        if "/" in cluesStr:
+            clues = [-1 if item =="" else int(item) for item in cluesStr.split('/')]
+        else:
+            clues = tat.decode_list_int(
+                cluesStr,
+                delta = False
+            )
+        knowns = tat.decode_grid_clues(size, knownsStr)
+        return Towers(size, tuple(clues), knowns)
 
 

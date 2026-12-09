@@ -1,6 +1,8 @@
 from modules.primitives.types import PAIRE
+from modules.container.container import AbstractData
+import modules.tathamdecoder.misc as tat
 
-class Slant:
+class Slant(AbstractData):
     """
     Contient les informations de jeu
     """
@@ -14,44 +16,24 @@ class Slant:
         height:int,
         clues:dict[PAIRE, int]
     ):
-        self.__width = width
-        self.__height = height
+        super().__init__(width,height)
         self.__clues = clues
 
-
-    @property
-    def height(self) -> int:
-        return self.__height
-    
-    @property
-    def width(self) -> int:
-        return self.__width
 
     @property
     def game_id(self) -> str:
         # Forme : WxH:séquence
         # dans la séquence, une lettre indique un nombre de cases vides, un chiffre est une case connue
         # attention : les indces étant dans le coins, c'est sur une grille de (width+1)x(height+1) cases
-        clues = []
-        lastIndex = -1
-        W = self.__width + 1
-        H = self.__height + 1
-        for index in range(W*H):
-            col = index % W
-            row = index // W
-            if (row,col) not in self.__clues:
-                continue
-            delta = index - lastIndex
-            if delta > 1:
-                letter = chr(ord('a') + delta - 2)
-                clues.append(letter)
-            clues.append(str(self.__clues[row,col]))
-            lastIndex = index
-        delta = W*H - lastIndex
-        if delta > 1:
-            letter = chr(ord('a') + delta - 2)
-            clues.append(letter)
-        return f"{self.__width}x{self.__height}:{''.join(clues)}"
+        W = self.width + 1
+        H = self.height + 1
+        clues_str = tat.code_grid_clues(
+            W,
+            H,
+            self.__clues,
+            show_zero_jump = False
+        )
+        return f"{self.__width}x{self.__height}:{clues_str}"
 
     @property
     def clues(self) -> dict[PAIRE, int]:
@@ -62,20 +44,11 @@ class Slant:
         """
         game_id: chaîne selon jeu keen de simon tatham
         """
-
-        sizeStr, contentStr = game_id.split(':')
-        wStr, hStr = sizeStr.split('x')
-        width = int(wStr)
-        height = int(hStr)
-
-        constraints = {}
-        index = 0
-        W = width + 1 # indices sur les lignes donc une colonne de plus
-        for car in contentStr:
-            if car in "01234":
-                constraints[index//W, index%W] = int(car)
-                index += 1
-            else:
-                index += ord(car) - ord('a') + 1
+        width, height, contentStr = tat.get_with_height(game_id)
+        constraints = tat.decode_grid_clues(
+            width+1,
+            contentStr,
+            show_zero_jump = False
+        )
         return Slant(width, height, constraints)
 
