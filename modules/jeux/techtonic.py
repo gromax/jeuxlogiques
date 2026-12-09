@@ -5,7 +5,7 @@ from typing import cast
 
 from modules.jeux.game import AbstractGame
 
-class Game(AbstractGame):
+class Techtonic(AbstractGame):
     DATA_CLASS = Data
     SOLVER = Solver
 

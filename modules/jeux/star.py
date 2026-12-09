@@ -6,7 +6,7 @@ from typing import cast
 
 from modules.jeux.game import AbstractGame
 
-class Game(AbstractGame):
+class Star(AbstractGame):
     DATA_CLASS = Data
     HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver

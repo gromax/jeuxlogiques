@@ -7,7 +7,7 @@ from typing import cast
 
 from modules.jeux.game import AbstractGame
 
-class Game(AbstractGame):
+class Adjacent(AbstractGame):
     """
     Grille de jeu pour unequal
     """
