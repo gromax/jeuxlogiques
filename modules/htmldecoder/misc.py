@@ -19,6 +19,22 @@ def get_html(url:str, locator:str) -> str:
         browser.close()
     return content
 
+def get_node_attr(url:str, locator:str, attr:str) ->str|None:
+    """
+    url: adresse de la page
+    locator: identifiant pour accéder au noeud désiré
+    renvoie l'attribut du noeud demandé
+    """
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(url)
+        # attendre que la page soit chargée
+        page.wait_for_load_state("networkidle")
+        element = page.locator(locator)
+        value = element.get_attribute(attr)
+        browser.close()
+    return value
 
 def clues_to_dict(text:str, pattern:str, width:int, **options) -> dict[tuple[int,int], int]:
     """
