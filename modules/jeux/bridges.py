@@ -12,22 +12,16 @@ class Game(AbstractGame):
     HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
-    def tex(self) -> str:
-        """
-        Retourne le code LaTeX pour générer le jeu
-        """
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         W = data.width
         H = data.height
         output = [
-            "% bridges",
-            f"% {data.game_id}",
-            "\\begin{tikzpicture}[scale=1]",
             "%\\begin{scope}[shift={(0.5,0.5)}]",
             f"%\\draw[line width=0.5pt] (0,0) grid[step=1] ({W-1},{H-1});",
             "%\\end{scope}"
         ]
-        islands = data.islands_as_dict()
+        islands = data.islands
 
         # affichage des connexion possibles
         connexions = data.connexions
@@ -71,6 +65,6 @@ class Game(AbstractGame):
             islands,
             size=0.8
         )
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output
+
 

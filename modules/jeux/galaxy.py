@@ -22,16 +22,13 @@ class Game(AbstractGame):
                 groups[k] = g
         return groups
 
-    def tex(self) -> str:
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         W = self.data.width
         H = self.data.height
 
         stars = ",".join(f"{icol/2+.5}/{iline/2+.5}" for iline,icol in data.stars)
         output = [
-            "% galaxy",
-            f"% {data.game_id}",
-            "\\begin{tikzpicture}[scale=.7]",
             f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W},{H});",
             f"\\begin{{scope}}[shift={{(0,{H})}}, yscale=-1]",
             f"\\foreach \\x/\\y in {{{ stars }}} {{",
@@ -46,6 +43,5 @@ class Game(AbstractGame):
                 output.append(g.cadre().tex())
             output.append("}{ }")
         output.append("\\end{scope}")
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output
 

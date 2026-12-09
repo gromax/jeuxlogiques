@@ -12,17 +12,12 @@ class Game(AbstractGame):
     HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
-    def tex(self) -> str:
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         H = data.height
         W = data.width
 
-        output = [
-            "% thermometers",
-            f"% {data.game_id}",
-            "\\begin{tikzpicture}[scale=1.2]",
-        ]
-        output += sideItems(
+        output = sideItems(
             W,
             H,
             data.top,
@@ -55,8 +50,7 @@ class Game(AbstractGame):
             "\\draw[line width=0.5pt] (0,0) grid[step=1] (" + str(W) + "," + str(H) + ");",
         ]
 
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output
     
     def __thermo_grid(self, data:Data) -> dict[PAIRE, str]:
         out = {}

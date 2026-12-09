@@ -21,20 +21,17 @@ class Game(AbstractGame):
     def __ineq_symbols(self, data:Data) -> str:
         return ", ".join(self.__ineq_symbol(c) for c in data.constraints)
 
-    def tex(self) -> str:
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         H = data.height
         W = data.width
         output = [
-            "% unequal",
-            f"% {data.game_id}"
+            f"\\inequalGrid{{{max(H,W)}}}",
+            f"\\begin{{scope}}[shift={{(0.5,{H-.5})}}, yscale=-1]",
+            f"  \\foreach \\x/\\y/\\r in {{{self.__ineq_symbols(data)}}} {{",
+            "    \\begin{scope}[shift={(\\x,\\y)}, rotate=\\r] \\draw[line width=2pt] (.4,-.2) --++ (.2,.2) --++ (-.2,.2);\\end{scope}",
+            "  }"
         ]
-        output.append("\\begin{tikzpicture}[scale=1.5]")
-        output.append(f"\\inequalGrid{{{max(H,W)}}}")
-        output.append(f"\\begin{{scope}}[shift={{(0.5,{H-.5})}}, yscale=-1]")
-        output.append(f"  \\foreach \\x/\\y/\\r in {{{self.__ineq_symbols(data)}}} {{")
-        output.append("    \\begin{scope}[shift={(\\x,\\y)}, rotate=\\r] \\draw[line width=2pt] (.4,-.2) --++ (.2,.2) --++ (-.2,.2);\\end{scope}")
-        output.append("  }")
 
         knownsStr = ", ".join([f"{icol}/{iline}/{k}" for (iline, icol), k in data.knowns.items()])
         if len(knownsStr)>0:
@@ -50,6 +47,5 @@ class Game(AbstractGame):
                 size = 1.5,
                 cor = True
             )
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output
 

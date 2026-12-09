@@ -1,13 +1,26 @@
 from abc import ABC, abstractmethod
-from typing import Callable, Any
+from typing import Callable
 from modules.container.container import AbstractData
 
 class AbstractGame(ABC):
-    DATA_CLASS = None
-    HTML_METHOD:Callable[[str],Any]|None = None
+    DATA_CLASS:type[AbstractData] | None = None
+    HTML_METHOD:Callable[[str],AbstractData]|None = None
     SOLVER = None
     __data:AbstractData
-    
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+
+        if cls.DATA_CLASS is None:
+            raise TypeError(
+                f"{cls.__name__} must define DATA_CLASS"
+            )
+
+        if not issubclass(cls.DATA_CLASS, AbstractData):
+            raise TypeError(
+                f"{cls.__name__}.DATA_CLASS must inherit from AbstractData"
+            )
+
     @property
     def game_id(self) -> str:
         """
@@ -15,8 +28,20 @@ class AbstractGame(ABC):
         """
         return self.__data.game_id
 
+    def tex(self, **options) -> str:
+        assert set(options) <= {"scale"}
+        scale = int(options.get("scale",1))
+        output = [
+            "% adjaccent",
+            f"% {self.data.full_game_id}"
+            f"\\begin{{tikzpicture}}[scale={scale}]"
+        ]
+        output += self.tex_items()
+        output.append("\\end{tikzpicture}")
+        return "%\n".join(output)
+
     @abstractmethod
-    def tex(self) -> str:
+    def tex_items(self) -> list[str]:
         """
         renvoie le code tex
         """
@@ -51,5 +76,9 @@ class AbstractGame(ABC):
     def data(self) -> AbstractData:
         return self.__data
 
-
+    @classmethod
+    def get_data_from_html(cls, commands)->AbstractData:
+        if cls.HTML_METHOD is None:
+            raise NotImplementedError(f"Le chargement html n'est pas implémentée pour {cls.__name__}")
+        return cls.HTML_METHOD(commands)
 

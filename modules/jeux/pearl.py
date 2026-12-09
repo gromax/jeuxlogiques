@@ -11,14 +11,11 @@ class Game(AbstractGame):
     HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
-    def tex(self):
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         W = data.width
         H = data.height
         output = [
-            "% pearl",
-            f"% {data.game_id}",
-            "\\begin{tikzpicture}[scale=1]",
             f"\\draw[line width=.5pt] (0,0) rectangle ({W}, {H});",
             f"\\draw[line width=.1pt] (0,0) grid[step=1] ({W}, {H});"
         ]
@@ -44,5 +41,4 @@ class Game(AbstractGame):
             symbol = lambda v: 'N' if v is True else 'B',
             addDims = [0.3]
         )
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output

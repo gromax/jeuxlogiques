@@ -11,15 +11,11 @@ class Game(AbstractGame):
     HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
-    def tex(self):
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         H = data.height
         W = data.width
-        output = [
-            "% domino",
-            f"% {data.game_id}",
-            "\\begin{tikzpicture}[scale=1]"
-        ]
+        output = []
 
         sol:tuple[list[int],list[int]]|bool = self.solution
         if isinstance(sol, tuple):
@@ -52,6 +48,4 @@ class Game(AbstractGame):
             H,
             data.clues
         )
-        
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output

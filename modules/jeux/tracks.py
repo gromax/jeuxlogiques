@@ -9,16 +9,13 @@ class Game(AbstractGame):
     DATA_CLASS = Data
     SOLVER = Solver
 
-    def tex(self) -> str:
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         H = data.height
         W = data.width
         output = [
-            "% tracks",
-            f"% {data.game_id}"
+            f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W}, {H});"
         ]
-        output.append("\\begin{tikzpicture}[scale=.7]")
-        output.append(f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W}, {H});")
 
         # valeurs sur les bords
         output += sideItems(
@@ -57,5 +54,4 @@ class Game(AbstractGame):
             commands = ["\\draw[line width=8pt, black] (\\x,\\y) -| ++(\\z,\\t);"]
         )
 
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output

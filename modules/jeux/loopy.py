@@ -12,7 +12,7 @@ class Game(AbstractGame):
     HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
-    def tex(self) -> str:
+    def tex_items(self) -> list[str]:
         """
         Retourne le code LaTeX pour générer le jeu
         """
@@ -21,12 +21,9 @@ class Game(AbstractGame):
         H = data.height
 
         output = [
-            "% loopy",
-            f"% {data.game_id}"
+            f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W},{H});"
         ]
 
-        output.append("\\begin{tikzpicture}[scale=.7]")
-        output.append(f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W},{H});")
         output += list_to_showList(
             W,
             H,
@@ -45,6 +42,5 @@ class Game(AbstractGame):
             output.append(cells.cadre().tex())
             output.append("\\end{scope}")
             output.append("}{ }")
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output
 

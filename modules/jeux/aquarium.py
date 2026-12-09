@@ -11,18 +11,12 @@ class Game(AbstractGame):
     HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
-    def tex(self):
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         H = self.__data.height
         W = self.__data.width
-        output = [
-            "% aquarium",
-            f"% {data.game_id}",
-            "\\begin{tikzpicture}[scale=1]"
-        ]
-
-        # valeurs sur les bords
-        output += sideItems(
+ 
+        output = sideItems(
             W,
             H,
             data.top,
@@ -51,7 +45,4 @@ class Game(AbstractGame):
         for z in data.zones:
             output.append(z.cadre().tex())
         output.append("\\end{scope}")
-
-        
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output

@@ -11,14 +11,11 @@ class Game(AbstractGame):
     HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
-    def tex(self):
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         W = data.width
         H = data.height
         output = [
-            "% nurikabe",
-            f"% {data.game_id}",
-            "\\begin{tikzpicture}[scale=1]",
             f"\\draw[line width=1pt] (0,0) rectangle ({W}, {H});",
             f"\\draw[line width=.5pt] (0,0) grid[step=1] ({W}, {H});"
         ]
@@ -42,5 +39,4 @@ class Game(AbstractGame):
             data.clues,
             size = 1
         )
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output

@@ -9,7 +9,7 @@ class Camping(AbstractGame):
     DATA_CLASS = Data
     SOLVER = Solver
 
-    def tex(self) -> str:
+    def tex_items(self) -> list[str]:
         """
         Retourne le code LaTeX pour générer le jeu
         """
@@ -17,11 +17,8 @@ class Camping(AbstractGame):
         W = data.width
         H = data.height
         output = [
-            "% camping",
-            f"% {data.game_id}"
+            f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W}, {H});"
         ]
-        output.append("\\begin{tikzpicture}[scale=.7]")
-        output.append(f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W}, {H});")
 
         output += list_to_showList(
             W,
@@ -44,8 +41,7 @@ class Camping(AbstractGame):
         if isinstance(solution, tuple):
             tents, ownerships = solution
             output += self.__sol_tex(data, tents, ownerships)
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output
 
     def __sol_tex(self, data:Data, tents:list[int], ownerships:list[int]) -> list[str]:
         W = self.data.width

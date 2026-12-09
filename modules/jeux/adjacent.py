@@ -25,7 +25,7 @@ class Game(AbstractGame):
             output.append(f"{icol}/{iline}/{d.tex_angle()}")
         return output
 
-    def tex(self) -> str:
+    def tex_items(self) -> list[str]:
         """
         Retourne le code LaTeX pour générer le jeu
         """
@@ -33,12 +33,9 @@ class Game(AbstractGame):
         W = data.width
         H = data.height
         output = [
-            "% adjaccent",
-            f"% {data.game_id}"
+            f"\\inequalGrid{{ {max(H,W)} }}",
+            f"\\begin{{scope}}[shift={{(0.5,{H-0.5})}}, yscale=-1]"
         ]
-        output.append("\\begin{tikzpicture}[scale=1.5]")
-        output.append(f"\\inequalGrid{{ {max(H,W)} }}")
-        output.append(f"\\begin{{scope}}[shift={{(0.5,{H-0.5})}}, yscale=-1]")
 
         adjSymbols = self.__adj_symbols()
         if len(adjSymbols)>0:
@@ -56,6 +53,5 @@ class Game(AbstractGame):
                 size = 1.5,
                 cor = True
             )
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output
 

@@ -11,16 +11,12 @@ class Game(AbstractGame):
     HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
-    def tex(self):
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         H = data.height
         W = data.width
         zones = data.zones
-        output = [
-            "% norinori",
-            f"% {data.game_id}",
-            "\\begin{tikzpicture}[scale=1]"
-        ]
+        output = []
 
         solution:list[bool]|bool = self.solution
         if isinstance(solution, list):
@@ -39,6 +35,4 @@ class Game(AbstractGame):
         for z in zones:
             output.append(z.cadre().tex())
         output.append("\\end{scope}")
-        
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output

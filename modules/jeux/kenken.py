@@ -21,14 +21,11 @@ class Kenken(AbstractGame):
         light = f"{operValue}{op}"
         return f"$\\bm{{{light}}}$"
 
-    def tex(self):
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         W = data.width
         H = data.height
         output = [
-            "% kenken",
-            f"% {data.game_id}",
-            "\\begin{tikzpicture}[scale=1]",
             f"\\begin{{scope}}[shift={{(0,{H})}}, yscale=-1]",
             f"\\draw[line width=.5pt] (0,0) grid[step=1] ({W}, {H});"
         ]
@@ -51,5 +48,4 @@ class Kenken(AbstractGame):
                 size = 1.5,
                 cor = True
             )
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output

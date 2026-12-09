@@ -9,17 +9,11 @@ class Game(AbstractGame):
     DATA_CLASS = Data
     SOLVER = Solver
 
-    def tex(self):
+    def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
         H = data.height
         W = data.width
         output = [
-            "% undead",
-            f"% {data.game_id}",
-            f"{{\\Large G = {data.ghosts} \\quad V = {data.vampires} \\quad Z = {data.zombies} }}",
-            "\\medskip",
-            "\n",
-            "\\begin{tikzpicture}[scale=1]",
             f"\\draw[line width=1pt] (0,0) rectangle ({W}, {H});",
             f"\\draw[line width=0.2pt] (0,0) grid[step=1] ({W}, {H});"
         ]
@@ -50,5 +44,4 @@ class Game(AbstractGame):
                 size = 1,
                 cor = True
             )
-        output.append("\\end{tikzpicture}")
-        return "%\n".join(output)
+        return output
