@@ -2,14 +2,14 @@
 Décodeur pour le site https://fr.puzzle-dominosa.com/
 """
 
-from modules.container.domino import Data
+from modules.container.domino import Domino
 from modules.htmldecoder.misc import get_html, get_list_int, get_item
 
 URL = "https://fr.puzzle-dominosa.com/"
 PATTERN = r'<div class="cell [^>]*><div [^>]*><span>([0-9]+)</span>'
 PATTERN_SIZE = r'<div class="board-back" style="position: absolute; top: 5px; left: 5px; width: ([0-9]+)px; height: ([0-9]+)px; background-color: rgb\(255, 255, 255\); z-index: 100;">'
 
-def decode_html(url_complement:str) -> Data:
+def decode_html(url_complement:str) -> Domino:
     """
     Décodeur pour le site https://fr.puzzle-dominosa.com/
     """
@@ -21,5 +21,5 @@ def decode_html(url_complement:str) -> Data:
         lambda w,h:(int(w)//22,int(h)//22)
     )
     clues = get_list_int(html, PATTERN)
-    return Data(width, height, tuple(clues))
+    return Domino(width, height, tuple(clues))
 

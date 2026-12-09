@@ -2,13 +2,13 @@
 Décodeur pour le site https://fr.puzzle-kurodoko.com/
 """
 
-from modules.container.range import Data
+from modules.container.range import Range
 import modules.htmldecoder.misc as htmltools
 
 URL = "https://fr.puzzle-kurodoko.com/"
 PATTERN = r'<div class="cell[^>]*>(?:<span class="clues1 clue1">)?([0-9]*)</'
 
-def decode_html(url_complement:str):
+def decode_html(url_complement:str)->Range:
     """
     Décodeur pour le site https://fr.puzzle-kurodoko.com/
     """
@@ -16,6 +16,6 @@ def decode_html(url_complement:str):
     html = htmltools.get_html(url, "#game")
     size = htmltools.get_size(html, PATTERN)
     clues = htmltools.clues_to_dict(html, PATTERN, size)
-    return Data(size, size, clues)
+    return Range(size, size, clues)
 
 

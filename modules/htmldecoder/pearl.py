@@ -2,14 +2,14 @@
 Décodeur pour le site https://fr.puzzle-masyu.com/
 """
 
-from modules.container.pearl import Data
+from modules.container.pearl import Pearl
 from modules.htmldecoder.misc import get_html, clues_to_dict, get_item, get_items
 
 URL = "https://fr.puzzle-masyu.com/"
 PATTERN_SIZE = r'<div class="board-back" style="position: absolute; top: 15px; left: 15px; width: ([0-9]+)px; height: ([0-9]+)px; z-index: 100;">'
 PATTERN =r'<div class="loop-dot  dot-(black|white)" tabindex="-1" style="position: absolute; top: ([0-9]+)px; left: ([0-9]+)px;"></div>'
 
-def decode_html(url_complement:str) -> Data:
+def decode_html(url_complement:str) -> Pearl:
     """
     Décodeur pour le site https://fr.puzzle-masyu.com/
     """
@@ -26,6 +26,6 @@ def decode_html(url_complement:str) -> Data:
         lambda name, top, left:(name=="black",int(top)//31,int(left)//31)
     )
     clues = {(iline,icol):black for (black,iline,icol) in list_clues}
-    return Data(width, height, clues)
+    return Pearl(width, height, clues)
 
 

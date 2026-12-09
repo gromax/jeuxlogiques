@@ -4,12 +4,12 @@ Décodeur pour le site fr.puzzle-bridges.com
 
 import re
 from playwright.sync_api import sync_playwright
-from modules.container.bridges import Data
+from modules.container.bridges import Bridges
 from modules.primitives.types import PAIRE
 
 URL = "https://fr.puzzle-bridges.com/"
 
-def decode_html(url_complement:str) -> Data:
+def decode_html(url_complement:str) -> Bridges:
     """
     Décodeur pour le site https://fr.puzzle-bridges.com/
     """
@@ -28,12 +28,12 @@ def decode_html(url_complement:str) -> Data:
     return __decode(html)
 
     
-def __decode( html:str) -> Data:
+def __decode( html:str) -> Bridges:
     knowns = __decode_knowns(html)
     width = max(col for (_, col) in knowns) + 1
     height = max(line for (line, _) in knowns) + 1
     islands = [(line*width+col, v) for (line,col),v in knowns.items()]
-    return Data(width, height, islands, 2)
+    return Bridges(width, height, islands, 2)
 
 def __decode_knowns(html:str) -> dict[PAIRE, int]:
     """

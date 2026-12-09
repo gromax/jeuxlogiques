@@ -2,13 +2,13 @@
 Décodeur pour le site https://fr.puzzle-hitori.com/
 """
 
-from modules.container.hitori import Data
+from modules.container.hitori import Hitori
 from modules.htmldecoder.misc import get_html, get_list_int, get_size
 
 URL = "https://fr.puzzle-hitori.com/"
 PATTERN = r'<div[^>]*class="cell [^>]*><div [^>]*>([0-9]+)</div>'
 
-def decode_html(url_complement:str) -> Data:
+def decode_html(url_complement:str) -> Hitori:
     """
     Décodeur pour le site https://fr.puzzle-hitori.com/
     """
@@ -19,5 +19,5 @@ def decode_html(url_complement:str) -> Data:
         PATTERN
     )
     clues = get_list_int(html, PATTERN)
-    return Data(size, size, tuple(clues))
+    return Hitori(size, size, tuple(clues))
 

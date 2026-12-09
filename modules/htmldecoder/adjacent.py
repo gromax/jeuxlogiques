@@ -4,7 +4,7 @@ Décodeur pour le site https://fr.puzzle-futoshiki.com/
 
 import re
 from playwright.sync_api import sync_playwright
-from modules.container.adjacent import Data, CONSTRAINT
+from modules.container.adjacent import Adjacent, CONSTRAINT
 from modules.primitives.types import PAIRE
 from modules.primitives.direction import Direction
 
@@ -31,7 +31,7 @@ OFFSETS = {
     Direction.DOWN:(31,1)
 }
 
-def decode_html(url_complement:str) -> Data:
+def decode_html(url_complement:str) -> Adjacent:
     """
     Décodeur pour le site https://fr.puzzle-futoshiki.com/
     """
@@ -46,7 +46,7 @@ def decode_html(url_complement:str) -> Data:
         browser.close()
     return __decode(html)
 
-def __decode(html:str) -> Data:
+def __decode(html:str) -> Adjacent:
     """
     Décode le code html pour extraire le jeu
     """
@@ -75,4 +75,4 @@ def __decode(html:str) -> Data:
         icol = (left_pixels - 1)//46
         # iline, icol tombe toujours sur le symbole à gauche ou au dessus
         constraints.append((iline,icol,d))
-    return Data(size, knowns, tuple(constraints))
+    return Adjacent(size, knowns, tuple(constraints))

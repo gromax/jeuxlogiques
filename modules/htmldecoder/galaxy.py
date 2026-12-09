@@ -2,14 +2,14 @@
 Décodeur pour le site fr.puzzle-galaxies.com
 """
 from typing import cast
-from modules.container.galaxy import Data
+from modules.container.galaxy import Galaxy
 from modules.htmldecoder.misc import get_html, get_items, get_size
 
 URL = "https://fr.puzzle-galaxies.com/"
 PATTERN_STAR = r'<div class="loop-dot dot-white" tabindex="-1" style="position: absolute; top: ([0-9]*(?:.5)?)px; left: ([0-9]*(?:.5)?)px;"></div>'
 PATTERN_SIZE = r'<div class="loop-task-cell"'
 
-def decode_html(url_complement:str) -> Data:
+def decode_html(url_complement:str) -> Galaxy:
     """
     Décodeur pour le site https://fr.puzzle-galaxies.com/
     """
@@ -24,4 +24,4 @@ def decode_html(url_complement:str) -> Data:
         )
     )
     size = get_size(html, PATTERN_SIZE)
-    return Data(size,size, stars)
+    return Galaxy(size,size, stars)
