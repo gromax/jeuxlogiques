@@ -1,5 +1,5 @@
 from ortools.sat.python import cp_model
-from modules.container.domino import Data
+from modules.container.domino import Domino as Data
 from modules.primitives.direction import Direction
 
 class Solver:

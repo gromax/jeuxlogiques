@@ -1,5 +1,5 @@
 from ortools.sat.python import cp_model
-from modules.container.hitori import Data
+from modules.container.hitori import Hitori as Data
 from modules.primitives.types import PAIRE
 
 class Solver:

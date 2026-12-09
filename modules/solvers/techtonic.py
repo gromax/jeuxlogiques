@@ -1,6 +1,6 @@
 from ortools.sat.python import cp_model
 from modules.primitives.cellgroup import CellGroup
-from modules.container.techtonic import Data
+from modules.container.techtonic import Techtonic as Data
 
 class Solver:
     __width:int # largeur

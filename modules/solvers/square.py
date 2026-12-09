@@ -1,5 +1,5 @@
 from ortools.sat.python import cp_model
-from modules.container.square import Data
+from modules.container.square import Square as Data
 from modules.primitives.direction import Direction
 from modules.primitives.types import PAIRE
 
@@ -10,7 +10,7 @@ class Solver:
 
     def solve(self) -> list[tuple[int,int,int]]|bool:
         model = cp_model.CpModel()
-        S = self.data.size
+        S = self.data.width
         knowns = self.data.knowns
 
         # --------------------------------------------------
@@ -107,7 +107,7 @@ class Solver:
         """
         print(walls)
         coin = (-1,-1)
-        S = self.data.size
+        S = self.data.width
         out:list[tuple[int,int,int]] = []
         for index in range(S**2):
             iline = index//S

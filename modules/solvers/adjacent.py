@@ -1,6 +1,6 @@
 from modules.primitives.direction import Direction
 from ortools.sat.python import cp_model
-from modules.container.adjacent import Data
+from modules.container.adjacent import Adjacent as Data
 from modules.primitives.types import PAIRE
 
 class Solver:

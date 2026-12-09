@@ -1,5 +1,5 @@
 from ortools.sat.python import cp_model
-from modules.container.range import Data
+from modules.container.range import Range as Data
 from modules.primitives.types import PAIRE
 
 class Solver:

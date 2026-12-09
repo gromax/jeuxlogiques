@@ -1,4 +1,4 @@
-from modules.container.bridges import Data
+from modules.container.bridges import Bridges as Data
 from ortools.sat.python import cp_model
 from modules.primitives.types import PAIRE
 
@@ -15,9 +15,8 @@ class Solver:
           clé = (indice début, indice fin)
           valeur = nombres de ponts
         """
-        islands = self.__data.islands_as_dict()
+        islands = self.__data.islands
         w = self.__data.width
-        h = self.__data.height
         
         model = cp_model.CpModel()
 

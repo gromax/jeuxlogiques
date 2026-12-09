@@ -1,4 +1,4 @@
-from modules.container.palisade import Data
+from modules.container.palisade import Palisade as Data
 from ortools.sat.python import cp_model
 
 DELTAS = ((1,0),(-1,0),(0,1),(0,-1))

@@ -1,4 +1,4 @@
-from modules.container.loopy import Data
+from modules.container.loopy import Loopy as Data
 from modules.primitives.types import PAIRE
 from ortools.sat.python import cp_model
 
@@ -6,15 +6,9 @@ from ortools.sat.python import cp_model
 DELTAS = ((1,0),(-1,0),(0,1),(0,-1))
 class Solver:
     __data:Data
-    __width:int
-    __height:int
-    __clues:dict[PAIRE,int]
 
     def __init__(self, data:Data):
         self.__data = data
-        self.__width = data.width
-        self.__height = data.height
-        self.__clues = data.clues
 
     def __neighbors(self, i:int, j:int, with_ext:bool) -> list[PAIRE]:
         """
@@ -22,14 +16,23 @@ class Solver:
         """
         pos = [(i+di, j+dj) for (di,dj) in DELTAS]
         if with_ext:
-            return [(ni,nj) if 0 <= ni < self.__height and 0 <= nj < self.__width else (-1,-1) for (ni,nj) in pos]
-        return [(ni,nj) for (ni,nj) in pos if 0 <= ni < self.__height and 0 <= nj < self.__width]
+            return [
+                (ni,nj)
+                if 0 <= ni < self.__data.height and 0 <= nj < self.__data.width else (-1,-1)
+                for (ni,nj) in pos
+            ]
+        return [
+            (ni,nj)
+            for (ni,nj) in pos if 0 <= ni < self.__data.height and 0 <= nj < self.__data.width
+        ]
 
     def __is_border(self, i:int, j:int) -> bool:
-        return i==0 or j==0 or i==self.__height-1 or j==self.__width-1
+        return i==0 or j==0 or i==self.__data.height-1 or j==self.__data.width-1
 
     def solve(self) -> list[bool]|bool:
-        N = self.__height * self.__width
+        W = self.__data.width
+        H = self.__data.height
+        N = H * W
         model = cp_model.CpModel()
 
         # -------------------------
@@ -41,14 +44,14 @@ class Solver:
         cells[(-1,-1)] = model.new_bool_var(f"c_ext")
         model.add(cells[-1,-1] == False)
 
-        for iline in range(self.__height):
-            for icol in range(self.__width):
+        for iline in range(H):
+            for icol in range(W):
                 cells[iline,icol] = model.new_bool_var(f"c_{iline}_{icol}")
 
         # -------------------------
         # contraintes
         # -------------------------
-        for (iline,icol), walls in self.__clues.items():
+        for (iline,icol), walls in self.__data.clues.items():
             # si c[i,j] = 0 il faut que cela fasse walls
             # sinon il faut que cela fasse 4-walls
             s = sum(cells[i,j] for i,j in self.__neighbors(iline,icol,True))
@@ -66,23 +69,23 @@ class Solver:
         # -------------------------
         # on ne connaît pas la case racine il faut donc des variables pour cela
         root = {}
-        for iline in range(self.__height):
-            for icol in range(self.__width):
+        for iline in range(H):
+            for icol in range(W):
                 root[iline,icol] = model.new_bool_var(f"root_{iline}_{icol}")
 
         # Une seule racine
         model.add(sum(root.values()) == 1)
 
         # La cellule root doit être active
-        for iline in range(self.__height):
-            for icol in range(self.__width):
+        for iline in range(H):
+            for icol in range(W):
                 model.add(root[iline,icol] <= cells[iline,icol])
 
         # flux
         # il y en aura deux, un pour le in et un pour le out
         f_in = {}
-        for iline in range(self.__height):
-            for icol in range(self.__width):
+        for iline in range(H):
+            for icol in range(W):
                 for niline,nicol in self.__neighbors(iline,icol,False):
                     # flux pour in
                     f_in[iline,icol,niline,nicol] = model.new_int_var(0, N, f"f_in({iline},{icol})->({niline},{nicol})")
@@ -91,8 +94,8 @@ class Solver:
                     model.add(f_in[iline,icol,niline,nicol] <= N * cells[niline,nicol])
 
         f_out = {}
-        for iline in range(self.__height):
-            for icol in range(self.__width):
+        for iline in range(H):
+            for icol in range(W):
                 for niline,nicol in self.__neighbors(iline,icol, False):
                     # flux pour out
                     f_out[iline,icol,niline,nicol] = model.new_int_var(0, N, f"f_out({iline},{icol})->({niline},{nicol})")
@@ -110,8 +113,8 @@ class Solver:
         # -------------------------
 
         # pour le flux in
-        for iline in range(self.__height):
-            for icol in range(self.__width):
+        for iline in range(H):
+            for icol in range(W):
                 incoming = []
                 outgoing = []
 
@@ -125,8 +128,8 @@ class Solver:
 
         # pour le flux out, le root est (-1,-1)
         outgoing_root = []
-        for iline in range(self.__height):
-            for icol in range(self.__width):
+        for iline in range(H):
+            for icol in range(W):
                 incoming = []
                 outgoing = []
                 for niline,nicol in self.__neighbors(iline,icol,False):
@@ -151,5 +154,5 @@ class Solver:
         if status == cp_model.INFEASIBLE:
             print("Insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
-            return [bool(solver.Value(cells[i//self.__width,i%self.__width])) for i in range(N)]
+            return [bool(solver.Value(cells[i//W,i%W])) for i in range(N)]
         return False

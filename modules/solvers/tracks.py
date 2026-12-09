@@ -1,7 +1,7 @@
 from __future__ import annotations
 from ortools.sat.python import cp_model
 from modules.primitives.direction import Direction
-from modules.container.tracks import Data
+from modules.container.tracks import Tracks as Data
 
 DELTAS = ((-1,0),(0,1),(1,0),(0,-1)) # parcouru HDBG
 # j'appelerai address une paire d'index, toujours dans l'ordre

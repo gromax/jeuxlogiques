@@ -1,19 +1,12 @@
 from ortools.sat.python import cp_model
-from modules.container.heyawake import Data
-from modules.primitives.cellgroup import CellGroup
+from modules.container.heyawake import Heyawake as Data
 from modules.primitives.types import PAIRE
 
 class Solver:
-    __width:int
-    __height:int
-    __clues:dict[tuple[int,int],int]
-    __zones:list[CellGroup]
+    __data:Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__zones = data.zones
-        self.__clues = data.clues
+        self.__data = data
 
     def __neighbors(self, i:int, j:int) -> list[PAIRE]:
         """
@@ -22,7 +15,7 @@ class Solver:
         DELTAS = [(1,0),(-1,0),(0,1),(0,-1)]
         return [
             (i+di, j+dj) for di,dj in DELTAS
-            if 0 <= i+di < self.__height and 0 <= j+dj < self.__width
+            if 0 <= i+di < self.__data.height and 0 <= j+dj < self.__data.width
         ]
 
     def __DR_neighbors(self, i:int, j:int) -> list[PAIRE]:
@@ -32,24 +25,24 @@ class Solver:
         DELTAS = [(1,0),(0,1)]
         return [
             (i+di, j+dj) for di,dj in DELTAS
-            if 0 <= i+di < self.__height and 0 <= j+dj < self.__width
+            if 0 <= i+di < self.__data.height and 0 <= j+dj < self.__data.width
         ]
 
     def __get_zone_index_from_coords(self, line:int, col:int) -> int:
         """
         renvoie l'indice de la zone à laquelle appartient (line,col) sinon -1
         """
-        for i, z in enumerate(self.__zones):
+        for i, z in enumerate(self.__data.zones):
             if z.has(line, col):
                 return i
         return -1
     
     def solve(self) -> list[bool]|bool:
-        W = self.__width
-        H = self.__height
+        W = self.__data.width
+        H = self.__data.height
         assert W>1 and H>0 # pour pourvoir assumer qu'il y a une case (0,0) et (0,1)
         N = W*H
-        clues = self.__clues
+        clues = self.__data.clues
         model = cp_model.CpModel()
 
         blacks:dict[PAIRE,cp_model.BoolVarT] = {
@@ -103,7 +96,7 @@ class Solver:
         # nombre de cases noires dans une région
         for (iline, icol) in clues:
             clue = clues[iline, icol]
-            zone = self.__zones[self.__get_zone_index_from_coords(iline, icol)]
+            zone = self.__data.zones[self.__get_zone_index_from_coords(iline, icol)]
             blacks_zone = [blacks[iline,icol] for iline,icol in zone.coords()]
             model.add(sum(blacks_zone) == clue)
 

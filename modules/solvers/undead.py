@@ -1,39 +1,21 @@
 from typing import Dict, Tuple, Union, List
-from modules.container.undead import Data
+from modules.container.undead import Undead as Data
 from ortools.sat.python import cp_model
 
 class Solver:
-    __width:int
-    __height:int
-    __mirrors:Dict[Tuple[int,int],bool] # True pour left
-    __ghosts:int
-    __vampires:int
-    __zombies:int
-    __top:List[int]
-    __right:List[int]
-    __bottom:List[int]
-    __left:List[int]
+    __data:Data
 
     def __init__(
             self,
             data:Data
         ):
-        self.__width = data.width
-        self.__height = data.height
-        self.__ghosts = data.ghosts
-        self.__vampires = data.vampires
-        self.__zombies = data.zombies
-        self.__mirrors = data.mirrors
-        self.__top = data.top
-        self.__right = data.right
-        self.__bottom = data.bottom
-        self.__left = data.left
+        self.__data = data
 
     def __in_box(self, i:int, j:int) -> bool:
         """
         renvoie True si (i,j) dans le cadre
         """
-        return 0 <= i < self.__height and 0 <= j < self.__width
+        return 0 <= i < self.__data.height and 0 <= j < self.__data.width
 
     def __turn(self, di:int, dj:int, sens:str) -> Tuple[int,int]:
         """
@@ -53,7 +35,7 @@ class Solver:
         di,dj = dir
         i,j = start
         L = []
-        while (i,j) not in self.__mirrors and self.__in_box(i,j):
+        while (i,j) not in self.__data.mirrors and self.__in_box(i,j):
             L.append((i,j))
             i += di
             j += dj
@@ -69,8 +51,8 @@ class Solver:
         MAX_COUNT = 100
         while self.__in_box(i,j):
             segment, (i,j) = self.__cells_segment((i,j),(di,dj))
-            if (i,j) in self.__mirrors:
-                sens = "L" if self.__mirrors[i,j] else "R"
+            if (i,j) in self.__data.mirrors:
+                sens = "L" if self.__data.mirrors[i,j] else "R"
                 di,dj = self.__turn(di,dj,sens)
                 i += di
                 j += dj
@@ -79,8 +61,11 @@ class Solver:
             assert MAX_COUNT > 0, "Trop de réptitions dans cells_path"
         return L
 
-    def solve(self) -> Union[List[str], False]:
+    def solve(self) -> list[str]|bool:
         model = cp_model.CpModel()
+        data = self.__data
+        W = self.__data.width
+        H = self.__data.height
 
         # -------------------------
         # Variables undeads
@@ -88,44 +73,44 @@ class Solver:
         ghost = {}
         vampire = {}
         zombie = {}
-        for i in range(self.__height):
-            for j in range(self.__width):
-                ghost[i,j] = model.NewBoolVar(f"g_{i}_{j}")
-                vampire[i,j] = model.NewBoolVar(f"v_{i}_{j}")
-                zombie[i,j] = model.NewBoolVar(f"z_{i}_{j}")
-                if (i,j) in self.__mirrors:
-                    model.Add(ghost[i,j] == False)
-                    model.Add(vampire[i,j] == False)
-                    model.Add(zombie[i,j] == False)
+        for i in range(H):
+            for j in range(W):
+                ghost[i,j] = model.new_bool_var(f"g[{i},{j}]")
+                vampire[i,j] = model.new_bool_var(f"v[{i},{j}]")
+                zombie[i,j] = model.new_bool_var(f"z[{i},{j}]")
+                if (i,j) in self.__data.mirrors:
+                    model.add(ghost[i,j] == False)
+                    model.add(vampire[i,j] == False)
+                    model.add(zombie[i,j] == False)
                     continue
-                model.Add(ghost[i,j] == False).OnlyEnforceIf(vampire[i,j])
-                model.Add(ghost[i,j] == False).OnlyEnforceIf(zombie[i,j])
-                model.Add(vampire[i,j] == False).OnlyEnforceIf(ghost[i,j])
-                model.Add(vampire[i,j] == False).OnlyEnforceIf(zombie[i,j])
-                model.Add(zombie[i,j] == False).OnlyEnforceIf(ghost[i,j])
-                model.Add(zombie[i,j] == False).OnlyEnforceIf(vampire[i,j])
-                model.AddBoolOr([ghost[i,j], vampire[i,j], zombie[i,j]])
+                model.add(ghost[i,j] == False).only_enforce_if(vampire[i,j])
+                model.add(ghost[i,j] == False).only_enforce_if(zombie[i,j])
+                model.add(vampire[i,j] == False).only_enforce_if(ghost[i,j])
+                model.add(vampire[i,j] == False).only_enforce_if(zombie[i,j])
+                model.add(zombie[i,j] == False).only_enforce_if(ghost[i,j])
+                model.add(zombie[i,j] == False).only_enforce_if(vampire[i,j])
+                model.add_bool_or([ghost[i,j], vampire[i,j], zombie[i,j]])
 
         #-----------------------------
         # nombre par espèce
         #-----------------------------
         
-        model.Add(sum(ghost.values()) == self.__ghosts)
-        model.Add(sum(vampire.values()) == self.__vampires)
-        model.Add(sum(zombie.values()) == self.__zombies)
+        model.add(sum(ghost.values()) == self.__data.ghosts)
+        model.add(sum(vampire.values()) == self.__data.vampires)
+        model.add(sum(zombie.values()) == self.__data.zombies)
 
         # -------------------------
         # contraintes
         # -------------------------
-        constraints = self.__top + self.__right + self.__bottom + self.__left
-        starts = [(0,j) for j in range(self.__width)] + \
-                 [(i,self.__width-1) for i in range(self.__height)] + \
-                 [(self.__height-1,j) for j in range(self.__width)] + \
-                 [(i,0) for i in range(self.__height)]
-        dirs = [(1,0)]*self.__width + \
-               [(0,-1)]*self.__height + \
-               [(-1,0)]*self.__width + \
-               [(0,1)]*self.__height
+        constraints = data.top + data.right + data.bottom + data.left
+        starts = [(0,j) for j in range(W)] + \
+                 [(i,W-1) for i in range(H)] + \
+                 [(H-1,j) for j in range(W)] + \
+                 [(i,0) for i in range(H)]
+        dirs = [(1,0)]*W + \
+               [(0,-1)]*H + \
+               [(-1,0)]*W + \
+               [(0,1)]*H
         for constraint, start, dir in zip(constraints, starts, dirs):
             path = self.__cells_path(start, dir)
             beforeMiror = path[0]
@@ -135,7 +120,7 @@ class Solver:
             undeadsBefore = [zombie[i,j] for (i,j) in beforeMiror] + [vampire[i,j] for (i,j) in beforeMiror]
             undeadsAfter  = [zombie[i,j] for (i,j) in afterMiror] + [ghost[i,j] for (i,j) in afterMiror]
             undeadsAll = undeadsBefore + undeadsAfter
-            model.Add(sum(undeadsAll) == constraint)
+            model.add(sum(undeadsAll) == constraint)
         # -------------------------
         # solve
         # -------------------------
@@ -148,9 +133,9 @@ class Solver:
             print("Insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             output = []
-            for index in range(self.__width*self.__height):
-                i = index // self.__width
-                j = index % self.__width
+            for index in range(W*H):
+                i = index // W
+                j = index % W
                 if solver.Value(ghost[i,j]):
                     output.append("G")
                 elif solver.Value(vampire[i,j]):

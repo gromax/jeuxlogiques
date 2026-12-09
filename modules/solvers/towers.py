@@ -1,5 +1,5 @@
 from ortools.sat.python import cp_model
-from modules.container.towers import Data
+from modules.container.towers import Towers as Data
 
 class Solver:
     data:Data # informations de jeu

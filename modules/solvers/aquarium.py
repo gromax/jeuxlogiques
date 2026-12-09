@@ -1,12 +1,12 @@
 from ortools.sat.python import cp_model
-from modules.container.aquarium import Data
+from modules.container.aquarium import Aquarium as Data
 from modules.primitives.cellgroup import CellGroup
 from modules.primitives.types import PAIRE
 
 class Solver:
     __width:int
     __height:int
-    __zones:list[CellGroup]
+    __zones:tuple[CellGroup,...]
     __top:tuple[int,...]
     __left:tuple[int,...]
 

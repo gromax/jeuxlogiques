@@ -1,16 +1,12 @@
 from ortools.sat.python import cp_model
-from modules.container.nurikabe import Data
+from modules.container.nurikabe import Nurikabe as Data
 from modules.primitives.types import PAIRE
 
 class Solver:
-    __width:int
-    __height:int
-    __clues:dict[PAIRE,int]
+    __data:Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__clues = data.clues
+        self.__data = data
 
     def __neighbors(self, i:int, j:int):
         """
@@ -19,14 +15,16 @@ class Solver:
         for di,dj in [(1,0),(-1,0),(0,1),(0,-1)]:
             ni = i+di
             nj = j+dj
-            if 0 <= ni < self.__height and 0 <= nj < self.__width:
+            if 0 <= ni < self.__data.height and 0 <= nj < self.__data.width:
                 yield ni,nj
     
     def solve(self) -> list[bool]|bool:
-        N = self.__height * self.__width
-        Islands = len(self.__clues)
-        posIslands = list(self.__clues.keys())
-        sizeIslands = list(self.__clues.values())
+        W = self.__data.width
+        H = self.__data.height
+        N = H * W
+        Islands = len(self.__data.clues)
+        posIslands = list(self.__data.clues.keys())
+        sizeIslands = list(self.__data.clues.values())
 
         model = cp_model.CpModel()
 
@@ -35,10 +33,10 @@ class Solver:
         # -------------------------
         cell = {}
         river = {}
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(H):
+            for j in range(W):
                 cell[i,j] = model.new_int_var(0,Islands,f"c_{i}_{j}")
-                if (i,j) in self.__clues:
+                if (i,j) in self.__data.clues:
                     index = posIslands.index((i,j))
                     model.add(cell[i,j] == index+1)
                 river[i,j] = model.new_bool_var(f"r_{i}_{j}")
@@ -62,25 +60,25 @@ class Solver:
         # -------------------------
         # on ne connaît pas la case racine il faut donc des variables pour cela
         root = {}
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(H):
+            for j in range(W):
                 root[i,j] = model.new_bool_var(f"river root is ({i},{j})")
                 # case numérotée pas sur la rivière
-                if (i,j) in self.__clues:
+                if (i,j) in self.__data.clues:
                     model.add(root[i,j] == False)
 
         # Une seule racine
         model.add(sum(root.values()) == 1)
 
         # La cellule root doit être active
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(H):
+            for j in range(W):
                 model.add(root[i,j] <= river[i,j])
 
         # flux river
         f_river = {}
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(H):
+            for j in range(W):
                 for ni,nj in self.__neighbors(i,j):
                     # flux pour river
                     f_river[i,j,ni,nj] = model.new_int_var(0, N, f"f_river_{i}_{j}_{ni}_{nj}")
@@ -92,8 +90,8 @@ class Solver:
         # conservation du flux rivière
         # -------------------------
 
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(H):
+            for j in range(W):
                 incoming = []
                 outgoing = []
 
@@ -113,8 +111,8 @@ class Solver:
         # pas de mare 2x2
         # -------------------------
 
-        for i in range(self.__height - 1):
-            for j in range(self.__width - 1):
+        for i in range(H - 1):
+            for j in range(W - 1):
                 mare = [
                     river[i, j],
                     river[i + 1, j],
@@ -126,9 +124,9 @@ class Solver:
         #-------------------------------
         # Deux îles ne se touchent pas
         #-----------------------------
-        for i in range(self.__height):
-            for j in range(self.__width):
-                if i<self.__height-1:
+        for i in range(H):
+            for j in range(W):
+                if i<H-1:
                     # doivent être égaux ou de produit nul
                     c_eq = model.new_bool_var("eq")
                     c_a0 = model.new_bool_var("a0")
@@ -138,7 +136,7 @@ class Solver:
                     model.add(cell[i,j] == 0).only_enforce_if(c_a0)
                     model.add(cell[i+1,j] == 0).only_enforce_if(c_b0)
                     model.add_bool_or([c_eq, c_a0, c_b0])
-                if j<self.__width-1:
+                if j<W-1:
                     # doivent être égaux ou de produit nul
                     c_eq = model.new_bool_var("eq")
                     c_a0 = model.new_bool_var("a0")
@@ -160,12 +158,12 @@ class Solver:
             # -------------------------
             # Appartenance aux îles
             # -------------------------
-            for i in range(self.__height):
-                for j in range(self.__width):
+            for i in range(H):
+                for j in range(W):
                     is_on_island[island_i, i, j] = model.new_bool_var(f"ison_{island_i}_{i}_{j}")
                     if (i,j) == (i_root, j_root):
                         model.add(is_on_island[island_i, i, j] == True)
-                    elif (i,j) in self.__clues or self.__dist(i_root,j_root,i,j)>=S:
+                    elif (i,j) in self.__data.clues or self.__dist(i_root,j_root,i,j)>=S:
                         model.add(is_on_island[island_i, i, j] == False)
                     model.add(cell[i,j] == island_i+1).only_enforce_if(is_on_island[island_i, i, j])
                     model.add(cell[i,j] != island_i+1).only_enforce_if(is_on_island[island_i, i, j].Not())
@@ -173,8 +171,8 @@ class Solver:
             # -------------------------
             # Création des flux
             # -------------------------
-            for i in range(self.__height):
-                for j in range(self.__width):
+            for i in range(H):
+                for j in range(W):
                     for ni,nj in self.__neighbors(i,j):
                         # flux pour l'île
                         f_island[island_i,i,j,ni,nj] = model.new_int_var(0, S, f"f_island_{island_i}_{i}_{j}_{ni}_{nj}")
@@ -185,8 +183,8 @@ class Solver:
             # -------------------------
             # conservation du flux
             # -------------------------
-            for i in range(self.__height):
-                for j in range(self.__width):
+            for i in range(H):
+                for j in range(W):
                     incoming = []
                     outgoing = []
 
@@ -215,7 +213,7 @@ class Solver:
         if status == cp_model.INFEASIBLE:
             print("Insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
-            return [solver.Value(river[index//self.__width,index%self.__width]) for index in range(N)]
+            return [solver.Value(river[index//W,index%W]) for index in range(N)]
         return False
     
     def __two_numbers(self) -> list[PAIRE]:
@@ -223,13 +221,13 @@ class Solver:
         retourne la liste des cases ayant 2 voisins numérotés
         """
         output = []
-        for i in range(self.__height):
-            for j in range(self.__width):
-                if (i,j) in self.__clues:
+        for i in range(self.__data.height):
+            for j in range(self.__data.width):
+                if (i,j) in self.__data.clues:
                     continue
                 count = 0
                 for ni,nj in self.__neighbors(i,j):
-                    if (ni,nj) in self.__clues:
+                    if (ni,nj) in self.__data.clues:
                         count += 1
                 if count == 2:
                     output.append((i,j))

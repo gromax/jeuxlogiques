@@ -1,7 +1,7 @@
 from __future__ import annotations
-from typing import Dict, Tuple, Union, List
+from typing import Dict, Tuple
 from ortools.sat.python import cp_model
-from modules.container.pearl import Data
+from modules.container.pearl import Pearl as Data
 
 DELTAS = ((-1,0),(0,1),(1,0),(0,-1)) # parcouru HDBG
 # j'appelerai address une paire d'index, toujours dans l'ordre

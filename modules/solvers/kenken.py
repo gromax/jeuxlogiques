@@ -1,5 +1,5 @@
 from ortools.sat.python import cp_model
-from modules.container.kenken import Data, CLUE
+from modules.container.kenken import Kenken as Data, CLUE
 from modules.primitives.cellgroup import CellGroup
 
 class Solver:

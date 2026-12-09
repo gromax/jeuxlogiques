@@ -1,4 +1,4 @@
-from modules.container.camping import Data
+from modules.container.camping import Camping as Data
 from modules.primitives.direction import Direction
 from modules.primitives.types import PAIRE
 from ortools.sat.python import cp_model

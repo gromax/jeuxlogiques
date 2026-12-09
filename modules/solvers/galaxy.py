@@ -1,4 +1,4 @@
-from modules.container.galaxy import Data
+from modules.container.galaxy import Galaxy as Data
 from ortools.sat.python import cp_model
 
 from modules.primitives.types import PAIRE

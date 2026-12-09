@@ -1,5 +1,5 @@
 from ortools.sat.python import cp_model
-from modules.container.star import Data
+from modules.container.star import Star as Data
 from modules.primitives.cellgroup import CellGroup
 
 class Solver:

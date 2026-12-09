@@ -1,32 +1,28 @@
 from ortools.sat.python import cp_model
-from modules.container.norinori import Data
+from modules.container.norinori import Norinori as Data
 from modules.primitives.cellgroup import CellGroup
 
 class Solver:
-    __width:int
-    __height:int
-    __zones:list[CellGroup]
+    __data: Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__zones = data.zones
+        self.__data = data
 
     def __neighbors(self, index:int) -> list[int]:
         """
         itérateur
         """
         DELTAS = [(1,0),(-1,0),(0,1),(0,-1)]
-        iline = index // self.__width
-        icol = index % self.__width
+        iline = index // self.__data.width
+        icol = index % self.__data.width
         return [
-            (iline+dline)*self.__width + (icol+dcol)
+            (iline+dline)*self.__data.width + (icol+dcol)
             for (dline,dcol) in DELTAS
-            if 0 <= iline + dline < self.__height and 0 <= icol + dcol < self.__width
+            if 0 <= iline + dline < self.__data.height and 0 <= icol + dcol < self.__data.width
         ]
     
     def solve(self) -> list[bool]|bool:
-        N = self.__height * self.__width
+        N = self.__data.height * self.__data.width
         model = cp_model.CpModel()
 
         # -------------------------
@@ -37,14 +33,14 @@ class Solver:
         ]
 
         # 2 on par zone
-        for z in self.__zones:
-            zcells = [cells[iline*self.__width+icol] for (iline,icol) in z.coords()]
+        for z in self.__data.zones:
+            zcells = [cells[iline*self.__data.width+icol] for (iline,icol) in z.coords()]
             model.add(sum(zcells) == 2)
 
         # une cellule on a exactement 1 voisine on
         for index, c in enumerate(cells):
             ncells = [cells[i] for i in self.__neighbors(index)]
-            model.add(sum(ncells)==1).OnlyEnforceIf(cells[index])
+            model.add(sum(ncells)==1).only_enforce_if(cells[index])
 
         # -------------------------
         # solve

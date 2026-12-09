@@ -1,7 +1,7 @@
 from modules.primitives.direction import Direction
 from ortools.sat.python import cp_model
 from modules.primitives.types import PAIRE
-from modules.container.unequal import Data
+from modules.container.unequal import Unequal as Data
 
 class Solver:
     __data:Data
@@ -12,7 +12,7 @@ class Solver:
     def solve(self) -> list[int]|bool:
         model = cp_model.CpModel()
         knowns = self.__data.knowns
-        size = self.__data.size
+        size = self.__data.width
         constraints = self.__data.constraints
         # -------------------------
         # cellules

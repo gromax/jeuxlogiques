@@ -1,5 +1,5 @@
 from ortools.sat.python import cp_model
-from modules.container.yingyang import Data
+from modules.container.yingyang import YingYang as Data
 
 class Solver:
     __width:int

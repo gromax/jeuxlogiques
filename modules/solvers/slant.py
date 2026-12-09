@@ -1,4 +1,4 @@
-from modules.container.slant import Data
+from modules.container.slant import Slant as Data
 from ortools.sat.python import cp_model
 from modules.primitives.types import PAIRE
 
