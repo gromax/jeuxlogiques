@@ -17,7 +17,7 @@ def decode_html_2(difficulty_size:str) -> Hitori:
     """
     Décodeur pour le site https://fr.puzzle-hitori.com/
     """
-    assert difficulty_size in SIZES
+    assert difficulty_size in SIZES, f"Taille : choisir parmi [{"".join(SIZES.keys())}]"
     url = URL + f"?size={SIZES[difficulty_size]}"
     html = html_misc.get_html(url, "#game")
     size = html_misc.get_size(
@@ -38,7 +38,7 @@ DIFFICULTIES = {
 }
 MAX_COUNTS = 100
 def decode_html(difficulty:str) -> Hitori:
-    assert difficulty in DIFFICULTIES
+    assert difficulty in DIFFICULTIES, f"Difficulté : choisir parmi [{"".join(DIFFICULTIES.keys())}]"
     game_id:str|None = None
     counts = 0
     while game_id is None and counts<MAX_COUNTS:
