@@ -26,7 +26,12 @@ class Range(AbstractData):
     def game_id(self) -> str:
         # construit un game_id version tatham
         # ex : 9x6:a3b3_7_5q9a3_9a11q10_5_8b5a
-        code = tat.code_grid_clues(self.width, self.height, self.__clues)
+        code = tat.code_grid_clues(
+            self.width,
+            self.height,
+            self.__clues,
+            extends = "cumul"
+        )
         return f"{self.width}x{self.height}:{code}"
     
     @property
@@ -40,5 +45,9 @@ class Range(AbstractData):
         exemple, uniquement pour les carrés : 9x6:a3b3_7_5q9a3_9a11q10_5_8b5a
         """
         width, height, contentStr = tat.get_with_height(game_id)
-        clues = tat.decode_grid_clues(width, contentStr)
+        clues = tat.decode_grid_clues(
+            width,
+            contentStr,
+            extends = "cumul"
+        )
         return Range(width, height, clues)
