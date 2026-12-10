@@ -158,13 +158,11 @@ def letter_to_int(letters:str, **options)->int:
     assert opt_extends in ("no", "z", "cumul")
     cumulative = opt_extends == "cumul"
     z_extends = opt_extends == "z"
-    cumulative = bool(options.get("cumulative", False))
-    assert not(z_extends and cumulative), "cumulative et z_extends ne peuvent être True en même temps"
     if letters == "_":
         return 0
     if letters == "?":
         return -1
-    assert len(letters)==1 or z_extends
+    assert len(letters)==1 or z_extends or cumulative
     if len(letters) == 1:
         assert not(letters == "z" and z_extends), "z sert à étendre, ne peut être seul"
         if 'A' <= letters <= 'Z' and not z_extends:
