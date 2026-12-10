@@ -13,28 +13,58 @@ Il reste quelques problèmes :
 - [x] undead utilise un \defBordsHBGD et pas tower, pas homogène
 - [x] ajouter palissade
 - [x] ajouter pearl
-- [ ] ajouter range
+- [x] ajouter range
 - [x] ajouter tracks
 - [ ] ajouter loopy irréguliers
 - [x] mettre un container pour galaxy
-- [ ] mettre un container pour kenken
+- [x] mettre un container pour kenken
 - [x] mettre un container pour loopy
 - [x] mettre un container pour nurikabe
-- [ ] mettre un container pour techtonic
+- [x] mettre un container pour techtonic
 - [x] mettre un container pour unequal
 - [x] mettre un container pour yingyang
 - [x] un exctracteur de jeux
+- [x] ajout règles de square
+- [x] ajout règles de aquarium
+- [x] ajout règles pour star
+- [x] solver pour aquarium
+- [x] règles pearl
+- [x] règles palissade
+- [ ] règles techtonic
+- [ ] règles tracks
+- [x] règles galaxy
+- [x] html pour pearl
+- [ ] règles pour range
+- [x] html pour camping
+- [ ] règles pour domino
+- [x] jeu hitori
+- [x] solver pour hitori
+- [ ] règles hirori
+- [x] jeu heyawake
+- [x] solver pour heyawake
+- [ ] règles heyawake
+- [x] pearl a un décodeur sur site tatham
+- [x] hitori a un décodeur sur site tatham
+- [x] html sur undead
+- [ ] jeu filling
+- [x] html sur kenken
+- [ ] html sur tracks
+- [ ] 2e html sur slant
+- [ ] 2e html sur range
+- [ ] 2e html sur dominosa
+- [ ] reprendre html adjacent
+- [ ] reprendre html bridges
+- [ ] reprendre html galaxy
+- [ ] reprendre html loopy
+- [ ] html pour palisade
+- [ ] reprendre html norinori
+- [ ] reprendre html pour square
+- [ ] reprendre html pour star
+- [ ] reprendre html pour stitches
+- [ ] reprendre html pour thermomètres
+- [ ] reprendre html pour unequal
+- [ ] reprendre html pour yingyang
 
 En entier
-Sucettes : https://fr.puzzle-lollipops.com/
-kurodoko : https://fr.puzzle-kurodoko.com/ c'est le jeu avec les cases visibles, existe en tatham
 battleships : https://fr.puzzle-battleships.com/
-hitori : https://fr.puzzle-hitori.com/
-aquarium : https://fr.puzzle-aquarium.com/  peut être un peu fastidieux
 LITS
-DOMINOSA
-
-
-juste le html
-galaxie : https://fr.puzzle-galaxies.com/
-pearl
