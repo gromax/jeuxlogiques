@@ -1,7 +1,3 @@
-"""
-Décodeur pour le site https://fr.puzzle-aquarium.com/
-"""
-
 from modules.container.aquarium import Aquarium
 from modules.htmldecoder.misc import get_html, get_zones, get_list_int
 
@@ -16,9 +12,6 @@ SIZES = {
 }
 
 def decode_html(size:str) -> Aquarium:
-    """
-    Décodeur pour le site https://fr.puzzle-aquarium.com/
-    """
     assert size in SIZES, f"Taille : choisir parmi [{"".join(SIZES.keys())}]"
     url = URL + f"?size={SIZES[size]}"
     html = get_html(url, "#game")

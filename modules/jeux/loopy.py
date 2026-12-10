@@ -2,7 +2,7 @@ from modules.primitives.cellgroup import CellGroup
 from modules.solvers.loopy import Solver
 from modules.container.loopy import Loopy as Data
 from modules.tex.misc import list_to_showList
-from modules.htmldecoder.loopy import decode_html
+from modules.htmldecoder.loopy2 import decode_html
 from typing import cast
 
 from modules.jeux.game import AbstractGame

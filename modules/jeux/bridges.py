@@ -1,7 +1,7 @@
 from modules.tex.misc import list_to_showList
 from modules.container.bridges import Bridges as Data
 from modules.solvers.bridges import Solver
-from modules.htmldecoder.bridges import decode_html
+from modules.htmldecoder.bridges2 import decode_html
 from modules.primitives.types import PAIRE
 from typing import cast
 

@@ -35,8 +35,7 @@ class AbstractGame(ABC):
         assert set(options) <= {"scale"}
         scale = int(options.get("scale",1))
         output = [
-            "% adjaccent",
-            f"% {self.data.full_game_id}"
+            f"% {self.data.full_game_id}",
             f"\\begin{{tikzpicture}}[scale={scale}]"
         ]
         output += self.tex_items()
@@ -89,10 +88,10 @@ class AbstractGame(ABC):
         return self.__data
 
     @classmethod
-    def get_data_from_html(cls, difficulty:str)->AbstractData:
+    def get_data_from_html(cls, dimension:str)->AbstractData:
         if cls.HTML_METHOD is None:
             raise NotImplementedError(f"Le chargement html n'est pas implémentée pour {cls.__name__}")
-        return cls.HTML_METHOD(difficulty)
+        return cls.HTML_METHOD(dimension)
 
     @classmethod
     def get_data_from_file(cls, filename:str, rank:int=-1):

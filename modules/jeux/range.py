@@ -1,7 +1,7 @@
 from modules.container.range import Range as Data
 from modules.solvers.range import Solver
 from modules.tex.misc import list_to_showList
-from modules.htmldecoder.range import decode_html
+from modules.htmldecoder.range2 import decode_html
 from typing import cast
 
 from modules.jeux.game import AbstractGame

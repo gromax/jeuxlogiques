@@ -123,7 +123,7 @@ class Cell:
             for dir in symb:
                 di, dj = dir.delta()
                 n_ij = self.iline + di, self.icol+dj
-                assert n_ij in self.__all_cells
+                assert n_ij in self.__all_cells, f"{",".join(str(paire) for paire in self.__all_cells.keys())}"
                 n = self.__all_cells[n_ij]
                 w = self.paire_to_wall(n)
                 assert w is not None

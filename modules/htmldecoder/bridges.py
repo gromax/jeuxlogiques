@@ -1,7 +1,3 @@
-"""
-Décodeur pour le site fr.puzzle-bridges.com
-"""
-
 import re
 from playwright.sync_api import sync_playwright
 from modules.container.bridges import Bridges
@@ -9,11 +5,13 @@ from modules.primitives.types import PAIRE
 
 URL = "https://fr.puzzle-bridges.com/"
 
-def decode_html(url_complement:str) -> Bridges:
-    """
-    Décodeur pour le site https://fr.puzzle-bridges.com/
-    """
-    url = URL if url_complement == "" else URL + f"?size={url_complement}"
+DIMS = {
+    "easy":3
+}
+
+def decode_html(dimension:str) -> Bridges:
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    url = URL + f"?size={DIMS[dimension]}"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
@@ -29,10 +27,9 @@ def decode_html(url_complement:str) -> Bridges:
 
     
 def __decode( html:str) -> Bridges:
-    knowns = __decode_knowns(html)
-    width = max(col for (_, col) in knowns) + 1
-    height = max(line for (line, _) in knowns) + 1
-    islands = [(line*width+col, v) for (line,col),v in knowns.items()]
+    islands = __decode_knowns(html)
+    width = max(col for (_, col) in islands) + 1
+    height = max(line for (line, _) in islands) + 1
     return Bridges(width, height, islands, 2)
 
 def __decode_knowns(html:str) -> dict[PAIRE, int]:
