@@ -1,25 +1,28 @@
-"""
-Décodeur pour le site https://fr.puzzle-dominosa.com/
-"""
-
 from modules.container.domino import Domino
-from modules.htmldecoder.misc import get_html, get_list_int, get_item
+import modules.htmldecoder.misc as misc
 
 URL = "https://fr.puzzle-dominosa.com/"
-PATTERN = r'<div class="cell [^>]*><div [^>]*><span>([0-9]+)</span>'
-PATTERN_SIZE = r'<div class="board-back" style="position: absolute; top: 5px; left: 5px; width: ([0-9]+)px; height: ([0-9]+)px; background-color: rgb\(255, 255, 255\); z-index: 100;">'
+PATTERN = r'<text text-anchor="middle" dy="\.35em" x="([0-9]+(?:\.[0-9]+)?)" y="([0-9]+(?:\.[0-9]+)?)"[^>]*>([0-9]+)</text>'
 
-def decode_html(url_complement:str) -> Domino:
-    """
-    Décodeur pour le site https://fr.puzzle-dominosa.com/
-    """
-    url = URL if url_complement == "" else URL + f"?size={url_complement}"
-    html = get_html(url, "#game")
-    width,height = get_item(
+
+DIMS = {
+    "small":6,
+    "medium":7,
+    "large":1
+}
+
+def decode_html(dimension:str) -> Domino:
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    url = URL + f"?size={DIMS[dimension]}"
+    html = misc.get_html(url, "#game")
+    width = {"small":6, "medium":7, "large":8}[dimension]
+    dclues = misc.get_items(
         html,
-        PATTERN_SIZE,
-        lambda w,h:(int(w)//22,int(h)//22)
+        PATTERN,
+        lambda x,y,k:(int(float(y)-23.5)//30,int(float(x)-23.5)//30,int(k))
     )
-    clues = get_list_int(html, PATTERN)
+    dclues.sort()
+    height = len(dclues)//width
+    clues = [k for _,_,k in dclues]
     return Domino(width, height, tuple(clues))
 

@@ -3,15 +3,31 @@ Décodeur pour le site https://fr.puzzle-norinori.com/
 """
 
 from modules.container.norinori import Norinori
-from modules.htmldecoder.misc import get_html, get_zones
+from modules.primitives.zones import Zones
+import modules.htmldecoder.misc as misc
 
 URL = "https://fr.puzzle-norinori.com/"
 
-def decode_html(url_complement:str) -> Norinori:
+DIMS = {
+    "small":2,
+    "medium":5
+}
+
+def decode_html(dimension:str) -> Norinori:
     """
     Décodeur pour le site https://fr.puzzle-norinori.com/
     """
-    url = URL if url_complement == "" else URL + f"?size={url_complement}"
-    html = get_html(url, "#game")
-    z = get_zones(html)
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    url = URL + f"?size={DIMS[dimension]}"
+    path_str = misc.get_node_attr(
+        url,
+        "g.pz-l-edge-given > path",
+        "d"
+    )
+    path = misc.svg_path_to_coords(path_str or "")
+    size = {"small":8, "medium":10}[dimension]
+    z = Zones.from_path(size, size, path)
     return Norinori(z)
+    
+    
+

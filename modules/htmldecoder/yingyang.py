@@ -1,18 +1,17 @@
-"""
-Décodeur pour le site fr.puzzle-yin-yang.com
-"""
-
 import re
 from playwright.sync_api import sync_playwright
-from modules.container.yingyang import Data
+from modules.container.yingyang import YingYang
 
 URL = "https://fr.puzzle-yin-yang.com/"
 
-def decode_html(url_complement:str) -> Data:
-    """
-    Décodeur pour le site fr.puzzle-yin-yang.com
-    """
-    url = URL if url_complement == "" else URL + f"?size={url_complement}"
+DIMS = {
+    "easy":4,
+    "medium":5
+}
+
+def decode_html(dimension:str) -> YingYang:
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    url = URL + f"?size={DIMS[dimension]}"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
@@ -34,7 +33,7 @@ def decode_html(url_complement:str) -> Data:
             clues[iline,icol] = True
         elif v == -1:
             clues[iline,icol] = False
-    return Data(size, size, clues)
+    return YingYang(size, size, clues)
     
 def __decode(html:str) -> list[int]:
     """
