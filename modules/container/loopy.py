@@ -22,7 +22,8 @@ class Loopy(AbstractData):
         cluesStr = tat.code_grid_clues(
             self.width,
             self.height,
-            self.__clues,show_zero_jump=False
+            self.__clues,
+            show_zero_jump=False
         )
         return f"{self.width}x{self.height}t0:{cluesStr}"
     
@@ -41,7 +42,11 @@ class Loopy(AbstractData):
         width = int(wStr)
         assert hStr.endswith("t0"), "game_id incorrect"
         height = int(hStr[:-2]) # supprime le "t0"
-        clues = tat.decode_grid_clues(width, contentStr, show_zero_jump=False)
+        clues = tat.decode_grid_clues(
+            width,
+            contentStr,
+            show_zero_jump=False
+        )
         return Loopy(width, height, clues)
 
 
