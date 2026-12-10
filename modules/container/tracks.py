@@ -1,7 +1,7 @@
 from modules.primitives.direction import Direction
 from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
-from modules.tathamdecoder import code_grid_clues, decode_grid_clues
+import modules.tathamdecoder as tat
 
 
 Symbol = tuple[Direction, Direction]
@@ -47,14 +47,22 @@ class Tracks(AbstractData):
     def game_id(self) -> str:
         # construit un game_id version tatham
         # ex : 8x8:zl6a6b3m9f,2,S3,3,3,3,4,8,6,2,2,2,4,8,S6,2,6
-        railsStr = code_grid_clues(
+        rails_str = tat.code_grid_clues(
             self.width,
             self.height,
             {(i,j):Tracks.symbol_to_tag(v) for (i,j),v in self.__rails.items()},
-            show_zero_jump=False
+            show_zero_jump=False,
+            extends = "cumul"
         )
-        cluesList = [f"S{clue}" if index in self.__AB else str(clue) for index, clue in enumerate(self.__clues)]
-        return f"{self.width}x{self.height}:{railsStr},{",".join(cluesList)}"
+        clues_str = tat.code_list_int(
+            self.__clues,
+            delta = False
+        )
+        end_points = tat.code_list_int(
+            self.__AB,
+            delta = False
+        )
+        return f"{self.width}x{self.height}:{rails_str},{clues_str},{end_points}"
 
     @classmethod
     def symbol_to_tag(cls, symbol:Symbol) -> int:
@@ -70,11 +78,11 @@ class Tracks(AbstractData):
     
     @property
     def top(self) -> tuple[int,...]:
-        return self.__clues[:self.__width]
+        return self.__clues[:self.width]
     
     @property
     def right(self) -> tuple[int,...]:
-        return self.__clues[self.__width:]
+        return self.__clues[self.width:]
 
     @property
     def clues(self) -> tuple[int,...]:
@@ -83,11 +91,11 @@ class Tracks(AbstractData):
     @property
     def left(self) -> tuple[str,...]:
         # renvoie les symboles d'entrée sortie
-        return self.__inout[self.__width:]
+        return self.__inout[self.width:]
 
     @property
     def bottom(self) -> tuple[str,...]:
-        return self.__inout[:self.__width]
+        return self.__inout[:self.width]
 
 
     @classmethod
@@ -96,31 +104,42 @@ class Tracks(AbstractData):
         game_id: chaîne selon jeu Tracks
         ex: 8x8:zl6a6b3m9f,2,S3,3,3,3,4,8,6,2,2,2,4,8,S6,2,6
         """
-        sizeStr, contentStr = game_id.split(':')
-        wStr, hStr = sizeStr.split('x')
-        width:int = int(wStr)
-        height:int = int(hStr)
-        parts = contentStr.split(',')
+        width, height, content_str = tat.get_with_height(game_id)
+        parts = content_str.split(',')
 
-        railsStr = parts[0].replace("A", "1").replace("C", "2")
-        AB = []
-        clues:list[int] = []
-        for index, item in enumerate(parts[1:]):
-            if item.startswith("S"):
-                AB.append(index)
-                item = item[1:].strip()
-            if item == "":
-                clues.append(-1)
-            else:
-                clues.append(int(item))
-        assert len(clues) == width + height, "taille ne correspond pas aux indices"
-        assert len(AB) == 2, "nombre de sorties incohérent"
-
-        # il faut ensuite décoder les rails présents.
-        railsBrut = decode_grid_clues(
+        rails_str = parts[0].replace("A", "1").replace("C", "2")
+        railsBrut = tat.decode_grid_clues(
             width,
-            railsStr,
-            show_zero_jump=False
+            rails_str,
+            show_zero_jump=False,
+            extends = "cumul"
         )
         rails = {(i,j):Tracks.TAGS[v] for (i,j),v in railsBrut.items()}
+        
+        clues_brut = parts[1:]
+        if len(clues_brut) == 2:
+            # version modifiée
+            clues = tat.decode_list_int(
+                clues_brut[0],
+                delta=False
+            )
+            AB = tat.decode_list_int(
+                clues_brut[1],
+                delta = False
+            )
+        else:
+            # version tatham
+            AB = []
+            clues:list[int] = []
+            for index, item in enumerate(clues_brut):
+                if item.startswith("S"):
+                    AB.append(index)
+                    item = item[1:].strip()
+                if item == "":
+                    clues.append(-1)
+                else:
+                    clues.append(int(item))
+        assert len(clues) == width + height, "taille ne correspond pas aux indices"
+        assert len(AB) == 2, "nombre de sorties incohérent"
+       
         return Tracks(width, height, rails, clues, AB)
