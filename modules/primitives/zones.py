@@ -116,6 +116,40 @@ class Zones:
         return z
 
     @classmethod
+    def from_path(cls, width:int, height:int, path:list[list[tuple[int,int]]]) -> "Zones":
+        """
+        le chemin spécifie des tracés sous forme [(line_start, col_start), (dline,dcol), ...]
+        """
+        # on part de mur vides
+        ver_walls = [False]*((width-1)*height)
+        hor_walls = [False]*((height-1)*width)
+        for trait in path:
+            iline, icol = trait[0]
+            for (diline, dicol) in trait[1:]:
+                assert diline*dicol == 0, "Pas de trait en biais !"
+                assert diline+dicol > 0, "seulement en positif"
+                if dicol == 0:
+                    # c'est un trait vertical à la ligne iline
+                    for niline in range(iline, iline+diline):
+                        # on ajoute le mur en nline et icol
+                        ver_walls[niline*(width-1)+icol-1] = True
+                    iline += diline
+                else:
+                    # c'est un horizontal
+                    for nicol in range(icol, icol+dicol):
+                        # on ajoute le mur en nline et icol
+                        hor_walls[nicol*(height-1)+iline-1] = True
+                    icol += dicol
+        z = Zones(width, height)
+        for i,w in enumerate(ver_walls):
+            if not w:
+                z.removeVerWall(i)
+        for i,w in enumerate(hor_walls):
+            if not w:
+                z.removeHorWall(i)
+        return z
+
+    @classmethod
     def array_to_id(cls, lines:list[str]|list[list[Any]]) -> str:
         height = len(lines)
         s = [len(line) for line in lines]
