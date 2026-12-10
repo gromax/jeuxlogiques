@@ -1,9 +1,18 @@
 import re
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, Locator
 from typing import Any, Callable
 from modules.primitives.zones import Zones
 
 def get_html(url:str, locator:str) -> str:
+    """
+    url: adresse de la page
+    locator: identifiant pour accéder au noeud désiré
+    renvoie le contenu texte
+    """
+    return get_content(url, locator, lambda node:node.inner_html())
+
+
+def get_content(url:str, locator:str, fct:Callable[[Locator],Any])->Any:
     """
     url: adresse de la page
     locator: identifiant pour accéder au noeud désiré
@@ -15,9 +24,7 @@ def get_html(url:str, locator:str) -> str:
         page.goto(url)
         # attendre que la page soit chargée
         page.wait_for_load_state("networkidle")
-        content = page.locator(locator).inner_html()
-        browser.close()
-    return content
+        return fct(page.locator(locator))
 
 def get_node_attr(url:str, locator:str, attr:str) ->str|None:
     """
@@ -25,16 +32,7 @@ def get_node_attr(url:str, locator:str, attr:str) ->str|None:
     locator: identifiant pour accéder au noeud désiré
     renvoie l'attribut du noeud demandé
     """
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        page.goto(url)
-        # attendre que la page soit chargée
-        page.wait_for_load_state("networkidle")
-        element = page.locator(locator)
-        value = element.get_attribute(attr)
-        browser.close()
-    return value
+    return get_content(url, locator, lambda node:node.get_attribute(attr))
 
 def clues_to_dict(text:str, pattern:str, width:int, **options) -> dict[tuple[int,int], int]:
     """
@@ -106,3 +104,27 @@ def get_list_int(html:str, pattern:str)->list[int]:
         -1 if v=="" else int(v)
         for v in re.findall(pattern, html)
     ]
+
+def svg_path_to_coords(path:str, **options)->list[list[tuple[int,int]]]:
+    assert set(options)<= {"x_offset", "y_offset", "x_step", "y_step"}
+    x_step = int(options.get("x_step", 31))
+    y_step = int(options.get("y_step", 31))
+    x_offset = float(options.get("x_offset", 9.5))
+    y_offset = float(options.get("y_offset", 9.5))
+    pattern = r'M([0-9]*(?:.[0-9]+)?) ([0-9]*(?:.[0-9]+)?)((?:\s*(?:v|h)\s*[0-9]+)+)'
+    out = []
+    for (x_str,y_str,move_str) in re.findall(pattern, path):
+        x = int(float(x_str)-x_offset)//x_step
+        y = int(float(y_str)-y_offset)//y_step
+        sub_path:list[tuple[int,int]] = [(y,x)] # ligne colonne
+        for (dir, amount_str) in re.findall(r'(v|h)\s*([0-9]+)', move_str):
+            amount = int(amount_str)
+            if dir == "v":
+                sub_path.append((amount//y_step, 0))
+            else:
+                sub_path.append((0,amount//x_step))
+        out.append(sub_path)
+    return out
+
+
+
