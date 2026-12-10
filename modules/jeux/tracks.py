@@ -1,12 +1,14 @@
 from modules.container.tracks import Tracks as Data
 from modules.solvers.tracks import Solver
 from modules.tex.misc import sideItems, list_command_raw
+from modules.htmldecoder.tracks import decode_html
 from typing import cast
 
 from modules.jeux.game import AbstractGame
 
 class Tracks(AbstractGame):
     DATA_CLASS = Data
+    HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
     def tex_items(self) -> list[str]:
