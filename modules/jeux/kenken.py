@@ -2,11 +2,12 @@ from modules.container.kenken import Kenken as Data
 from modules.solvers.kenken import Solver
 from modules.tex.misc import list_to_showList
 from typing import cast
-
+from modules.htmldecoder.kenken import decode_html
 from modules.jeux.game import AbstractGame
 
 class Kenken(AbstractGame):
     DATA_CLASS = Data
+    HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
     def __operToTex(self, operName:str, operValue:int) -> str:
