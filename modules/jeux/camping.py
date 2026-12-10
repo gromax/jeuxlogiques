@@ -1,12 +1,14 @@
 from modules.container.camping import Camping as Data
 from modules.solvers.camping import Solver
 from modules.tex.misc import list_to_showList, sideItems
+from modules.htmldecoder.camping import decode_html
 from typing import cast
 
 from modules.jeux.game import AbstractGame
 
 class Camping(AbstractGame):
     DATA_CLASS = Data
+    HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
     def tex_items(self) -> list[str]:
