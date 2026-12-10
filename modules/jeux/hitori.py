@@ -1,7 +1,7 @@
 from modules.container.hitori import Hitori as Data
 from modules.solvers.hitori import Solver
 from modules.tex.misc import list_to_showList
-from modules.htmldecoder.hitori import decode_html
+from modules.htmldecoder.hitori2 import decode_html
 from typing import cast
 
 from modules.jeux.game import AbstractGame
