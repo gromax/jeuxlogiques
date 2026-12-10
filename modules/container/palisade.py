@@ -31,7 +31,7 @@ class Palisade(AbstractData):
             self.clues,
             show_zero_jump=False
         )
-        return f"{self.width}x{self.height}b{self.__zoneSize}:{clues_str}"
+        return f"{self.width}x{self.height}n{self.__zoneSize}:{clues_str}"
     
     @property
     def clues(self) -> dict[PAIRE, int]:
