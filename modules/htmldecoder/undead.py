@@ -8,11 +8,12 @@ URL = "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/undead"
 
 DIFFICULTIES = {
     "easy":"5x5de",
-    "normal":"6x6dn"
+    "normal":"6x6dn",
+    "large":"7x7dt"
 }
 MAX_COUNTS = 100
 def decode_html(difficulty:str) -> Undead:
-    assert difficulty in DIFFICULTIES
+    assert difficulty in DIFFICULTIES, f"Difficulté : choisir parmi [{"".join(DIFFICULTIES.keys())}]"
     game_id:str|None = None
     counts = 0
     while game_id is None and counts<MAX_COUNTS:
