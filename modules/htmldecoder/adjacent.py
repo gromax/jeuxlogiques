@@ -1,7 +1,3 @@
-"""
-Décodeur pour le site https://fr.puzzle-futoshiki.com/
-"""
-
 import re
 from playwright.sync_api import sync_playwright
 from modules.container.adjacent import Adjacent, CONSTRAINT
@@ -32,9 +28,6 @@ OFFSETS = {
 }
 
 def decode_html(url_complement:str) -> Adjacent:
-    """
-    Décodeur pour le site https://fr.puzzle-futoshiki.com/
-    """
     url = URL+SIZES[0] if url_complement == "" else URL + SIZES[int(url_complement)]
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
