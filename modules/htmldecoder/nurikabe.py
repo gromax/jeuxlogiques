@@ -17,7 +17,7 @@ def decode_html(difficulty_size:str)->Nurikabe:
     """
     Décodeur pour le site https://fr.puzzle-nurikabe.com/
     """
-    assert difficulty_size in SIZES
+    assert difficulty_size in SIZES, f"Taille : choisir parmi [{"".join(SIZES.keys())}]"
     url = URL + f"?size={SIZES[difficulty_size]}"
     html = get_html(url, "#game")
     size = get_size(html, PATTERN)

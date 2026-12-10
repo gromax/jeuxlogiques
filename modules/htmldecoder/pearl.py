@@ -40,7 +40,7 @@ DIFFICULTIES = {
 }
 MAX_COUNTS = 100
 def decode_html(difficulty:str) -> Pearl:
-    assert difficulty in DIFFICULTIES
+    assert difficulty in DIFFICULTIES, f"Difficulté : choisir parmi [{"".join(DIFFICULTIES.keys())}]"
     game_id:str|None = None
     counts = 0
     while game_id is None and counts<MAX_COUNTS:

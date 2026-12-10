@@ -18,7 +18,7 @@ def decode_html(size:str) -> Heyawake:
     """
     Décodeur pour le site https://fr.puzzle-heyawake.com/
     """
-    assert size in SIZES
+    assert size in SIZES, f"Taille : choisir parmi [{"".join(SIZES.keys())}]"
     url = URL + f"?size={SIZES[size]}"
     html = get_html(url, "#game")
     z = get_zones(html)
