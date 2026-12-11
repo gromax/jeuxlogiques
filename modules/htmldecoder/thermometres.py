@@ -1,12 +1,7 @@
-"""
-Décodeur pour le site fr.puzzle-yin-yang.com
-"""
-
-import re
-from playwright.sync_api import sync_playwright
-from modules.container.thermometres import Data
+from modules.container.thermometres import Thermometres
 from modules.primitives.direction import Direction
 from modules.primitives.types import TuPAIRES as THERMO
+import modules.htmldecoder.misc as misc
 
 CONNEXIONS:dict[str, list[Direction]] = {
     'start': [Direction.UP],
@@ -17,40 +12,39 @@ CONNEXIONS:dict[str, list[Direction]] = {
 
 
 URL = "https://fr.puzzle-thermometers.com/"
+DIMS = {
+    "small":3,
+    "medium":5
+}
 
-def decode_html(url_complement:str) -> Data:
-    """
-    Décodeur pour le site https://fr.puzzle-thermometers.com/
-    """
-    url = URL if url_complement == "" else URL + f"?size={url_complement}"
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        page.goto(url)
+PATTERN_THERMOS = r'<div[^>]*class="cell\s*selectable\s*(?P<rotate>(?:\sr[1-3])?) (?P<type>(?:start)|(?:end)|(?:straight)|(?:curve)) [^>]*top:(?P<top>\s*[0-9]*)px[^>]*left:(?P<left>\s*[0-9]*)px'
+PATTERN_CLUES = r'<div[^>]*class="cell\s*task\s*(?:v|h)[^>]*>([0-9]*)<'
 
-        # attendre que la page soit chargée
-        page.wait_for_load_state("networkidle")
-
-        html = page.content()
-
-        browser.close()
-    return __decode(html)
-
-    
-def __decode( html:str) -> Data:
+def decode_html(dimension:str) -> Thermometres:
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    url = URL + f"?size={DIMS[dimension]}"
+    html = misc.get_html(url, "#game")
     size, thermos = __decode_thermos(html)
-    clues = __decode_clues(html)
-    return Data(size, size, thermos, clues)
 
+
+    clues = misc.get_items(
+        html,
+        PATTERN_CLUES,
+        lambda item:int(item)
+    )
+
+    return Thermometres(size, size, thermos, clues)
 
 def __decode_thermos(html:str) -> tuple[int, tuple[THERMO,...]]:
     """
     Décode le code html pour extraire le jeu
     """
     # morceaux de thermo
-    pattern = r'<div[^>]*class="cell\s*selectable\s*(?P<rotate>(?:\sr[1-3])?) (?P<type>(?:start)|(?:end)|(?:straight)|(?:curve)) [^>]*top:(?P<top>\s*[0-9]*)px[^>]*left:(?P<left>\s*[0-9]*)px'
-    n_rot = lambda tag: 0 if tag == "" else int(tag[-1])
-    brut_content = [(n_rot(r), t, int(top), int(left)) for r,t, top, left in re.findall(pattern, html)]
+    brut_content = misc.get_items(
+        html,
+        PATTERN_THERMOS,
+        lambda r, t, top, left:(0 if r == "" else int(r[-1]), t, int(top), int(left))
+    )
     brut_content.sort(key= lambda item: item[2:])
     size = int(len(brut_content)**0.5)
     content = {(index//size,index%size): brut_content[index][:2] for index in range(size**2)}
@@ -72,11 +66,3 @@ def __decode_thermos(html:str) -> tuple[int, tuple[THERMO,...]]:
             thermo.append(neighbors[0])
         thermos.append(tuple(thermo))
     return size, tuple(thermos)
-
-def __decode_clues(html:str) -> list[int]:
-    pattern = r'<div[^>]*class="cell\s*task\s*(?:v|h)[^>]*>([0-9]*)<'
-    return [int(item) for item in re.findall(pattern, html)]
-
-
-
-

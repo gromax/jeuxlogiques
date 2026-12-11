@@ -1,37 +1,21 @@
-"""
-Décodeur pour le site fr.puzzle-skyscrapers.com
-"""
-
 import re
 from playwright.sync_api import sync_playwright
-from modules.container.towers import Data
+from modules.container.towers import Towers
 from modules.primitives.types import PAIRE
+import modules.htmldecoder.misc as misc
 
 URL = "https://fr.puzzle-skyscrapers.com/"
 
-def decode_html(url_complement:str) -> Data:
-    """
-    Décodeur pour le site https://fr.puzzle-skyscrapers.com/
-    """
+def decode_html(url_complement:str) -> Towers:
     url = URL if url_complement == "" else URL + f"?size={url_complement}"
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        page.goto(url)
-
-        # attendre que la page soit chargée
-        page.wait_for_load_state("networkidle")
-
-        html = page.content()
-
-        browser.close()
+    html = misc.get_html(url, "#game")
     return __decode(html)
 
     
-def __decode( html:str) -> Data:
+def __decode( html:str) -> Towers:
     size, knowns = __decode_knowns(html)
     clues = __decode_clues(html)
-    return Data(size, clues, knowns)
+    return Towers(size, tuple(clues), knowns)
 
 
 def __decode_knowns(html:str) -> tuple[int, dict[PAIRE, int]]:
