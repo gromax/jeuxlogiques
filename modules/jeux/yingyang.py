@@ -23,7 +23,7 @@ class YingYang(AbstractGame):
         solution:dict[tuple[int,int], bool]|bool = self.solution
         if isinstance(solution, dict):
             output.append("\\ifthenelse{\\showCor = 1}{")
-            hconns, vconns = self.__con()
+            hconns, vconns = self.__con(solution)
             output.append(f"\\connectListH{{{W}}}{{{H}}}{{ {{{",".join(hconns)}}} }}")
             output.append(f"\\connectListV{{{W}}}{{{H}}}{{ {{{",".join(vconns)}}} }}")
             output += list_to_showList(
