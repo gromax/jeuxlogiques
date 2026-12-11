@@ -14,24 +14,27 @@ class Techtonic(AbstractData):
     """
     Objet contenant les données utiles
     """
-    __zones:Zones
+    __zones_container:Zones
     __clues:dict[tuple[int,int], int]
+    __zones:tuple[CellGroup,...]
 
     def __init__(self, z:Zones, clues:dict[tuple[int,int],int]):
         super().__init__(z.width, z.height)
-        self.__zones = z
+        self.__zones_container = z
         self.__clues = clues
+        _,_,zlst = z.zones()
+        self.__zones = tuple(zlst)
 
     @property
     def game_id(self) -> str:
         clues_str = tat.code_grid_clues(self.width, self.height, self.__clues)
-        return f"{self.__zones.toTathamStr()};{clues_str}"
+        return f"{self.__zones_container.toTathamStr()};{clues_str}"
 
     def toStringDbg(self) -> str:
         """
         donne une représentation de la grille, afin de débugage
         """
-        return self.__zones.toLettersTags()
+        return self.__zones_container.toLettersTags()
 
     @classmethod
     def decode(cls, game_id:str) -> "Techtonic":
@@ -42,9 +45,8 @@ class Techtonic(AbstractData):
         return Techtonic(z, clues)
 
     @property
-    def zones(self) -> list[CellGroup]:
-        _, _, z = self.__zones.zones()
-        return z
+    def zones(self) -> tuple[CellGroup,...]:
+        return self.__zones
 
     @property
     def clues(self) -> dict[tuple[int,int],int]:
