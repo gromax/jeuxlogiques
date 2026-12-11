@@ -3,20 +3,10 @@ from modules.container.stitches import Stitches as Data
 from modules.primitives.cellgroup import CellGroup
 
 class Solver:
-    __width:int
-    __height:int
-    __zones:list[CellGroup]
-    __top:tuple[int,...]
-    __left:tuple[int,...]
-
+    __data:Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__zones = data.zones
-        clues = data.clues
-        self.__top = clues[:self.__width]
-        self.__left = clues[self.__width:]
+        self.__data = data
 
     def __neighbors_from_coord(self, iline:int, icol:int) -> list[tuple[int,int]]:
         """
@@ -26,25 +16,17 @@ class Solver:
         return [
             (iline+dline, icol+dcol)
             for (dline,dcol) in DELTAS
-            if 0 <= iline + dline < self.__height and 0 <= icol + dcol < self.__width
+            if 0 <= iline + dline < self.__data.height and 0 <= icol + dcol < self.__data.width
         ]
 
     def __get_zone_index_from_coords(self, line:int, col:int) -> int:
         """
         renvoie l'indice de la zone à laquelle appartient (line,col) sinon -1
         """
-        for i, z in enumerate(self.__zones):
+        for i, z in enumerate(self.__data.zones):
             if z.has(line, col):
                 return i
         return -1
-
-    def __get_zone_index_from_index(self, index:int) -> int:
-        """
-        renvoie l'indice de la zone à laquelle appartient index sinon -1
-        """
-        iline = index//self.__width
-        icol = index%self.__width
-        return self.__get_zone_index_from_coords(iline, icol)
 
     def __get_zone_neighbors(self, z:CellGroup) -> dict[int, list[tuple[int,int]]]:
         """
@@ -55,15 +37,15 @@ class Solver:
         """
         out = {}
         for (iline, icol) in z.coords():
-            index1 = iline*self.__width + icol
+            index1 = iline*self.__data.width + icol
             for n_iline, n_icol in self.__neighbors_from_coord(iline, icol):
                 n_z_index = self.__get_zone_index_from_coords(n_iline, n_icol)
                 if n_z_index == -1:
                     continue
-                n_z = self.__zones[n_z_index]
+                n_z = self.__data.zones[n_z_index]
                 if n_z == z:
                     continue
-                index2 = n_iline*self.__width + n_icol
+                index2 = n_iline*self.__data.width + n_icol
                 key = min(index1,index2), max(index1,index2)
                 if n_z_index not in out:
                     out[n_z_index] = []
@@ -71,9 +53,11 @@ class Solver:
         return out
     
     def solve(self) -> list[tuple[int,int]]|bool:
-        N = self.__height * self.__width
+        W = self.__data.width
+        H = self.__data.height
+        N = W*H
         # on veut établir une carte de chaque zone vers ses voisines
-        junctions_indexes = {i:self.__get_zone_neighbors(z) for i,z in enumerate(self.__zones)}
+        junctions_indexes = {i:self.__get_zone_neighbors(z) for i,z in enumerate(self.__data.zones)}
         model = cp_model.CpModel()
 
         # -------------------------
@@ -102,11 +86,11 @@ class Solver:
                         junctions_from_i[i].append(junction)
                         junctions_from_i[j].append(junction)
                     js.append(junctions[i,j])
-                # js représente les jonctions de iz1 à iz2 et on sait que la somme doit être 1
+                # js représente les jonctions de iz1 à iz2 et on sait que la somme doit être self_data.coutures
                 # on peut éviter les doublons en demandant iz2>iz1
                 if iz2 < iz1:
                     continue
-                model.add(sum(js) == 1)
+                model.add(sum(js) == self.__data.coutures)
         # un noeud ne devrait voir qu'une seule jonction au plus
         # et encore, seulement si elle est active
         for i in range(N):
@@ -116,16 +100,16 @@ class Solver:
                 model.add(cells[i]==sum(junctions_from_i[i]))
 
         # il faut enfin respecter les clues
-        for icol in range(self.__width):
-            if self.__top[icol] == -1:
+        for icol in range(W):
+            if self.__data.top[icol] == -1:
                 continue
-            col = [cells[iline*self.__width+icol] for iline in range(self.__height)]
-            model.add(sum(col)==self.__top[icol])
-        for iline in range(self.__height):
-            if self.__left[iline] == -1:
+            col = [cells[iline*W+icol] for iline in range(H)]
+            model.add(sum(col)==self.__data.top[icol])
+        for iline in range(H):
+            if self.__data.left[iline] == -1:
                 continue
-            line = [cells[iline*self.__width+icol] for icol in range(self.__width)]
-            model.add(sum(line)==self.__left[iline])
+            line = [cells[iline*W+icol] for icol in range(W)]
+            model.add(sum(line)==self.__data.left[iline])
 
         # -------------------------
         # solve
