@@ -24,7 +24,7 @@ class Thermometres(AbstractData):
         thermos_str_list = []
         for t in self.__thermometres:
             iStart, jStart = t[0]
-            thermos_str_list.append(f"{iStart*self.__width+jStart}>{Direction.path_to_str(t)}")
+            thermos_str_list.append(f"{iStart*self.width+jStart}>{Direction.path_to_str(t)}")
         thermo_str = "".join(thermos_str_list)
         clues_str = tat.code_list_int(
             self.__clues,
