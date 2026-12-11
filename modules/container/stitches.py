@@ -7,17 +7,26 @@ class Stitches(AbstractData):
     """
     Objet contenant les données utiles
     """
-    __zones:Zones
+    __zones_container:Zones
     __clues: tuple[int,...]
+    __coutures:int
+    __zones: tuple[CellGroup,...]
 
-    def __init__(self, z:Zones, clues:list[int]):
+    def __init__(self, z:Zones, clues:list[int], coutures:int):
         super().__init__(z.width, z.height)
-        self.__zones = z
+        self.__zones_container = z
         self.__clues = tuple(clues)
+        self.__coutures = coutures
+        _, _, zlst = z.zones()
+        self.__zones = tuple(zlst)
 
     @property
     def clues(self) -> tuple[int,...]:
         return self.__clues
+
+    @property
+    def coutures(self) -> int:
+        return self.__coutures
 
     @property
     def top(self) -> tuple[int,...]:
@@ -33,18 +42,12 @@ class Stitches(AbstractData):
             self.__clues,
             delta=False,
         )
-        return f"{self.__zones.toTathamStr()};{cluesStr}"
-
-    def toStringDbg(self) -> str:
-        """
-        donne une représentation de la grille, afin de débugage
-        """
-        return self.__zones.toLettersTags()
+        return f"{self.__zones_container.toTathamStr()};{cluesStr};{self.coutures}"
 
     @classmethod
     def decode(cls, game_id:str) -> "Stitches":
         width, height, content_str = tat.get_with_height(game_id)
-        zones_str, clues_str = content_str.split(';')
+        zones_str, clues_str, coutures_str = content_str.split(';')
         z = Zones.makeFromStr(width, height, zones_str)
         if "," in clues_str:
             clues = [-1 if v=="" else int(v) for v in clues_str.split(',')]
@@ -53,9 +56,8 @@ class Stitches(AbstractData):
                 clues_str,
                 delta=False
             )
-        return Stitches(z, clues)
+        return Stitches(z, clues, int(coutures_str))
 
     @property
-    def zones(self) -> list[CellGroup]:
-        _, _, z = self.__zones.zones()
-        return z
+    def zones(self) -> tuple[CellGroup,...]:
+        return self.__zones
