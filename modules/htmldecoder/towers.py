@@ -6,46 +6,35 @@ import modules.htmldecoder.misc as misc
 
 URL = "https://fr.puzzle-skyscrapers.com/"
 
-def decode_html(url_complement:str) -> Towers:
-    url = URL if url_complement == "" else URL + f"?size={url_complement}"
+DIMS = {
+    "easy":3,
+    "medium":4,
+    "hard":5
+}
+
+PATTERN_KNOWNS = r'<div\s*class="cell\s*selectable"[^>]*>[^<]*<div[^>]*>([0-9]*)<'
+PATTERN_CLUES = r'<div\s*class="cell\s*task\s*task-(?P<side>top|bottom|left|right)[^>]*>\s*(?P<number>[0-9]*)\s*<\/div>'
+
+def decode_html(dimension:str) -> Towers:
+    assert dimension in DIMS, f"Difficulté/Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    url = URL + f"?size={DIMS[dimension]}"
     html = misc.get_html(url, "#game")
-    return __decode(html)
-
-    
-def __decode( html:str) -> Towers:
-    size, knowns = __decode_knowns(html)
-    clues = __decode_clues(html)
-    return Towers(size, tuple(clues), knowns)
-
-
-def __decode_knowns(html:str) -> tuple[int, dict[PAIRE, int]]:
-    """
-    Décode le code html pour extraire le jeu
-    """
-    # morceaux de thermo
-    pattern = r'<div\s*class="cell\s*selectable"[^>]*>[^<]*<div[^>]*>([0-9]*)<'
-    format_fct = lambda v: int(v) if v.strip() != "" else -1
-    brut_content = [format_fct(item) for item in re.findall(pattern, html)]
+    brut_content = misc.get_items(
+        html,
+        PATTERN_KNOWNS,
+        lambda v: int(v) if v.strip() != "" else -1
+    )
     size = int(len(brut_content)**0.5)
     knowns = {(index//size, index%size):known for index,known in enumerate(brut_content) if known!=-1}
-    return size, knowns
-
-
-def __decode_clues(html:str) -> list[int]:
-    pattern = r'<div\s*class="cell\s*task\s*task-(?P<side>top|bottom|left|right)[^>]*>\s*(?P<number>[0-9]*)\s*<\/div>'
-    top = []
-    bottom = []
-    left  =[]
-    right = []
-    for side, value in re.findall(pattern,html):
-        v = 0 if value == "" else int(value)
-        if side == "top":
-            top.append(v)
-        elif side == "left":
-            left.append(v)
-        elif side == "bottom":
-            bottom.append(v)
-        else:
-            assert side == "right"
-            right.append(v)
-    return top+bottom+left+right
+    
+    clues_brut = misc.get_items(
+        html,
+        PATTERN_CLUES,
+        lambda side, value: (side, 0 if value == "" else int(value))
+    )
+    top = [value for side, value in clues_brut if side == "top"]
+    left = [value for side, value in clues_brut if side == "left"]
+    bottom = [value for side, value in clues_brut if side == "bottom"]
+    right = [value for side, value in clues_brut if side == "right"]
+    clues = top+bottom+left+right
+    return Towers(size, tuple(clues), knowns)
