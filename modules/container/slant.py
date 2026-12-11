@@ -7,8 +7,6 @@ class Slant(AbstractData):
     Contient les informations de jeu
     """
     __clues:dict[PAIRE, int]
-    __width:int
-    __height:int
 
     def __init__(
         self,
@@ -33,7 +31,7 @@ class Slant(AbstractData):
             self.__clues,
             show_zero_jump = False
         )
-        return f"{self.__width}x{self.__height}:{clues_str}"
+        return f"{self.width}x{self.height}:{clues_str}"
 
     @property
     def clues(self) -> dict[PAIRE, int]:
