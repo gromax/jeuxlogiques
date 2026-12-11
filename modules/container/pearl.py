@@ -1,18 +1,19 @@
+from modules.primitives.types import DCLUES_B, MCLUES_B
 from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
 import modules.tathamdecoder as tat
+from types import MappingProxyType
 
 class Pearl(AbstractData):
-    __clues:dict[PAIRE, bool]
-
+    __clues:MCLUES_B
     def __init__(
             self,
             width:int,
             height:int,
-            clues:dict[PAIRE, bool] # True pour black
+            clues:DCLUES_B # True pour black
         ):
         super().__init__(width,height)
-        self.__clues = clues.copy()
+        self.__clues = MappingProxyType(clues.copy())
 
     @property
     def game_id(self) -> str:
@@ -29,8 +30,8 @@ class Pearl(AbstractData):
         return f"{self.width}x{self.height}:{cluesStr}"
     
     @property
-    def clues(self) -> dict[PAIRE, bool]:
-        return self.__clues.copy()
+    def clues(self) -> MCLUES_B:
+        return self.__clues
 
     @classmethod
     def decode(cls, game_id:str) -> "Pearl":

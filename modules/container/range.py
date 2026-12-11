@@ -1,6 +1,7 @@
-from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
 import modules.tathamdecoder as tat
+from modules.primitives.types import DCLUES, MCLUES
+from types import MappingProxyType
 
 # jeu range
 # on a une grille et des numéros dans les cases.
@@ -11,16 +12,16 @@ import modules.tathamdecoder as tat
 #   depuis la case numérotée, y compris elle-même
 
 class Range(AbstractData):
-    __clues:dict[PAIRE, int]
+    __clues:MCLUES
 
     def __init__(
             self,
             width:int,
             height:int,
-            clues:dict[PAIRE, int]
+            clues:DCLUES
         ):
         super().__init__(width,height)
-        self.__clues = clues.copy()
+        self.__clues = MappingProxyType(clues.copy())
 
     @property
     def game_id(self) -> str:
@@ -35,8 +36,8 @@ class Range(AbstractData):
         return f"{self.width}x{self.height}:{code}"
     
     @property
-    def clues(self) -> dict[PAIRE, int]:
-        return self.__clues.copy()
+    def clues(self) -> MCLUES:
+        return self.__clues
 
     @classmethod
     def decode(cls, game_id:str) -> "Range":

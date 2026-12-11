@@ -1,21 +1,23 @@
+from modules.primitives.types import DCLUES, MCLUES
 from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
 import modules.tathamdecoder as tat
+from types import MappingProxyType
 
 class Palisade(AbstractData):
     __zoneSize:int
-    __clues:dict[PAIRE, int]
+    __clues:MCLUES
 
     def __init__(
             self,
             width:int,
             height:int,
             zoneSize:int,
-            clues:dict[PAIRE, int]
+            clues:DCLUES
         ):
         super().__init__(width, height)
         self.__zoneSize = zoneSize
-        self.__clues = clues.copy()
+        self.__clues = MappingProxyType(clues.copy())
 
     @property
     def zoneSize(self) -> int:
@@ -34,8 +36,8 @@ class Palisade(AbstractData):
         return f"{self.width}x{self.height}n{self.__zoneSize}:{clues_str}"
     
     @property
-    def clues(self) -> dict[PAIRE, int]:
-        return self.__clues.copy()
+    def clues(self) -> MCLUES:
+        return self.__clues
 
     @classmethod
     def decode(cls, game_id:str) -> "Palisade":

@@ -1,21 +1,23 @@
+from modules.primitives.types import DCLUES, MCLUES
 from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
 import modules.tathamdecoder as tat
+from types import MappingProxyType
 
 class Slant(AbstractData):
     """
     Contient les informations de jeu
     """
-    __clues:dict[PAIRE, int]
+    __clues:MCLUES
 
     def __init__(
         self,
         width:int,
         height:int,
-        clues:dict[PAIRE, int]
+        clues:DCLUES
     ):
         super().__init__(width,height)
-        self.__clues = clues
+        self.__clues = MappingProxyType(clues)
 
 
     @property
@@ -34,8 +36,8 @@ class Slant(AbstractData):
         return f"{self.width}x{self.height}:{clues_str}"
 
     @property
-    def clues(self) -> dict[PAIRE, int]:
-        return self.__clues.copy()
+    def clues(self) -> MCLUES:
+        return self.__clues
 
     @classmethod
     def decode(cls, game_id:str) -> "Slant":
