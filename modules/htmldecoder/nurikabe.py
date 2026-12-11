@@ -5,7 +5,8 @@ URL = "https://fr.puzzle-nurikabe.com/"
 PATTERN = r'<div[^>]*class="[^"]*cell [^"]*"[^>]*>([0-9]*)</div>'
 SIZES = {
     "small":2,
-    "medium":5
+    "medium":5,
+    "large":10
 }
 
 def decode_html(difficulty_size:str)->Nurikabe:
