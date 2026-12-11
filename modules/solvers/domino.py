@@ -3,20 +3,15 @@ from modules.container.domino import Domino as Data
 from modules.primitives.direction import Direction
 
 class Solver:
-    __width:int
-    __height:int
-    __clues:tuple[int,...]
-
+    data:Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__clues = data.clues
+        self.data = data
 
     def solve(self) -> tuple[list[int],list[int]]|bool:
-        N = self.__height * self.__width
-        W = self.__width
-        H = self.__height
+        N = self.data.height * self.data.width
+        W = self.data.width
+        H = self.data.height
         model = cp_model.CpModel()
 
         # création des connexions
@@ -34,7 +29,7 @@ class Solver:
         for index in range(N):
             iline = index//W
             icol = index%W
-            v1 = self.__clues[index]
+            v1 = self.data.clues[index]
             for d in [Direction.DOWN, Direction.RIGHT]:
                 di, dj = d.delta()
                 niline = iline+di
@@ -43,7 +38,7 @@ class Solver:
                 if (niline,nicol,dopp) in connexions:
                     model.add(connexions[iline,icol,d] == connexions[niline, nicol, dopp])
                     # on référence cette occurence de domino
-                    v2 = self.__clues[niline*W+nicol]
+                    v2 = self.data.clues[niline*W+nicol]
                     domino = (min(v1,v2), max(v1,v2))
                     if domino not in dominos:
                         dominos[domino] = []
@@ -63,7 +58,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !")
+            print(f"{self.data.full_game_id} insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             # on renvoie la liste des dominos pointant vers le bas
             # et la liste des dominos pointant vers la droite

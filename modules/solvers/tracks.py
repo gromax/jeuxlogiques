@@ -174,29 +174,23 @@ class Wall:
             raise ValueError(f"Wall [{self.address}] n'a pas la cellule {cell.index}")
 
 class Solver:
-    __width:int
-    __height:int
-    __clues:tuple[int,...]
+    data:Data
     __rails:dict[tuple[int,int], Symbol]
-    __AB:tuple[int,int]
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__clues = data.clues
+        self.data = data
         self.__rails = data.rails
-        self.__AB = data.AB
 
     def __getEndCellCoord(self, index:int) -> tuple[int,int]:
         """
         Crée les cellules sur aux extrémités
         """
-        if index < self.__width:
+        if index < self.data.width:
             # colonne
-            return (self.__height, index)
+            return (self.data.height, index)
         else:
             # ligne
-            return (index-self.__width, -1)
+            return (index-self.data.width, -1)
 
 
     def solve(self) -> list[tuple[int,int]]|bool:
@@ -204,14 +198,14 @@ class Solver:
         model = cp_model.CpModel()
         walls:dict[ADDRESS, Wall] = {}
         cells:dict[tuple[int,int],Cell] = {}
-        for iline in range(self.__height):
-            for icol in range(self.__width):
-                c = Cell(self.__width, self.__height, iline, icol, cells, walls, model, False)
+        for iline in range(self.data.height):
+            for icol in range(self.data.width):
+                c = Cell(self.data.width, self.data.height, iline, icol, cells, walls, model, False)
         # nous ajouts une cellA et une cellB pour les sorties
         ends = []
-        for index in self.__AB:
+        for index in self.data.AB:
             iline, icol = self.__getEndCellCoord(index)
-            c = Cell(self.__width, self.__height, iline, icol, cells, walls, model, True)
+            c = Cell(self.data.width, self.data.height, iline, icol, cells, walls, model, True)
             ends.append(c)
         # on crée ensuite les murs
         for cell in cells.values():
@@ -227,17 +221,17 @@ class Solver:
             cell.force_walls_number(self.__rails, model)
 
         # il faut coder les contraintes relatives aux clues
-        for index, clue in enumerate(self.__clues):
+        for index, clue in enumerate(self.data.clues):
             if clue < 0:
                 continue
-            if index < self.__width:
+            if index < self.data.width:
                 # c'est une colonne
-                col = [cells[i,index].var for i in range(self.__height)]
+                col = [cells[i,index].var for i in range(self.data.height)]
                 s = sum(col)
                 model.add(s == clue)
             else:
                 # c'est une ligne
-                lig = [cells[index-self.__width,j].var for j in range(self.__width)]
+                lig = [cells[index-self.data.width,j].var for j in range(self.data.width)]
                 s = sum(lig)
                 model.add(s == clue)
 
@@ -289,7 +283,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !")
+            print(f"{self.data.full_game_id} insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             # il suffit de parcourir les addresses 
             activ_walls = [w for w in walls.values() if bool(solver.Value(w.var))]

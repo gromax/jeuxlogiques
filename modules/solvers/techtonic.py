@@ -3,16 +3,10 @@ from modules.primitives.cellgroup import CellGroup
 from modules.container.techtonic import Techtonic as Data
 
 class Solver:
-    __width:int # largeur
-    __height:int # hauteur
-    __clues:dict[tuple[int,int],int]
-    __zones:list[CellGroup]
+    data:Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__clues = data.clues
-        self.__zones = data.zones
+        self.data = data
 
     def __neighbors_desc(self, i:int, j:int) -> list[tuple[int,int]]:
         """
@@ -22,7 +16,7 @@ class Solver:
         deltas = [                    ( 0,1),
                     ( 1,-1), ( 1,0),  ( 1,1)
         ]
-        return [(i+di, j+dj) for di,dj in deltas if 0 <= i+di < self.__height and 0 <= j+dj < self.__width]
+        return [(i+di, j+dj) for di,dj in deltas if 0 <= i+di < self.data.height and 0 <= j+dj < self.data.width]
 
     def solve(self) -> list[int]|bool:
         model = cp_model.CpModel()
@@ -30,7 +24,7 @@ class Solver:
         # cellules
         # -------------------------
         cells:dict[tuple[int,int],cp_model.IntVar] = {}
-        for z in self.__zones:
+        for z in self.data.zones:
             L:list[cp_model.IntVar] = []
             S = z.size
             for iline,icol in z.coords():
@@ -38,14 +32,14 @@ class Solver:
                 L.append(cells[iline,icol])
             model.add_all_different(L)
         
-        for (iline,icol), k in self.__clues.items():
+        for (iline,icol), k in self.data.clues.items():
             model.add(cells[iline,icol] == k)
 
         # -------------------------
         # voisinage
         # -------------------------
-        for iline in range(self.__height):
-            for icol in range(self.__width):
+        for iline in range(self.data.height):
+            for icol in range(self.data.width):
                 for (niline,nicol) in self.__neighbors_desc(iline,icol):
                     model.add(cells[iline,icol] != cells[niline,nicol])
 
@@ -58,10 +52,10 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !!")
+            print(f"{self.data.full_game_id} insoluble !!")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             return [
-                solver.Value(cells[index//self.__width, index%self.__width])
-                for index in range(self.__width*self.__height)
+                solver.Value(cells[index//self.data.width, index%self.data.width])
+                for index in range(self.data.width*self.data.height)
             ]
         return False

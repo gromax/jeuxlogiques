@@ -2,14 +2,10 @@ from ortools.sat.python import cp_model
 from modules.container.yingyang import YingYang as Data
 
 class Solver:
-    __width:int
-    __height:int
-    __clues:dict[tuple[int,int],bool]
+    data:Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__clues = data.clues
+        self.data = data
 
     def __neighbors(self, i:int, j:int):
         """
@@ -18,14 +14,14 @@ class Solver:
         for di,dj in [(1,0),(-1,0),(0,1),(0,-1)]:
             ni = i+di
             nj = j+dj
-            if 0 <= ni < self.__height and 0 <= nj < self.__width:
+            if 0 <= ni < self.data.height and 0 <= nj < self.data.width:
                 yield ni,nj
     
     def __get_white(self) -> tuple[int,int]:
         """
         retourne une case blanche
         """
-        for (i,j),v in self.__clues.items():
+        for (i,j),v in self.data.clues.items():
             if v is True:
                 return i,j
         raise ValueError("aucune case blanche")
@@ -35,14 +31,14 @@ class Solver:
         """
         retourne une case noire
         """
-        for (i,j),v in self.__clues.items():
+        for (i,j),v in self.data.clues.items():
             if v is False:
                 return i,j
         raise ValueError("aucune case noire")
 
 
     def solve(self) -> dict[tuple[int,int],bool]|bool:
-        N = self.__height * self.__width
+        N = self.data.height * self.data.width
         model = cp_model.CpModel()
 
         # -------------------------
@@ -50,12 +46,12 @@ class Solver:
         # -------------------------
 
         whites = {}
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(self.data.height):
+            for j in range(self.data.width):
                 whites[i,j] = model.new_bool_var(f"w_{i}_{j}")
-                if (i,j) not in self.__clues:
+                if (i,j) not in self.data.clues:
                     continue
-                model.add(whites[i,j] == self.__clues[i,j])
+                model.add(whites[i,j] == self.data.clues[i,j])
 
         #-----------------------------
         # nombre de cellules whites 
@@ -68,8 +64,8 @@ class Solver:
         # -------------------------
         # il y a toujours une case blanche qui servira de racine
         f_white = {}
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(self.data.height):
+            for j in range(self.data.width):
                 for ni,nj in self.__neighbors(i,j):
                     # flux pour white
                     f_white[i,j,ni,nj] = model.new_int_var(0, N, f"flux_white ({i},{j})->({ni},{nj})")
@@ -78,8 +74,8 @@ class Solver:
                     model.add(f_white[i,j,ni,nj] <= N * whites[ni,nj])
     
         f_black = {}
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(self.data.height):
+            for j in range(self.data.width):
                 for ni,nj in self.__neighbors(i,j):
                     # flux pour black
                     f_black[i,j,ni,nj] = model.new_int_var(0, N, f"flux_black ({i},{j})->({ni},{nj})")
@@ -93,8 +89,8 @@ class Solver:
 
         # flux white
         i_root, j_root = self.__get_white()
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(self.data.height):
+            for j in range(self.data.width):
                 incoming = []
                 outgoing = []
 
@@ -114,8 +110,8 @@ class Solver:
 
         # flux black
         i_root, j_root = self.__get_black()
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(self.data.height):
+            for j in range(self.data.width):
                 incoming = []
                 outgoing = []
 
@@ -137,8 +133,8 @@ class Solver:
         # ------------------------------------------
         # vérification des carrés 2x2 et diagonales
         # ------------------------------------------
-        for i in range(self.__height - 1):
-            for j in range(self.__width - 1):
+        for i in range(self.data.height - 1):
+            for j in range(self.data.width - 1):
                 square = [
                     whites[i, j],
                     whites[i + 1, j],
@@ -180,7 +176,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !")
+            print(f"{self.data.full_game_id} insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             return { (i,j):bool(solver.Value(whites[i,j])) for (i,j) in whites }
         return False

@@ -3,14 +3,10 @@ from modules.container.hitori import Hitori as Data
 from modules.primitives.types import PAIRE
 
 class Solver:
-    __width:int
-    __height:int
-    __clues:tuple[int,...]
+    data:Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__clues = data.clues
+        self.data = data
 
     def __neighbors(self, i:int, j:int) -> list[PAIRE]:
         """
@@ -19,7 +15,7 @@ class Solver:
         DELTAS = [(1,0),(-1,0),(0,1),(0,-1)]
         return [
             (i+di, j+dj) for di,dj in DELTAS
-            if 0 <= i+di < self.__height and 0 <= j+dj < self.__width
+            if 0 <= i+di < self.data.height and 0 <= j+dj < self.data.width
         ]
 
     def __DR_neighbors(self, i:int, j:int) -> list[PAIRE]:
@@ -29,7 +25,7 @@ class Solver:
         DELTAS = [(1,0),(0,1)]
         return [
             (i+di, j+dj) for di,dj in DELTAS
-            if 0 <= i+di < self.__height and 0 <= j+dj < self.__width
+            if 0 <= i+di < self.data.height and 0 <= j+dj < self.data.width
         ]
 
     def __doublons(self)->list[list[tuple[int,int]]]:
@@ -38,18 +34,18 @@ class Solver:
         et contenant le même numéro
         """
         out = []
-        for iline in range(self.__height):
+        for iline in range(self.data.height):
             # commençons par lire la ligne
-            line = self.__clues[iline*self.__width:(iline+1)*self.__width]
+            line = self.data.clues[iline*self.data.width:(iline+1)*self.data.width]
             values = set(line)
             for v in values:
                 if line.count(v)<=1:
                     continue
                 icols = [i for i,value in enumerate(line) if v == value]
                 out.append([(iline,icol) for icol in icols])
-        for icol in range(self.__width):
+        for icol in range(self.data.width):
             # ensuites colonnes
-            column = self.__clues[icol::self.__width]
+            column = self.data.clues[icol::self.data.width]
             values = set(column)
             for v in values:
                 if column.count(v)<=1:
@@ -59,11 +55,11 @@ class Solver:
         return out
 
     def solve(self) -> list[bool]|bool:
-        W = self.__width
-        H = self.__height
+        W = self.data.width
+        H = self.data.height
         assert W>1 and H>0 # pour pourvoir assumer qu'il y a une case (0,0) et (0,1)
         N = W*H
-        clues = self.__clues
+        clues = self.data.clues
         model = cp_model.CpModel()
 
         blacks:dict[PAIRE,cp_model.BoolVarT] = {
@@ -138,7 +134,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !")
+            print(f"{self.data.full_game_id} insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             return [
                 bool(solver.Value(blacks[index//W,index%W]))

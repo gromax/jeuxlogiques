@@ -3,14 +3,10 @@ from ortools.sat.python import cp_model
 from modules.primitives.types import PAIRE
 
 class Solver:
-    __width:int
-    __height:int
-    __constraints:dict[PAIRE,int]
+    data:Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__constraints = data.clues
+        self.data = data
 
     def __neighbors_mils(self, i:int, j:int):
         """
@@ -21,7 +17,7 @@ class Solver:
             return []
         deltas = [(1,1),(-1,-1),(-1,1),(1,-1)]
         ns = [(i+di, j+dj) for di,dj in deltas]
-        return [(ni,nj) for (ni,nj) in ns if 0 <= ni < 2*self.__height+1 and 0 <= nj < 2*self.__width+1]
+        return [(ni,nj) for (ni,nj) in ns if 0 <= ni < 2*self.data.height+1 and 0 <= nj < 2*self.data.width+1]
 
     def __desc_diag(self, i:int, j:int) -> list[PAIRE]:
         """
@@ -32,7 +28,7 @@ class Solver:
         out = []
         if i>0 and j>0:
             out.append((i-1,j-1)) # haut gauche
-        if i<self.__height and j<self.__width:
+        if i<self.data.height and j<self.data.width:
             out.append((i,j)) # bas droite
         return out
    
@@ -43,9 +39,9 @@ class Solver:
         si sur un bord, l'une des deux sera absente
         """
         out = []
-        if i<self.__height and j>0:
+        if i<self.data.height and j>0:
             out.append((i,j-1)) # bas gauche
-        if i>0 and j<self.__width:
+        if i>0 and j<self.data.width:
             out.append((i-1,j)) # haut droit
         return out
 
@@ -57,14 +53,14 @@ class Solver:
         # -------------------------
         cell = {}
         # valeur True pour un diag dans le sens montant
-        for i in range(self.__height):
-            for j in range(self.__width):
+        for i in range(self.data.height):
+            for j in range(self.data.width):
                 cell[i,j] = model.new_bool_var(f"c_{i}_{j}")
         
         # -------------------------------
         # Prise en compte des contraintes
         # -------------------------------
-        for (i,j), v in self.__constraints.items():
+        for (i,j), v in self.data.clues.items():
             # les cells False sur la diag descendante comptent +1
             # les cells True sur la diag ascendante comptent +1
             # on doit donc avoir sum(ascendante) + 2 - sum(descendante) == contrainte
@@ -84,10 +80,10 @@ class Solver:
         # on veut donc i + j impair
         # on aura donc w*(h+1) + (w+1)*h cases en tout
         # on ajoutera une cellule root en plus
-        N = self.__width*(self.__height + 1) + (self.__width + 1)*self.__height + 1
+        N = self.data.width*(self.data.height + 1) + (self.data.width + 1)*self.data.height + 1
         flux = {}
-        for i in range(2*self.__height+1):
-            for j in range(2*self.__width+1):
+        for i in range(2*self.data.height+1):
+            for j in range(2*self.data.width+1):
                 if (i+j)%2 == 0:
                     continue
                 n_mils = self.__neighbors_mils(i,j)
@@ -103,20 +99,20 @@ class Solver:
                     else:
                         model.add(flux[i,j,ni,nj] <= N * cell[ic,jc].Not())
         # on ajoute un flux venant d'une cellule r qui communique avec tous les milieux de bords
-        for i in range(1,2*self.__height+1,2):
+        for i in range(1,2*self.data.height+1,2):
             flux[-1,-1,i,0] = model.new_int_var(0, N, f"flux_root_{i}_{0}")
-            flux[-1,-1,i,2*self.__width] = model.new_int_var(0, N, f"flux_root_{i}_{2*self.__width}")
-        for j in range(1,2*self.__width+1,2):
+            flux[-1,-1,i,2*self.data.width] = model.new_int_var(0, N, f"flux_root_{i}_{2*self.data.width}")
+        for j in range(1,2*self.data.width+1,2):
             flux[-1,-1,0,j] = model.new_int_var(0, N, f"flux_root_{0}_{j}")
-            flux[-1,-1,2*self.__height,j] = model.new_int_var(0, N, f"flux_root_{2*self.__height}_{j}")
+            flux[-1,-1,2*self.data.height,j] = model.new_int_var(0, N, f"flux_root_{2*self.data.height}_{j}")
 
 
         # -------------------------
         # conservation du flux
         # -------------------------
         out_root = []
-        for i in range(2*self.__height+1):
-            for j in range(2*self.__width+1):
+        for i in range(2*self.data.height+1):
+            for j in range(2*self.data.width+1):
                 if (i+j)%2 == 0:
                     continue
                 ns = self.__neighbors_mils(i,j)
@@ -145,7 +141,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !")
+            print(f"{self.data.full_game_id} insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
-            return [solver.Value(cell[index//self.__width,index%self.__width]) for index in range(self.__width*self.__height)]
+            return [solver.Value(cell[index//self.data.width,index%self.data.width]) for index in range(self.data.width*self.data.height)]
         return False

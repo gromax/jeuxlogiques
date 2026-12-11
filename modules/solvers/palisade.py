@@ -3,16 +3,10 @@ from ortools.sat.python import cp_model
 
 DELTAS = ((1,0),(-1,0),(0,1),(0,-1))
 class Solver:
-    __width:int
-    __height:int
-    __zoneSize:int
-    __clues:dict[tuple[int,int],int]
+    data:Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__zoneSize = data.zoneSize
-        self.__clues = data.clues
+        self.data = data
 
     def __neighbors(self, i:int, j:int, with_ext:bool)->list[tuple[int,int]]:
         """
@@ -20,12 +14,12 @@ class Solver:
         """
         pos = [(i+di, j+dj) for (di,dj) in DELTAS]
         if with_ext:
-            return [(ni,nj) if 0 <= ni < self.__height and 0 <= nj < self.__width else (-1,-1) for (ni,nj) in pos]
-        return [(ni,nj) for (ni,nj) in pos if 0 <= ni < self.__height and 0 <= nj < self.__width]
+            return [(ni,nj) if 0 <= ni < self.data.height and 0 <= nj < self.data.width else (-1,-1) for (ni,nj) in pos]
+        return [(ni,nj) for (ni,nj) in pos if 0 <= ni < self.data.height and 0 <= nj < self.data.width]
 
     def solve(self) -> list[int]|bool:
-        N = self.__height * self.__width
-        NZ = N // self.__zoneSize # nombres de zones
+        N = self.data.height * self.data.width
+        NZ = N // self.data.zoneSize # nombres de zones
         model = cp_model.CpModel()
 
         # -------------------------
@@ -36,14 +30,14 @@ class Solver:
         cells[(-1,-1)] = model.new_int_var(0,NZ,f"c_ext")
         model.add(cells[-1,-1] == 0)
 
-        for iline in range(self.__height):
-            for icol in range(self.__width):
+        for iline in range(self.data.height):
+            for icol in range(self.data.width):
                 cells[iline,icol] = model.new_int_var(1,NZ,f"c_{iline}_{icol}")
 
         # -------------------------
         # contraintes
         # -------------------------
-        for (iline,icol), clue in self.__clues.items():
+        for (iline,icol), clue in self.data.clues.items():
             walls = []
             for niline, nicol in self.__neighbors(iline,icol,True):
                 wall = model.new_bool_var(f"wall_({iline},{icol})-({niline},{nicol})")
@@ -58,14 +52,14 @@ class Solver:
         zones = {}
         for iZone in range(1,NZ+1):
             im_in_Zone = []
-            for iline in range(self.__height):
-                for icol in range(self.__width):
+            for iline in range(self.data.height):
+                for icol in range(self.data.width):
                     im_in = model.new_bool_var(f"({iline},{icol}) in #{iZone}")
                     im_in_Zone.append(im_in)
                     zones[iline,icol,iZone] = im_in
                     model.add(cells[iline,icol]==iZone).only_enforce_if(im_in)
                     model.add(cells[iline,icol]!=iZone).only_enforce_if(im_in.Not())
-            model.add(sum(im_in_Zone) == self.__zoneSize)
+            model.add(sum(im_in_Zone) == self.data.zoneSize)
 
         # -------------------------
         # flux des zones
@@ -74,8 +68,8 @@ class Solver:
         roots = {}
         for iZone in range(1,NZ+1):
             roots_of_Zone = []
-            for iline in range(self.__height):
-                for icol in range(self.__width):
+            for iline in range(self.data.height):
+                for icol in range(self.data.width):
                     r = model.new_bool_var(f"({iline},{icol}) is #{iZone} root")
                     roots[iline,icol,iZone] = r
                     model.add(r <= zones[iline,icol,iZone])
@@ -86,19 +80,19 @@ class Solver:
         # il y a un flux par zone
         flux = {}
         for iZone in range(1,NZ+1):
-            for iline in range(self.__height):
-                for icol in range(self.__width):
+            for iline in range(self.data.height):
+                for icol in range(self.data.width):
                     for niline,nicol in self.__neighbors(iline,icol,False):
-                        flux[iline,icol,niline,nicol,iZone] = model.new_int_var(0, self.__zoneSize, f"flux({iline},{icol})->({niline},{nicol}) pour #{iZone}")
+                        flux[iline,icol,niline,nicol,iZone] = model.new_int_var(0, self.data.zoneSize, f"flux({iline},{icol})->({niline},{nicol}) pour #{iZone}")
                         # flux seulement entre cellules actives
-                        model.add(flux[iline,icol,niline,nicol,iZone] <= self.__zoneSize * zones[iline,icol,iZone])
-                        model.add(flux[iline,icol,niline,nicol,iZone] <= self.__zoneSize * zones[niline,nicol,iZone])
+                        model.add(flux[iline,icol,niline,nicol,iZone] <= self.data.zoneSize * zones[iline,icol,iZone])
+                        model.add(flux[iline,icol,niline,nicol,iZone] <= self.data.zoneSize * zones[niline,nicol,iZone])
         # -------------------------
         # conservation du flux
         # -------------------------
         for iZone in range(1,NZ+1):
-            for iline in range(self.__height):
-                for icol in range(self.__width):
+            for iline in range(self.data.height):
+                for icol in range(self.data.width):
                     incoming = []
                     outgoing = []
 
@@ -107,7 +101,7 @@ class Solver:
                         outgoing.append(flux[iline,icol,niline,nicol,iZone])
 
                     delta = sum(incoming) - sum(outgoing)
-                    model.add(delta == 1 - self.__zoneSize).only_enforce_if(roots[iline,icol,iZone])
+                    model.add(delta == 1 - self.data.zoneSize).only_enforce_if(roots[iline,icol,iZone])
                     model.add(delta == zones[iline,icol,iZone]).only_enforce_if(roots[iline,icol,iZone].Not())
         # -------------------------
         # solve
@@ -118,7 +112,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !")
+            print(f"{self.data.full_game_id} insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
-            return [int(solver.Value(cells[i//self.__width,i%self.__width])) for i in range(N)]
+            return [int(solver.Value(cells[i//self.data.width,i%self.data.width])) for i in range(N)]
         return False

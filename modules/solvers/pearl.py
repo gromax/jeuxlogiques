@@ -1,13 +1,13 @@
 from __future__ import annotations
-from typing import Dict, Tuple
 from ortools.sat.python import cp_model
 from modules.container.pearl import Pearl as Data
+from modules.primitives.types import MCLUES_B
 
 DELTAS = ((-1,0),(0,1),(1,0),(0,-1)) # parcouru HDBG
 # j'appelerai address une paire d'index, toujours dans l'ordre
 # portant sur deux cases voisines dont les index sont donnés
 # désigne ainsi de façon unique un mur de connexion entre ces cases
-ADDRESS = Tuple[int,int]
+ADDRESS = tuple[int,int]
 
 class Cell:
     """
@@ -116,7 +116,7 @@ class Cell:
             return None
         return self.__all_walls[address]
 
-    def force_0_or_2(self, clues:dict[ADDRESS,bool], model:cp_model.CpModel):
+    def force_0_or_2(self, clues:MCLUES_B, model:cp_model.CpModel):
         """
         force 0 ou 2 cloisons actives pour cette cellule,
         exactement 2 si c'est une cellule avec clue
@@ -271,23 +271,19 @@ class Wall:
         return [w for w in preList if w is not None and w != self]
 
 class Solver:
-    __width:int
-    __height:int
-    __clues:Dict[Tuple[int,int],bool]
+    data:Data
 
     def __init__(self, data:Data):
-        self.__width = data.width
-        self.__height = data.height
-        self.__clues = data.clues
+        self.data = data
 
     def solve(self) -> list[ADDRESS]|bool:
         # on commence par créer la grille de cellules
         model = cp_model.CpModel()
         walls:dict[ADDRESS, Wall] = {}
         cells:dict[ADDRESS,Cell] = {}
-        for iline in range(self.__height):
-            for icol in range(self.__width):
-                c = Cell(self.__width, self.__height, iline, icol, cells, walls)
+        for iline in range(self.data.height):
+            for icol in range(self.data.width):
+                c = Cell(self.data.width, self.data.height, iline, icol, cells, walls)
         # on crée ensuite les murs
         for cell in cells.values():
             for cell2 in cell.neighbors():
@@ -302,7 +298,7 @@ class Solver:
         # 2 dans le cas d'une cellule avec clue
         # la fonction assure également le calcul pour les cases noires et blanches
         for cell in cells.values():
-            cell.force_0_or_2(self.__clues, model)
+            cell.force_0_or_2(self.data.clues, model)
 
         # reste à coder une contrainte de flux sur le parcours
         # nombre de walls actifs
@@ -354,7 +350,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !")
+            print(f"{self.data.full_game_id} insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             # il suffit de parcourir les addresses 
             addresses = [w.address for w in walls.values() if bool(solver.Value(w.var))]
@@ -384,7 +380,7 @@ class Solver:
         # le maillon restant devrait pointer sur output[0]
         assert addresses[0][1] == indexes[0] and addresses[0][0] == indexes[-1] \
             or addresses[0][0] == indexes[0] and addresses[0][1] == indexes[-1], "À la fin, solution ne boulce pas !"
-        coords =  [(index//self.__width,index%self.__width) for index in indexes]
+        coords =  [(index//self.data.width,index%self.data.width) for index in indexes]
         # on peut filtrer encore les coords pour les lignes droites
         output = coords[:2]
         for coord in coords[2:]:

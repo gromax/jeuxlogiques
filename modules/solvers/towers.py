@@ -2,13 +2,15 @@ from ortools.sat.python import cp_model
 from modules.container.towers import Towers as Data
 
 class Solver:
-    data:Data # informations de jeu
+    __data:Data # informations de jeu
     def __init__(self, data:Data):
-        self.data = data
+        self.__data = data
 
     def solve(self) -> list[int]|bool:
         model = cp_model.CpModel()
-        S = self.data.size
+        S = self.__data.width
+        assert S == self.__data.height
+        
 
         # -------------------------
         # cellules
@@ -20,8 +22,8 @@ class Solver:
                 c[i,j] = model.new_int_var(1, S, f"c_{i}_{j}")
 
         # valeurs connues
-        for (i,j) in self.data.knowns:
-            model.add(c[i,j] == self.data.knowns[i,j])
+        for (i,j) in self.__data.knowns:
+            model.add(c[i,j] == self.__data.knowns[i,j])
 
         # valeurs différentes
         for i in range(S):
@@ -52,7 +54,7 @@ class Solver:
                  [(i,0,0,1) for i in range(S)] + \
                  [(i,S-1,0,-1) for i in range(S)]
         
-        for (starti, startj, di, dj), clue in zip(sights, self.data.clues):
+        for (starti, startj, di, dj), clue in zip(sights, self.__data.clues):
             if clue <= 0:
                 continue
             seens = []
@@ -79,7 +81,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !!")
+            print(f"{self.__data.full_game_id} insoluble !!")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             return [solver.Value(c[index//S,index%S]) for index in range(S**2)]
         return False
