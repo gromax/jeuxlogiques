@@ -32,14 +32,20 @@ class AbstractGame(ABC):
         return self.__data.game_id
 
     def tex(self, **options) -> str:
-        assert set(options) <= {"scale"}
+        assert set(options) <= {"scale", "width", "center"}
         scale = int(options.get("scale",1))
+        width = options.get("width", "")
+        center = bool(options.get("center",False))
         output = [
             f"% {self.data.full_game_id}",
             f"\\begin{{tikzpicture}}[scale={scale}]"
         ]
         output += self.tex_items()
         output.append("\\end{tikzpicture}")
+        if width:
+            output = [f"\\resizebox{{{width}}}{{!}}{{"] + output + ["}"]
+        if center:
+            output = ["\\begin{center}"] + output + ["\\end{center}"]
         return "%\n".join(output)
 
     @abstractmethod
