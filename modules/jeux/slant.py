@@ -1,7 +1,7 @@
 from modules.container.slant import Slant as Data
 from modules.solvers.slant import Solver
 from modules.tex.misc import list_to_showList
-from modules.htmldecoder.slant import decode_html
+from modules.htmldecoder.slant2 import decode_html
 from typing import cast
 
 from modules.jeux.game import AbstractGame
