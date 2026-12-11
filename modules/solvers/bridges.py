@@ -109,7 +109,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !")
+            print(f"{self.__data.full_game_id} insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             return {(i1*w+j1, i2*w+j2):solver.Value(v) for (i1,j1,i2,j2),v in connexion_value.items()}
         return False

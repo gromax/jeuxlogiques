@@ -130,7 +130,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !")
+            print(f"{self.__data.full_game_id} insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             output = []
             for index in range(W*H):

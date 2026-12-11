@@ -51,7 +51,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !")
+            print(f"{self.__data.full_game_id} isnsoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             return [bool(solver.Value(c)) for c in cells]
         return False
