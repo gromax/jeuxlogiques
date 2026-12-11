@@ -7,17 +7,20 @@ class Star(AbstractData):
     """
     Objet contenant les données utiles
     """
-    __zones:Zones
+    __zones_container:Zones
+    __zones:tuple[CellGroup,...]
     __stars_per_zone:int
 
     def __init__(self, z:Zones, stars_per_zone:int):
         super().__init__(z.width, z.height)
-        self.__zones = z
+        self.__zones_container = z
         self.__stars_per_zone = stars_per_zone
+        _,_,zlst = z.zones()
+        self.__zones = tuple(zlst)
 
     @property
     def game_id(self) -> str:
-        return self.__zones.toTathamStr() + f";{self.__stars_per_zone}"
+        return self.__zones_container.toTathamStr() + f";{self.__stars_per_zone}"
 
     @property
     def stars_per_zone(self)->int:
@@ -32,6 +35,5 @@ class Star(AbstractData):
         return Star(z, spz)
 
     @property
-    def zones(self) -> list[CellGroup]:
-        _, _, z = self.__zones.zones()
-        return z
+    def zones(self) -> tuple[CellGroup,...]:
+        return self.__zones
