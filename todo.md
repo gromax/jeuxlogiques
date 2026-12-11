@@ -46,24 +46,29 @@ Il reste quelques problèmes :
 - [x] pearl a un décodeur sur site tatham
 - [x] hitori a un décodeur sur site tatham
 - [x] html sur undead
-- [ ] jeu filling
 - [x] html sur kenken
-- [ ] html sur tracks
-- [ ] 2e html sur slant
-- [ ] 2e html sur range
+- [x] html sur tracks
+- [x] 2e html sur range
+- [x] reprendre html bridges
+- [x] reprendre html loopy
+- [x] html pour palisade
+- [x] reprendre html norinori
+- [x] reprendre html pour square
+- [x] reprendre html pour star
+- [x] reprendre html pour stitches
+- [x] reprendre html pour thermomètres
+- [x] reprendre html pour unequal
+- [x] reprendre html pour slant
+- [x] reprendre html galaxy
+- [x] reprendre html adjacent
+- [x] reprendre html pour yingyang
+- [ ] tex de tracks
 - [ ] 2e html sur dominosa
-- [ ] reprendre html adjacent
-- [ ] reprendre html bridges
-- [ ] reprendre html galaxy
-- [ ] reprendre html loopy
-- [ ] html pour palisade
-- [ ] reprendre html norinori
-- [ ] reprendre html pour square
-- [ ] reprendre html pour star
-- [ ] reprendre html pour stitches
-- [ ] reprendre html pour thermomètres
-- [ ] reprendre html pour unequal
-- [ ] reprendre html pour yingyang
+- [x] 2e html sur slant
+- [ ] 2e html sur galaxy
+- [ ] 2e html sur unequal
+- [ ] 2e html sur adjacent
+- [ ] jeu filling
 
 En entier
 battleships : https://fr.puzzle-battleships.com/
