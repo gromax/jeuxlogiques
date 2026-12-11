@@ -42,8 +42,6 @@ class Solver:
 
     def solve(self) -> list[int]|bool:
         model = cp_model.CpModel()
-        print(self)
-        print(self.data)
         H = self.data.height
         W = self.data.width
         S = max(H,W) # normalement égaux
@@ -93,7 +91,7 @@ class Solver:
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
-            print("Insoluble !!")
+            print(f"{self.data.full_game_id} insoluble !!")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             return [solver.Value(c[index//W,index%W]) for index in range(H*W)]
         return False
