@@ -39,7 +39,7 @@ class Galaxy(AbstractGame):
         solution:list[int]|bool = self.solution
         if isinstance(solution, list):
             output.append("\\ifthenelse{\\showCor = 1}{")
-            for g in self.__groups().values():
+            for g in self.__groups(solution).values():
                 output.append(g.cadre().tex())
             output.append("}{ }")
         output.append("\\end{scope}")
