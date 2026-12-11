@@ -2,11 +2,13 @@ from modules.primitives.cellgroup import CellGroup
 from modules.solvers.palisade import Solver
 from modules.container.palisade import Palisade as Data
 from modules.tex.misc import list_to_showList
+from modules.htmldecoder.palisade import decode_html
 from typing import cast
 
 from modules.jeux.game import AbstractGame
 class Palisade(AbstractGame):
     DATA_CLASS = Data
+    HTML_METHOD = staticmethod(decode_html)
     SOLVER = Solver
 
     def tex_items(self) -> list[str]:
