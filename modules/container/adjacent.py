@@ -59,7 +59,10 @@ class Adjacent(AbstractData):
     @classmethod
     def decode(cls, game_id:str) -> "Adjacent":
         knowns = {}
-        sizeStr, valuesStr = game_id.split('a:')
+        if "a:" in game_id:
+            sizeStr, valuesStr = game_id.split('a:')
+        else:
+            sizeStr, valuesStr = game_id.split(':')
         size = int(sizeStr)
         valuesStrList = valuesStr.split(',')[:size**2]
 
