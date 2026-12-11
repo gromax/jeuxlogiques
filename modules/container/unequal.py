@@ -1,6 +1,7 @@
 from modules.primitives.direction import Direction
 from modules.primitives.types import PAIRE, MCLUES, DCLUES
 from modules.container.container import AbstractData
+from modules.primitives.direction import Direction
 from types import MappingProxyType
 
 CONSTRAINT = tuple[PAIRE,PAIRE]
@@ -13,11 +14,19 @@ class Unequal(AbstractData):
         self,
         size:int,
         knowns:DCLUES,
-        constraints:tuple[CONSTRAINT,...]
+        constraints:tuple[CONSTRAINT,...]|list[tuple[Direction,int,int]]
     ):
         super().__init__(size, size)
         self.__knowns = MappingProxyType(knowns.copy())
-        self.__constraints = constraints
+        # la contrainte donne toujours les coordonnées du plus grand, puis les coordonnées du plus petit
+        if isinstance(constraints,list):
+            paire_constraints = []
+            for d, iline, icol in constraints:
+                diline, dicol = d.delta()
+                paire_constraints.append(((iline,icol),(iline+diline,icol+dicol)))
+            self.__constraints = tuple(paire_constraints)
+        else:
+            self.__constraints = constraints
   
     @property
     def game_id(self) -> str:
