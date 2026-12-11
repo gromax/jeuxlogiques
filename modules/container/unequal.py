@@ -56,7 +56,7 @@ class Unequal(AbstractData):
         constraints:list[CONSTRAINT] = []
         knowns:dict[PAIRE, int] = {}
 
-        sizeStr, valuesStr = game_id.split('a:')
+        sizeStr, valuesStr = game_id.split(':')
         size = int(sizeStr)
         valuesStrList = valuesStr.split(',')[:size**2]
 
