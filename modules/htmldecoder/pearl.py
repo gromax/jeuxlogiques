@@ -1,6 +1,8 @@
 from modules.container.pearl import Pearl
 import modules.htmldecoder.misc as misc
 
+# devenu obsolète, site passé en svg
+
 URL = "https://fr.puzzle-masyu.com/"
 PATTERN_SIZE = r'<div class="board-back" style="position: absolute; top: 15px; left: 15px; width: ([0-9]+)px; height: ([0-9]+)px; z-index: 100;">'
 PATTERN =r'<div class="loop-dot  dot-(black|white)" tabindex="-1" style="position: absolute; top: ([0-9]+)px; left: ([0-9]+)px;"></div>'
