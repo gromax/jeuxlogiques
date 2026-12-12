@@ -13,7 +13,7 @@ DIMS = {
 MAX_COUNTS = 100
 
 def decode_html(dim:str) -> Camping:
-    assert dim in DIMS, f"Difficulté/Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dim in DIMS, f"Difficulté/Taille : choisir parmi [{",".join(DIMS.keys())}]"
     game_id:str|None = None
     counts = 0
     while game_id is None and counts<MAX_COUNTS:

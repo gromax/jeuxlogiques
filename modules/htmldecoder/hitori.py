@@ -10,7 +10,7 @@ DIMS = {
 }
 
 def decode_html(dimension:str) -> Hitori:
-    assert dimension in DIMS, f"Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     html = html_misc.get_html(url, "#game")
     size = html_misc.get_size(

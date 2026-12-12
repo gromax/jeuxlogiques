@@ -12,7 +12,7 @@ DIMS = {
 }
 
 def decode_html(dimension:str) -> Domino:
-    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     html = misc.get_html(url, "#game")
     width = {"small":6, "medium":7, "large":8}[dimension]

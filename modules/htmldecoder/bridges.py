@@ -10,7 +10,7 @@ DIMS = {
 }
 
 def decode_html(dimension:str) -> Bridges:
-    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)

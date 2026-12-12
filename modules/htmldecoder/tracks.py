@@ -14,7 +14,7 @@ DIMS = {
 MAX_COUNTS = 100
 
 def decode_html(dimension:str) -> Tracks:
-    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     game_id:str|None = None
     counts = 0
     while game_id is None and counts<MAX_COUNTS:

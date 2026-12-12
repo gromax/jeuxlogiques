@@ -21,7 +21,7 @@ PATTERN_THERMOS = r'<div[^>]*class="cell\s*selectable\s*(?P<rotate>(?:\sr[1-3])?
 PATTERN_CLUES = r'<div[^>]*class="cell\s*task\s*(?:v|h)[^>]*>([0-9]*)<'
 
 def decode_html(dimension:str) -> Thermometres:
-    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     html = misc.get_html(url, "#game")
     size, thermos = __decode_thermos(html)

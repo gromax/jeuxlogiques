@@ -16,7 +16,7 @@ PATTERN_KNOWNS = r'<div\s*class="cell\s*selectable"[^>]*>[^<]*<div[^>]*>([0-9]*)
 PATTERN_CLUES = r'<div\s*class="cell\s*task\s*task-(?P<side>top|bottom|left|right)[^>]*>\s*(?P<number>[0-9]*)\s*<\/div>'
 
 def decode_html(dimension:str) -> Towers:
-    assert dimension in DIMS, f"Difficulté/Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Difficulté/Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     html = misc.get_html(url, "#game")
     brut_content = misc.get_items(

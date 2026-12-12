@@ -33,7 +33,7 @@ OFFSETS_TOP = {
 }
 
 def decode_html(dimension:str) -> Unequal:
-    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + DIMS[dimension]
     html = misc.get_html(url, "#game")
     numbers = misc.get_items(

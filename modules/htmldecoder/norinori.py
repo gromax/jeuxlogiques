@@ -17,7 +17,7 @@ def decode_html(dimension:str) -> Norinori:
     """
     Décodeur pour le site https://fr.puzzle-norinori.com/
     """
-    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     path_str = misc.get_node_attr(
         url,

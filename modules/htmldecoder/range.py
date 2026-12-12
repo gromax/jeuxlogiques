@@ -17,7 +17,7 @@ def decode_html(dimension:str)->Range:
     """
     Décodeur pour le site https://fr.puzzle-kurodoko.com/
     """
-    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     html = htmltools.get_html(url, "#game")
     size = htmltools.get_size(html, PATTERN)

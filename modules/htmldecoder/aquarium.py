@@ -12,7 +12,7 @@ SIZES = {
 }
 
 def decode_html(size:str) -> Aquarium:
-    assert size in SIZES, f"Taille : choisir parmi [{"".join(SIZES.keys())}]"
+    assert size in SIZES, f"Taille : choisir parmi [{",".join(SIZES.keys())}]"
     url = URL + f"?size={SIZES[size]}"
     html = get_html(url, "#game")
     z = get_zones(html)

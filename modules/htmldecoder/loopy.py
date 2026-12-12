@@ -10,7 +10,7 @@ DIMS = {
 }
 
 def decode_html(dimension:str) -> Loopy:
-    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     html = misc.get_html(url, "#game")
     size = misc.get_size(html, PATTERN)

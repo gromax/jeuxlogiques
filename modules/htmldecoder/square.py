@@ -11,7 +11,7 @@ DIMS = {
 }
 
 def decode_html(dimension:str) -> Square:
-    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{"".join(DIMS.keys())}]"
+    assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     html = get_html(url, "#game")
     width, height = get_item(
