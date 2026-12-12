@@ -20,13 +20,22 @@ def get_grid_content(filename):
 
 def replacement_fct(match:re.Match[str])->str:
     grid = match.group(1)
-    m = re.match(r'scale\s*=\s*([0-9]+(?:\.[0-9]+)?)', grid)
-    scale = float(m.group(1)) if m else 1
-    center = "center" in grid
-    m = re.match(r'\s*([a-z]+\.[a-z]+)', grid)
-    if not m:
+    m_title = re.match(r'title\s*=\s*"([^"]*)"', grid)
+    options = {}
+    if m_title:
+        options["title"] = m_title.group(1)
+
+    m_width = re.match(r'width\s*=\s"([0-9]+(?:\.[0-9]+)?)', grid)
+    if m_width:
+        try:
+            options["width"] = float(m_width.group(1))
+        except:
+            print(f"Valeur de width incorrecte dans {grid}")
+
+    m_name = re.match(r'\s*([a-z]+\.[a-z]+)', grid)
+    if not m_name:
         return match.group(0)
-    name = m.group(1)
+    name = m_name.group(1)
     if name not in SELECTED_GRIDS:
         grids_list = get_grid_content(name)
         if grids_list is None:
@@ -51,7 +60,7 @@ def replacement_fct(match:re.Match[str])->str:
         return match.group(0)
     grid = G(tatham=game_id)
     try:
-        tex = grid.tex(scale=scale, center=center)
+        tex = grid.tex(**options)
     except:
         print(f"Échec du tex avec {grid.data.full_game_id}")
         return match.group(0)
