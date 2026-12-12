@@ -26,7 +26,8 @@ class Techtonic(AbstractGame):
         output += list_to_showList(
             W,
             H,
-            clues
+            clues,
+            size = 1
         )
         
         solution:list[int]|bool = self.solution
