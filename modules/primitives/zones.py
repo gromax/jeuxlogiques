@@ -100,6 +100,11 @@ class Zones:
 
     @classmethod
     def from_tag_array(cls, width:int, tags:list[Any]) -> "Zones":
+        """
+        width: largeur de grille
+        tags: list d'items représent une case de grille parcourue en ordre lexicographique
+        renvoie l'objet Zones correspondant
+        """
         assert width > 0
         N = len(tags)
         height = N//width
@@ -107,12 +112,12 @@ class Zones:
         z = Zones(width, height)
         for iline in range(height):
             for icol in range(width-1):
-                if tags[iline*width+icol] != tags[iline*width+icol+1]:
-                    z.removeVerWall(iline*(width-1)+icol)
+                if tags[iline*width+icol] == tags[iline*width+icol+1]:
+                    z.removeRightWall(iline, icol)
         for icol in range(width):
             for iline in range(height-1):
-                if tags[iline*width+icol] != tags[(iline+1)*width+icol]:
-                    z.removeHorWall(icol*(height-1)+iline)
+                if tags[iline*width+icol] == tags[(iline+1)*width+icol]:
+                    z.removeBottomWall(iline, icol)
         return z
 
     @classmethod
