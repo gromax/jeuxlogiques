@@ -10,7 +10,6 @@ PATTERN =r'<div class="loop-dot  dot-(black|white)" tabindex="-1" style="positio
 def decode_html(url_complement:str) -> Pearl:
     url = URL if url_complement == "" else URL + f"?size={url_complement}"
     html = misc.get_html(url, "#game")
-    print(html)
     width,height = misc.get_item(
         html,
         PATTERN_SIZE,
