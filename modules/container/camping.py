@@ -54,7 +54,7 @@ class Camping(AbstractData):
         top:list[int]
         width, height, content_str = tat.get_with_height(game_id)
         parts = content_str.split(',')
-        trees = tat.decode_list_int(parts[0], count_empty_spaces=True)
+        trees = tat.decode_list_int(parts[0], count_empty_spaces=True, size=height*width)
         clues_part = parts[1:]
         if len(clues_part) == 1:
             clues = tat.decode_list_int(
