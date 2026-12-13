@@ -28,7 +28,8 @@ class Bridges(AbstractData):
         islands = tat.code_grid_clues(
             self.width,
             self.height,
-            self.__islands
+            self.__islands,
+            show_zero_jump=False
         )
         return f"{self.width}x{self.height}m{self.__max_bridges}:{islands}"
     
@@ -61,7 +62,7 @@ class Bridges(AbstractData):
         self.__cons = tuple(cons)
 
     def neighborhood(self) -> dict[PAIRE,list[PAIRE]]:
-        n = {(index//self.width,index%self.width):[] for index, _ in self.__islands}
+        n = {key:[] for key in self.__islands}
         for i1,j1,i2,j2 in self.__cons:
             n[i1,j1].append((i2,j2))
             n[i2,j2].append((i1,j1))
@@ -86,6 +87,7 @@ class Bridges(AbstractData):
         m = int(res["m"])
         islands = tat.decode_grid_clues(
             width,
-            res["i"]
+            res["i"],
+            show_zero_jump = False
         )
         return Bridges(width, height, islands, m)
