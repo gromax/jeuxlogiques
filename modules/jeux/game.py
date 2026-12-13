@@ -32,14 +32,20 @@ class AbstractGame(ABC):
         return self.__data.game_id
 
     def tex(self, **options) -> str:
-        assert set(options) <= {"width", "title"}
+        assert set(options) <= {"width", "title", "add_title", "level"}
         frame_width = float(options.get("width", 8))
-        title = options.get("title", self.data.name)
-        width = frame_width-1
+        title = options.get("title", self.data.name_for_print)
+        add_title = options.get("add_title", "")
+        if add_title:
+            title += " -- "+add_title
+        width = frame_width-0.3
+        level = options.get("level", "")
+        if level:
+            level = f"\\faGraduationCap {level}"
         output = [
-            f"\\begin{{cadre}}{{{title}}}{{{frame_width}cm}}",
+            f"\\begin{{cadre}}{{{title}}}{{{frame_width}cm}}{{{level}}}",
             f"% {self.data.full_game_id}",
-            f"\\resizebox{{{width}cm}}{{!}}{{"
+            f"\\resizebox{{{width}cm}}{{!}}{{",
             f"\\begin{{tikzpicture}}[]"
         ]
         output += self.tex_items()
