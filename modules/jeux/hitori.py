@@ -28,12 +28,13 @@ class Hitori(AbstractGame):
                 solution,
                 cor = True,
                 macroname = "showColorList",
-                symbol = lambda v: 'k' if v else ' '
+                symbol = lambda v: 'k' if v else ' ',
             )
         output += list_to_showList(
             W,
             H,
-            data.clues
+            data.clues,
+            size=1
         )
         return output
 
