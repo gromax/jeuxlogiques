@@ -127,4 +127,28 @@ def svg_path_to_coords(path:str, **options)->list[list[tuple[int,int]]]:
     return out
 
 
-
+def get_path(html:str, width:int, height:int, **options) -> Zones:
+    """
+    html:contenu du fichier html
+    options:
+      pattern, si on en veut un autre
+      step, pour la taille des cases
+      offset, pour la position du 0
+    renvoie le découpage en zone correspondant
+    """
+    PATTERN = r'.*<g class="pz-l-edge-given"[^>]*><path [^>]*d="([^"]*)"[^>]*></path></g>'
+    assert set(options) <= {"pattern", "offset", "step"}
+    step = int(options.get("step", 31))
+    offset = float(options.get("offset", 9.5))
+    pattern = options.get("pattern", PATTERN)
+    m = re.match(pattern, html)
+    assert m
+    path = m.group(1)
+    options = {
+        "x_offset": offset,
+        "y_offset": offset,
+        "x_step": step,
+        "y_step":step
+    }
+    coords = svg_path_to_coords(path, **options)
+    return Zones.from_path(width, height, coords)
