@@ -26,7 +26,7 @@ class Domino(AbstractGame):
                 down,
                 cor = True,
                 commands = [
-                    "//draw[fill=red!40!white] <coord> ++ (-.4,-.4) rectangle ++ (.8,1.8);"
+                    "\\draw[fill=red!40!white] <coord> ++ (-.4,-.4) rectangle ++ (.8,1.8);"
                 ]
             )
             output += indexes_to_command(
@@ -39,13 +39,13 @@ class Domino(AbstractGame):
                 ]
             )
         output += [
-            f"\\begin{{scope}}[shift={{(0,{H})}}, yscale=-1]",
             f"\\draw[line width=.5pt] (0,0) grid[step=1] ({W}, {H});"
         ]
 
         output += list_to_showList(
             W,
             H,
-            data.clues
+            data.clues,
+            size=1
         )
         return output
