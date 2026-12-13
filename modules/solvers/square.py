@@ -105,7 +105,6 @@ class Solver:
         reçoit un dictionnaire {(i,j):id zone}
         renvoie un liste de paire [(coin supérieur, dimensions), ...]
         """
-        print(walls)
         coin = (-1,-1)
         S = self.data.width
         out:list[tuple[int,int,int]] = []
