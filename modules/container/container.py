@@ -19,6 +19,13 @@ class AbstractData(ABC):
         return self.__class__.__name__.lower()
 
     @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return self.name
+
+    @property
     def height(self) -> int:
         """
         hauteur de la grille
