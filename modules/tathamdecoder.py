@@ -117,10 +117,9 @@ def int_to_letter(value:int, **options)->str:
         50 -> zy si z_extends, sinon erreur
         51 -> zza
     """
-    assert value >= 0
     if value == 0:
         return "_"
-    if value == -1:
+    if value < 0:
         return '?'
     assert set(options) <= {"extends"}
     opt_extends = options.get("extends", "z")
