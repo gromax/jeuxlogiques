@@ -1,10 +1,12 @@
 from modules.container.unequal import Unequal
 from modules.primitives.direction import Direction
 import modules.htmldecoder.misc as misc
+import re
 
 URL = "https://fr.puzzle-futoshiki.com/"
-PATTERN_CLUE = r'<div\s*class="cell\s*selectable[^>]*>\s*<div class="number"[^>]*>([0-9]*)<\/div>'
-PATTERN_INEQ = r'<div\s*class="condition condition-(down|up|left|right)[^"]*" style="top: (-?[0-9]*)px; left: (-?[0-9]*)px;'
+PATTERN_CLUE = r'<text text-anchor="middle" dy=".35em" x="([0-9]+(?:\.[0-9]+)?)" y="([0-9]+(?:\.[0-9]+)?)"[^>]*class="pz-t pz-t-given">([0-9])</text>'
+PATTERN_INEQ = r'.*<g class="pz-l-glyph-given" shape-rendering="geometricPrecision"><path class="pz-s-sign pz-stroke" d="([^"]*)"[^>]*></path></g>'
+
 DIMS = {
     "easy":"futoshiki-5x5-easy/",
     "medium":"futoshiki-5x5-normal/",
@@ -39,14 +41,39 @@ def decode_html(dimension:str) -> Unequal:
     numbers = misc.get_items(
         html,
         PATTERN_CLUE,
-        lambda value: -1 if value == "" else int(value)
+        lambda x,y,v:(int(float(y))//46, int(float(x))//46, int(v))
     )
-    size = int(len(numbers)**0.5)
-    knowns = {(index//size, index%size):value for index,value in enumerate(numbers) if value>0}
-
-    constraints = misc.get_items(
-        html,
-        PATTERN_INEQ,
-        lambda dir, top, left:(DIRS[dir], (int(top)-OFFSETS_TOP[dir])//46, (int(left)-OFFSETS_LEFT[dir])//46)
-    )
-    return Unequal(size, knowns, constraints)
+    size = 5
+    knowns = {(iline, icol):value for iline,icol,value in numbers}
+    m = re.match(PATTERN_INEQ, html)
+    assert m is not None
+    path = m.group(1)
+    constraints = []
+    for x1s,y1s,x2s,y2s,x3s,y3s in re.findall(r'M([0-9]+(?:\.[0-9]+)?) ([0-9]+(?:\.[0-9]+)?)L([0-9]+(?:\.[0-9]+)?) ([0-9]+(?:\.[0-9]+)?)L([0-9]+(?:\.[0-9]+)?) ([0-9]+(?:\.[0-9]+)?)', path):
+        x1 = float(x1s)
+        y1 = float(y1s)
+        x2 = float(x2s)
+        y2 = float(y2s)
+        x3 = float(x3s)
+        y3 = float(y3s)
+        if y1 == y3 and y2>y1:
+            # symbole dessus>dessous
+            icol = int(x1)//46
+            iline = int(y1)//46 - 1
+            constraints.append( ((iline,icol),(iline+1,icol)) )
+        elif y1 == y3 and y2<y1:
+            # symbole dessus<dessous
+            icol = int(x1)//46
+            iline = int(y1)//46 - 1
+            constraints.append( ((iline+1,icol),(iline,icol)) )
+        elif x1 == x3 and x2>x1:
+            # symbole gauche>droite
+            icol = int(x1)//46 - 1
+            iline = int(y1)//46
+            constraints.append( ((iline,icol),(iline,icol+1)) )
+        else:
+            # symbole gauche<droite
+            icol = int(x1)//46 - 1
+            iline = int(y1)//46
+            constraints.append( ((iline,icol+1),(iline,icol)) )
+    return Unequal(size, knowns, tuple(constraints))
