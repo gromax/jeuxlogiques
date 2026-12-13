@@ -13,11 +13,34 @@ class Solver:
         deltas = [(-1,-1), (-1,0), (-1,1),
                   ( 0,-1),         ( 0,1),
                   ( 1,-1), ( 1,0), ( 1,1)]
-        return [(i+di, j+dj) for di,dj in deltas]
+        return [
+            (i+di, j+dj)
+            for di,dj in deltas
+            if 0 <= i+di < self.__data.height and 0 <= j+dj < self.__data.width
+        ]
+
+    def __lexico_neighbors(self, i:int, j:int) -> list[PAIRE]:
+        """
+        voisins dans l'ordre de lecture
+        """
+        deltas = [                 ( 0,1),
+                  ( 1,-1), ( 1,0), ( 1,1)]
+        return [
+            (i+di, j+dj)
+            for di,dj in deltas
+            if 0 <= i+di < self.__data.height and 0 <= j+dj < self.__data.width
+        ]
 
     def __side_neighbors(self, i:int, j:int) -> list[PAIRE]:
         deltas = [(-1,0), (0,1), (1,0), (0,-1)]
-        return [(i+di, j+dj) for di,dj in deltas]
+        return [
+            (i+di, j+dj)
+            for di,dj in deltas
+            if 0 <= i+di < self.__data.height and 0 <= j+dj < self.__data.width
+        ]
+
+    def __side_neighbors_indexes(self, iline:int, icol:int) -> list[int]:
+        return [i*self.__data.width+j for i,j in self.__side_neighbors(iline,icol)]
 
     def solve(self) -> tuple[list[bool],list[int]]|bool:
         """
@@ -26,82 +49,111 @@ class Solver:
           Une liste de booléesn donnant la position des tentes
           Une liste de directions indiquant pour chaque arbre, la direction de la tente associée
         """
-        LDir = list(Direction)
         model = cp_model.CpModel()
         width = self.__data.width
         height = self.__data.height
+        trees = self.__data.trees
+        N = width*height
 
         # -------------------------
         # Variables cellules
         # -------------------------
-        c = {}
+        tents:dict[PAIRE,cp_model.BoolVarT] = {}
+        for index in range(N):
+            iline = index//width
+            icol = index%width
+            tents[iline,icol] = model.new_bool_var(f"tents[{iline},{icol}]")
+            if index in trees:
+                model.add(tents[iline,icol]==False) # pas de tente sur un arbre
+                continue
+            side_cells_indexes = self.__side_neighbors_indexes(iline,icol)
+            number_of_trees = sum(1 if index in trees else 0 for index in side_cells_indexes)
+            if number_of_trees == 0:
+                model.add(tents[iline, icol] == False) # tente doit avoir au moins 1 arbre voisin
 
-        for i in range(height):
-            line = []
-            for j in range(width):
-                c[i,j] = model.new_bool_var(f"c_{i}_{j}")
-                line.append(c[i,j])
-                if i*width + j in self.__data.trees:
-                    model.add(c[i,j]==False) # pas de tente sur un arbre
-                ns = self.__side_neighbors(i,j)
-                ntrees = len([(ni,nj) for (ni,nj) in ns if ni*width + nj in self.__data.trees])
-                if ntrees == 0:
-                    model.add(c[i,j]==False) # pas de tente si pas d'arbre voisin
-            model.add(sum(line) == self.__data.right[i]) # nombre par ligne
+        # contrainte de colonne
+        for icol in range(width):
+            clue = self.__data.top[icol]
+            if  clue < 0:
+                continue
+            column = [tents[iline,icol] for iline in range(height)]
+            model.add(sum(column) == clue)
 
-        for j in range(width):
-            col = []
-            for i in range(height):
-                col.append(c[i,j])
-            model.add(sum(col) == self.__data.top[j]) # nombre par colonne
+        # contrainte de ligne
+        for iline in range(height):
+            clue = self.__data.right[iline]
+            if  clue < 0:
+                continue
+            line = [tents[iline,icol] for icol in range(width)]
+            model.add(sum(line) == clue)
 
-        # j'ajoute des cases ext pour les effets de bord
-        c_ext = model.new_bool_var(f"c_ext")
-        model.add(c_ext == False)
-        for i in range(height):
-            c[i,-1] =  c_ext
-            c[i,width] =  c_ext
-        for j in range(-1,width+1):
-            c[-1,j] = c_ext
-            c[height,j] = c_ext
-
-        # -------------------------
-        # deux tentes ne se touchent pas
-        # -------------------------
-        for i in range(height):
-            for j in range(width):
-                for (ni,nj) in self.__neighbors(i,j):
-                    model.add(c[i,j] + c[ni,nj] <= 1)
+        for iline,icol in tents:
+            for niline, nicol in self.__lexico_neighbors(iline,icol):
+                model.add(tents[iline,icol] + tents[niline,nicol] <= 1)
 
         # -------------------------
         # tout arbre doit avoir au moins une tente voisine
         # -------------------------
-        for index in self.__data.trees:
-            i = index // width
-            j = index % width
-            model.add(sum([c[ni,nj] for ni,nj in self.__side_neighbors(i,j)]) >= 1)
+        for index in trees:
+            iline = index // width
+            icol = index % width
+            neighbors_tents = [tents[niline,nicol] for niline,nicol in self.__side_neighbors(iline,icol)]
+            model.add(sum(neighbors_tents) >= 1)
 
         # ---------------------------------------
         # chaque arbre doit posséder une tente
         # ---------------------------------------
-        # on donnera un indice 1-4 pour h,d,b,g
-        indexesForTrees = []
-        deltas = [d.delta() for d in LDir]
-        for rank, index in enumerate(self.__data.trees):
-            i = index // width
-            j = index % width
-            v = model.new_int_var(0, len(LDir)-1, f"tent_for_tree_{rank}")
-            candidates = [c[i+di, j+dj] for (di,dj) in deltas]
-            model.add_element(v, candidates, 1)
-            indexTent = model.new_int_var(0, height*width-1 , f"indexTent_for_tree_{rank}")
-            indexesForTrees.append(indexTent)
-            dirs = [model.new_bool_var(d.label) for d in LDir]
-            model.add(sum(dirs) == 1)
-            for k, d in enumerate(dirs):
-                model.add(v == k).OnlyEnforceIf(d)
-                di, dj = LDir[k].delta()
-                model.add(indexTent == (i+di)*width + j+dj).OnlyEnforceIf(d)
-        model.add_all_different(indexesForTrees)
+        bas:list[cp_model.BoolVarT] = [
+            model.new_bool_var(f"bas[{index}]") for index in trees
+        ] # indique que l'arbre concerné regarde vers le bas
+
+        haut:list[cp_model.BoolVarT] = [
+            model.new_bool_var(f"haut[{index}]") for index in trees
+        ] # indique que l'arbre concerné regarde vers le haut
+
+        gauche:list[cp_model.BoolVarT] = [
+            model.new_bool_var(f"gauche[{index}]") for index in trees
+        ] # indique que l'arbre concerné regarde vers la gauche
+
+        droite:list[cp_model.BoolVarT] = [
+            model.new_bool_var(f"droite[{index}]") for index in trees
+        ] # indique que l'arbre concerné regarde vers la droite
+        mytent:list[cp_model.IntVar] = [
+            model.new_int_var(0,N-1,f"mytent[{index}]") for index in trees
+        ] # indice de la tente liée
+        model.add_all_different(mytent) # chaque arbre a une tente différente
+        for rank, index in enumerate(trees):
+            model.add(bas[rank]+haut[rank]+gauche[rank]+droite[rank]==1) # pointe dans une direction
+            iline = index // width
+            icol = index % width
+            if iline == 0:
+                model.add(haut[rank] == False)
+            else:
+                index_top = (iline-1)*width + icol
+                model.add(mytent[rank]==index_top).only_enforce_if(haut[rank])
+                model.add(mytent[rank]!=index_top).only_enforce_if(haut[rank].Not())
+                model.add(mytent[rank]!=index_top).only_enforce_if(tents[iline-1,icol].Not())
+            if iline == height-1:
+                model.add(bas[rank] == False)
+            else:
+                index_bottom = (iline+1)*width + icol
+                model.add(mytent[rank]==index_bottom).only_enforce_if(bas[rank])
+                model.add(mytent[rank]!=index_bottom).only_enforce_if(bas[rank].Not())
+                model.add(mytent[rank]!=index_bottom).only_enforce_if(tents[iline+1,icol].Not())
+            if icol == 0:
+                model.add(gauche[rank] == False)
+            else:
+                index_left = index - 1
+                model.add(mytent[rank]==index_left).only_enforce_if(gauche[rank])
+                model.add(mytent[rank]!=index_left).only_enforce_if(gauche[rank].Not())
+                model.add(mytent[rank]!=index_left).only_enforce_if(tents[iline,icol-1].Not())
+            if icol == width-1:
+                model.add(droite[rank] == False)
+            else:
+                index_right = index + 1
+                model.add(mytent[rank]==index_right).only_enforce_if(droite[rank])
+                model.add(mytent[rank]!=index_right).only_enforce_if(droite[rank].Not())
+                model.add(mytent[rank]!=index_right).only_enforce_if(tents[iline,icol+1].Not())
 
         # -------------------------
         # solve
@@ -115,7 +167,7 @@ class Solver:
             print(f"{self.__data.full_game_id} insoluble !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             return (
-                [bool(solver.Value(c[index//width,index%width])) for index in range(width*height)],
-                [solver.Value(index) for index in indexesForTrees]
+                [bool(solver.Value(tents[index//width,index%width])) for index in range(N)],
+                [solver.Value(index) for index in mytent]
             )
         return False
