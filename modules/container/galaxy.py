@@ -1,5 +1,6 @@
 from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
+import modules.tathamdecoder as tat
 
 class Galaxy(AbstractData):
     __stars:tuple[PAIRE,...]
@@ -19,17 +20,13 @@ class Galaxy(AbstractData):
         # ex : 7x7:akisdznfrqtkh
         S = 2*self.width - 1
         # les coordonnées sont doublées pour conserver des entiers
-        lastIndex = -1
-        letters = []
-        for (iline, icol) in self.__stars:
-            index = iline*S + icol
-            saut = index - lastIndex
-            assert saut > 0, "étoiles trop proches"
-            nzs = saut // 25-1 if saut%25==0 else saut//25
-            iletter = saut - nzs*25
-            letters.append("z"*nzs + chr(ord('a') + iletter - 1))
-            lastIndex = index
-        return f"{self.width}x{self.height}:{''.join(letters)}"
+        indexes = [iline*S+icol for (iline,icol) in self.__stars]
+        stars_str = tat.code_list_int(
+            indexes,
+            z_extends=True,
+            count_empty_spaces=False
+        )
+        return f"{self.width}x{self.height}:{stars_str}"
 
     @property
     def name_for_print(self) -> str:
@@ -48,19 +45,12 @@ class Galaxy(AbstractData):
         game_id: chaîne selon jeu galaxy de simon tatham
         ex: 7x7:akisdznfrqtkh
         """
-        sizeStr, contentStr = game_id.split(':')
-        width, height = map(int, sizeStr.split("x"))
-
-        values = [ord(letter) - ord('a') + 1 for letter in contentStr]
-        t = -1
-        S = 2*width - 1
-        stars = [] # les coords sont doublées pour conserver des entiers
-        for v in values:
-            t += v
-            if v == 26:
-                # un z sert à faire un saut plus grand
-                # exemple zc pour 28
-                t -= 1
-                continue
-            stars.append((t//S, t%S))
+        width, height, content_str = tat.get_with_height(game_id)
+        stars_indexes = tat.decode_list_int(
+            content_str,
+            z_extends = True,
+            count_empty_spaces = False
+        )
+        S = 2*width-1
+        stars = [(index//S, index%S) for index in stars_indexes]
         return Galaxy(width, height, stars)
