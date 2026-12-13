@@ -29,6 +29,13 @@ class Stitches(AbstractData):
         return self.__coutures
 
     @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return f"coutures à {self.__coutures} point{"s" if self.__coutures>1 else ""}"
+
+    @property
     def top(self) -> tuple[int,...]:
         return self.__clues[:self.width]
 

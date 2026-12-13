@@ -44,6 +44,13 @@ class Tracks(AbstractData):
         return self.__AB
 
     @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return "chemin de fer"
+
+    @property
     def game_id(self) -> str:
         # construit un game_id version tatham
         # ex : 8x8:zl6a6b3m9f,2,S3,3,3,3,4,8,6,2,2,2,4,8,S6,2,6

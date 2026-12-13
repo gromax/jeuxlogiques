@@ -39,6 +39,13 @@ class Towers(AbstractData):
         return f"{self.width}:{str_clues},{code_knowns}"
 
     @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return f"grattes-ciels"
+
+    @property
     def top(self) -> tuple[int, ...]:
         return self.__clues[:self.width]
     

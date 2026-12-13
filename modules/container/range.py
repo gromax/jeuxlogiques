@@ -34,6 +34,13 @@ class Range(AbstractData):
             extends = "cumul"
         )
         return f"{self.width}x{self.height}:{code}"
+
+    @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return "distance"
     
     @property
     def clues(self) -> MCLUES:

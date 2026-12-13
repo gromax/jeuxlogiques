@@ -23,6 +23,13 @@ class Star(AbstractData):
         return self.__zones_container.toTathamStr() + f";{self.__stars_per_zone}"
 
     @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return f"{self.__stars_per_zone}-étoile{"s" if self.__stars_per_zone>1 else ""}"
+
+    @property
     def stars_per_zone(self)->int:
         return self.__stars_per_zone
 

@@ -29,6 +29,13 @@ class Square(AbstractData):
         return f"{self.width}:{code}"
 
     @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return "carré"
+
+    @property
     def knowns(self) -> dict[PAIRE, int]:
         return self.__knowns
 

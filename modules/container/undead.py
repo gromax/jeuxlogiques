@@ -54,6 +54,13 @@ class Undead(AbstractData):
         return f"{self.width}x{self.height}:{self.__ghosts},{self.__vampires},{self.__zombies},{mirrorsStr},{latStr}"
 
     @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return "morts-vivants"
+
+    @property
     def top(self) -> tuple[int, ...]:
         return self.__clues[:self.width]
 

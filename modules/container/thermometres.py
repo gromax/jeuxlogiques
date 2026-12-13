@@ -31,6 +31,13 @@ class Thermometres(AbstractData):
             delta=False
         )
         return f"{self.width}x{self.height}:{thermo_str};{clues_str}"
+
+    @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return "thermomètres"
     
     @property
     def thermometres(self) -> tuple[THERMO,...]:

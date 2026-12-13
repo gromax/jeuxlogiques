@@ -30,6 +30,13 @@ class Galaxy(AbstractData):
             letters.append("z"*nzs + chr(ord('a') + iletter - 1))
             lastIndex = index
         return f"{self.width}x{self.height}:{''.join(letters)}"
+
+    @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return "galaxies"
     
     @property
     def stars(self) -> tuple[PAIRE, ...]:

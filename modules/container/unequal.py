@@ -32,6 +32,13 @@ class Unequal(AbstractData):
     def game_id(self) -> str:
         return f"{self.width}:{",".join(self.__cell_tag(index) for index in range(self.width**2))}"
 
+    @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return "inégal"
+
     def __cell_tag(self, index:int) -> str:
         iline = index//self.width
         icol = index%self.width

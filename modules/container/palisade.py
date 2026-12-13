@@ -34,7 +34,14 @@ class Palisade(AbstractData):
             show_zero_jump=False
         )
         return f"{self.width}x{self.height}n{self.__zoneSize}:{clues_str}"
-    
+
+    @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return f"palissade - zones de {self.__zoneSize}"
+
     @property
     def clues(self) -> MCLUES:
         return self.__clues
