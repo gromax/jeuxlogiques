@@ -1,7 +1,30 @@
 \usepackage{xstring}
 \usepackage{fontawesome}
-
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tcolorbox}
 % macro vérifiées
+
+% cadre
+\newenvironment{cadre}[3]{%
+\begin{tcolorbox}[%
+  fonttitle=\bfseries,%
+  title= \quad #1,%
+  arc=2mm,%
+  coltitle=black,%
+  colbacktitle=black!5!white,%
+  colframe=black!90!white,%
+  colback=white,%
+  left=0pt,%
+  right=0pt,%
+  top=0pt,%
+  bottom=0pt,%
+  width=#2,%
+  sharp corners=south,%
+  after title={\hfill #3}%
+]%
+}{%
+\end{tcolorbox}
+}
 
 
 % #1 = width, #2=height, #3=list de c, d
