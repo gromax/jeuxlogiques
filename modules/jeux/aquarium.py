@@ -13,8 +13,8 @@ class Aquarium(AbstractGame):
 
     def tex_items(self) -> list[str]:
         data = cast(Data, self.data)
-        H = self.__data.height
-        W = self.__data.width
+        H = self.data.height
+        W = self.data.width
  
         output = sideItems(
             W,
