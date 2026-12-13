@@ -36,7 +36,7 @@ class Bridges(AbstractGame):
 
         solution:dict[PAIRE,int]|bool = self.solution
         if isinstance(solution, dict):
-            list_str = ",".join([f"{index1//w}/{index1%w}/{index2//w}/{index2%w}/{v}" for (index1,index2),v in solution.items() if v > 0])
+            list_str = ",".join([f"{index1//W}/{index1%W}/{index2//W}/{index2%W}/{v}" for (index1,index2),v in solution.items() if v > 0])
             output += [
                 "\\ifthenelse{\\showCor = 1}{",
                 f"\\begin{{scope}}[shift={{(0.5,{data.height - 0.5})}}, yscale=-1]",
