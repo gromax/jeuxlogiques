@@ -26,6 +26,10 @@
 \end{tcolorbox}
 }
 
+% #1 width, #2 = ghosts, #3 = vampires, #4 = zombies
+\newcommand{\undeadHeader}[4]{
+    \draw({#1/2},-1) node{\textbf{F = #2} \quad \textbf{V = #3} \quad \textbf{Z = #4}};
+}
 
 % #1 = width, #2=height, #3=list de c, d
 % c pour /
