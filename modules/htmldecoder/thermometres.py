@@ -2,6 +2,7 @@ from modules.container.thermometres import Thermometres
 from modules.primitives.direction import Direction
 from modules.primitives.types import TuPAIRES as THERMO
 import modules.htmldecoder.misc as misc
+import re
 
 CONNEXIONS:dict[str, list[Direction]] = {
     'start': [Direction.UP],
@@ -10,6 +11,17 @@ CONNEXIONS:dict[str, list[Direction]] = {
     'curve':[Direction.UP, Direction.RIGHT]
 }
 
+"""
+passe en svg
+pour les clues, c'est semblable à du aquarium, avec th à la place de aq
+sinon pour les tehrmos, il faut chercher ce nœud
+<path class="pz-s-th-glass pz-stroke" d="M57 212L57 181L57 150L57 119L57 88L57 57L88 57L88 88L88 119L88 150L88 153.2M150 88L150 57L119 57L119 88L119 91.2M212 57L181 57L181 88L181 119L181 150L181 181L150 181L146.8 181M212 88L212 119L212 150L212 153.2M88 212L88 181L119 181L119 150L119 119L119 115.8M150 119L150 150L150 153.2M212 181L212 212L181 212L177.8 212M119 212L150 212L153.2 212" shape-rendering="geometricPrecision" stroke-width="12.8"></path>
+offset = 57
+step = 31
+chemin formé d'un point de départ avec Mx y suivi de lignes avec Lx y qui ne font jamais qu'une case à chaque fois
+"""
+
+
 
 URL = "https://fr.puzzle-thermometers.com/"
 DIMS = {
@@ -17,52 +29,46 @@ DIMS = {
     "medium":5
 }
 
-PATTERN_THERMOS = r'<div[^>]*class="cell\s*selectable\s*(?P<rotate>(?:\sr[1-3])?) (?P<type>(?:start)|(?:end)|(?:straight)|(?:curve)) [^>]*top:(?P<top>\s*[0-9]*)px[^>]*left:(?P<left>\s*[0-9]*)px'
-PATTERN_CLUES = r'<div[^>]*class="cell\s*task\s*(?:v|h)[^>]*>([0-9]*)<'
+SIZES = {
+    "small":6,
+    "medium":10
+
+}
+
+PATTERN_THERMOS = r'.*<path class="pz-s-th-glass pz-stroke"[^>]*d="([^"]*)"[^>]*></path>'
+PATTERN_CLUE = r'<text text-anchor="[^"]*" dy="\.35em" x="([0-9]+(?:\.[0-9]+)?)" y="([0-9]+(?:\.[0-9]+)?)"[^>]*class="pz-t pz-t-th-clue"[^>]*>([0-9]+)<\/text>'
 
 def decode_html(dimension:str) -> Thermometres:
     assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
+    size = SIZES[dimension]
     html = misc.get_html(url, "#game")
-    size, thermos = __decode_thermos(html)
-
-
-    clues = misc.get_items(
+    clues_brut = misc.get_items(
         html,
-        PATTERN_CLUES,
-        lambda item:int(item)
+        PATTERN_CLUE,
+        lambda xs,ys,v: (int(float(ys)-57)//31,int(float(xs)-57)//31, int(v))
     )
+    clues_top = [-1]*size
+    clues_left = [-1]*size
+    for iline,icol,v in clues_brut:
+        if iline < 0:
+            clues_top[icol] = v
+        else:
+            clues_left[iline] = v
 
-    return Thermometres(size, size, thermos, clues)
-
-def __decode_thermos(html:str) -> tuple[int, tuple[THERMO,...]]:
-    """
-    Décode le code html pour extraire le jeu
-    """
-    # morceaux de thermo
-    brut_content = misc.get_items(
-        html,
-        PATTERN_THERMOS,
-        lambda r, t, top, left:(0 if r == "" else int(r[-1]), t, int(top), int(left))
-    )
-    brut_content.sort(key= lambda item: item[2:])
-    size = int(len(brut_content)**0.5)
-    content = {(index//size,index%size): brut_content[index][:2] for index in range(size**2)}
-    starts = [(i,j) for (i,j) in content if content[i,j][1] == "start"]
-    
+    m_path = re.match(PATTERN_THERMOS, html)
+    assert m_path is not None
+    path = m_path.group(1)
     thermos:list[THERMO] = []
-    for starti, startj in starts:
-        thermo = [(starti,startj)]
-        while content[thermo[-1]][1] != "end":
-            i,j = thermo[-1]
-            r, t = content[i,j]
-            conns:list[Direction] = CONNEXIONS[t]
-            for _ in range(r):
-                conns = [c.rotate_right() for c in conns]
-            neighbors:list[tuple[int,int]] = [
-                (i+di, j+dj) for (di,dj) in [c.delta() for c in conns] if (i+di,j+dj) not in thermo
-            ]
-            assert len(neighbors) == 1
-            thermo.append(neighbors[0])
+    for thermo_str in re.findall(r'M(?:[0-9]+(?:\.[0-9]+)?) (?:[0-9]+(?:\.[0-9]+)?)(?:L(?:[0-9]+(?:\.[0-9]+)?) (?:[0-9]+(?:\.[0-9]+)?))*', path):
+        thermo:list[tuple[int,int]] = []
+        for xs, ys in re.findall(r'(?:M|L)([0-9]+(?:\.[0-9]+)?) ([0-9]+(?:\.[0-9]+)?)', thermo_str):
+            iline = int(float(ys) - 57)//31
+            icol = int(float(xs) - 57)//31
+            thermo.append((iline,icol))
         thermos.append(tuple(thermo))
-    return size, tuple(thermos)
+    return Thermometres(size, size, tuple(thermos), clues_top + clues_left)
+
+
+
+

@@ -1,5 +1,6 @@
 from modules.container.star import Star
-from modules.htmldecoder.misc import get_html, get_zones
+import modules.htmldecoder.misc as misc
+from modules.primitives.zones import Zones
 
 URL = "https://fr.puzzle-star-battle.com/"
 
@@ -10,10 +11,23 @@ DIMS = {
     "large3":7
 }
 
+SIZES = {
+    "small1":6,
+    "medium1":8,
+    "medium2":10,
+    "large3":14
+}
+
 def decode_html(dimension:str) -> Star:
     assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     spz = int(dimension[-1])
-    html = get_html(url, "#game")
-    z = get_zones(html)
+    size = SIZES[dimension]
+    path_str = misc.get_node_attr(
+        url,
+        "g.pz-l-edge-given > path",
+        "d"
+    )
+    path = misc.svg_path_to_coords(path_str or "")
+    z = Zones.from_path(size, size, path)
     return Star(z, spz)
