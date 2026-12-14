@@ -48,6 +48,7 @@ def decode_html(dimension:str) -> Thermometres:
         PATTERN_CLUE,
         lambda xs,ys,v: (int(float(ys)-57)//31,int(float(xs)-57)//31, int(v))
     )
+
     clues_top = [-1]*size
     clues_left = [-1]*size
     for iline,icol,v in clues_brut:
@@ -66,9 +67,8 @@ def decode_html(dimension:str) -> Thermometres:
             iline = int(float(ys) - 57)//31
             icol = int(float(xs) - 57)//31
             thermo.append((iline,icol))
+        # le dernier ne compte pas
+        thermo.pop()
         thermos.append(tuple(thermo))
+
     return Thermometres(size, size, tuple(thermos), clues_top + clues_left)
-
-
-
-
