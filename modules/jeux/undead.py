@@ -16,6 +16,7 @@ class Undead(AbstractGame):
         H = data.height
         W = data.width
         output = [
+            f"\\undeadHeader{{{W}}}{{{data.ghosts}}}{{{data.vampires}}}{{{data.zombies}}}",
             f"\\draw[line width=1pt] (0,0) rectangle ({W}, {H});",
             f"\\draw[line width=0.2pt] (0,0) grid[step=1] ({W}, {H});"
         ]
