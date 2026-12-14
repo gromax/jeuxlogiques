@@ -5,7 +5,7 @@ from modules.container.container import AbstractData
 import modules.tathamdecoder as tat
 
 class Thermometres(AbstractData):
-    __thermometres:tuple[tuple[tuple[int,int],...],...]
+    __thermometres:tuple[THERMO,...]
     __clues:tuple[int,...]
 
     def __init__(
