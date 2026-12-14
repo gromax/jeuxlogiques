@@ -63,7 +63,7 @@ class Bridges(AbstractGame):
             W,
             H,
             islands,
-            size=0.8
+            size=1.5
         )
         return output
 

@@ -22,7 +22,7 @@ class Stitches(AbstractGame):
             [],
             [],
             data.left,
-            size=1
+            size=1.5
         )
         output += [
             f"\\begin{{scope}}[shift={{(0,{H})}}, yscale=-1]",

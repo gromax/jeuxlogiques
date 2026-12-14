@@ -37,6 +37,6 @@ class Nurikabe(AbstractGame):
             W,
             H,
             data.clues,
-            size = 1
+            size = 1.5
         )
         return output

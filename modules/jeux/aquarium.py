@@ -23,7 +23,7 @@ class Aquarium(AbstractGame):
             [],
             [],
             data.left,
-            size=1
+            size=1.5
         )
 
         solution = self.solution

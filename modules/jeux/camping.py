@@ -36,7 +36,7 @@ class Camping(AbstractGame):
             data.right,
             [],
             [],
-            size=1
+            size=1.5
         )
 
         solution:tuple[list[bool], list[int]]|bool = self.solution

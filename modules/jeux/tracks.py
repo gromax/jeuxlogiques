@@ -28,7 +28,7 @@ class Tracks(AbstractGame):
             data.bottom,
             data.left,
             symbol = lambda item:str(item) if item != -1 else "",
-            size=1
+            size=1.5
         )
 
         solution:list[tuple[int,int]]|bool = self.solution

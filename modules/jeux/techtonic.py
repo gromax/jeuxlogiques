@@ -27,7 +27,7 @@ class Techtonic(AbstractGame):
             W,
             H,
             clues,
-            size = 1
+            size = 1.5
         )
         
         solution:list[int]|bool = self.solution
