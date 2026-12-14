@@ -4,7 +4,7 @@ import modules.htmldecoder.misc as misc
 import re
 
 URL = "https://fr.puzzle-futoshiki.com/"
-PATTERN_CLUE = r'<text text-anchor="middle" dy=".35em" x="([0-9]+(?:\.[0-9]+)?)" y="([0-9]+(?:\.[0-9]+)?)"[^>]*class="pz-t pz-t-given">([0-9])</text>'
+PATTERN_CLUE = r'<text text-anchor="middle" dy="\.35em" x="([0-9]+(?:\.[0-9]+)?)" y="([0-9]+(?:\.[0-9]+)?)"[^>]*class="pz-t pz-t-given"[^>]*>([0-9])</text>'
 PATTERN_INEQ = r'.*<g class="pz-l-glyph-given" shape-rendering="geometricPrecision"><path class="pz-s-sign pz-stroke" d="([^"]*)"[^>]*></path></g>'
 
 DIMS = {

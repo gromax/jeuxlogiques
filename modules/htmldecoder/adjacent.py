@@ -5,7 +5,7 @@ import modules.htmldecoder.misc as misc
 import re
 
 URL = "https://fr.puzzle-futoshiki.com/"
-PATTERN_CLUE = r'<text text-anchor="middle" dy=".35em" x="([0-9]+(?:\.[0-9]+)?)" y="([0-9]+(?:\.[0-9]+)?)"[^>]*class="pz-t pz-t-given">([0-9])</text>'
+PATTERN_CLUE = r'<text text-anchor="middle" dy=".35em" x="([0-9]+(?:\.[0-9]+)?)" y="([0-9]+(?:\.[0-9]+)?)"[^>]*class="pz-t pz-t-given"[^>]*>([0-9])</text>'
 PATTERN_SYMB = r'.*<path class="pz-s-dot" d="([^"]*)"[^>]*></path>'
 
 DIMS = {
@@ -24,7 +24,7 @@ def decode_html(dimension:str) -> Adjacent:
         lambda x,y,v:(int(float(y))//46, int(float(x))//46, int(v))
     )
     size = 5
-    knowns = {(index//size, index%size):value for index,value in enumerate(numbers) if value>0}
+    knowns = {(iline, icol):value for iline,icol,value in numbers}
     m = re.match(PATTERN_SYMB, html)
     assert m is not None
     path = m.group(1)
