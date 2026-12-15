@@ -34,7 +34,7 @@ class Tracks(AbstractData):
         self.__clues = tuple(clues)
         assert len(AB) == 2
         self.__AB = (AB[0],AB[1]) # indices des clues avec entrée/sortie A et B
-        # A est toujours le grand petit des 2
+        # A est toujours le grand des 2
         self.__inout = tuple([
             'A' if i == max(AB) else 'B' if i == min(AB) else '' for i in range(width+height)
         ])
@@ -42,6 +42,22 @@ class Tracks(AbstractData):
     @property
     def AB(self) -> PAIRE:
         return self.__AB
+
+    @property
+    def A(self) -> PAIRE:
+        """
+        renvoie la position (line,icol) de A
+        """
+        i = max(self.__AB)
+        return i - self.width, -1 # A toujours sur le côté gauche
+    
+    @property
+    def B(self) -> PAIRE:
+        """
+        renvoie la position (line,icol) de B
+        """
+        i = min(self.__AB)
+        return self.height, i # A toujours en bas
 
     @property
     def name_for_print(self) -> str:
