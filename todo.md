@@ -30,19 +30,19 @@ Il reste quelques problèmes :
 - [x] solver pour aquarium
 - [x] règles pearl
 - [x] règles palissade
-- [ ] règles techtonic
-- [ ] règles tracks
+- [x] règles techtonic
+- [x] règles tracks
 - [x] règles galaxy
 - [x] html pour pearl
-- [ ] règles pour range
+- [x] règles pour range
 - [x] html pour camping
-- [ ] règles pour domino
+- [x] règles pour domino
 - [x] jeu hitori
 - [x] solver pour hitori
-- [ ] règles hirori
+- [x] règles hitori
 - [x] jeu heyawake
 - [x] solver pour heyawake
-- [ ] règles heyawake
+- [x] règles heyawake
 - [x] pearl a un décodeur sur site tatham
 - [x] hitori a un décodeur sur site tatham
 - [x] html sur undead
@@ -62,13 +62,25 @@ Il reste quelques problèmes :
 - [x] reprendre html galaxy
 - [x] reprendre html adjacent
 - [x] reprendre html pour yingyang
-- [ ] tex de tracks
+- [x] tex de tracks
 - [ ] 2e html sur dominosa
 - [x] 2e html sur slant
 - [ ] 2e html sur galaxy
 - [ ] 2e html sur unequal
 - [ ] 2e html sur adjacent
 - [ ] jeu filling
+- [x] techtonic manque taille texte dans showList
+- [x] slant taille texte avec island
+- [x] grilles unequal.easy et medium sont vide
+- [x] towers hard rien
+- [x] techtonic, grille ne va pas du tout.
+- [x] problème avec camping 8x8:abcaldeddjcab,a_c_caaccabaab_b
+- [x] problème aquarium 6:a_adbd_3bda__b_4a_6a__a_ba;dedddadecaed
+- [x] problème avec bridges 7x7m2:3a5a4a2n4a5c2g1c2a1b1d
+- [ ] solver heyawake ne fonctionne pas
+- [ ] solver pour range ne fonctionne pas
+
+
 
 En entier
 battleships : https://fr.puzzle-battleships.com/
