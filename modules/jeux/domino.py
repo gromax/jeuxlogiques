@@ -35,7 +35,7 @@ class Domino(AbstractGame):
                 right,
                 cor = True,
                 commands = [
-                    "//draw[fill=red!40!white] <coord> ++ (-.4,-.4) rectangle ++ (1.8,.8);"
+                    "\\draw[fill=red!40!white] <coord> ++ (-.4,-.4) rectangle ++ (1.8,.8);"
                 ]
             )
         output += [
