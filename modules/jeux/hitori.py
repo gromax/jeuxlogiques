@@ -15,11 +15,7 @@ class Hitori(AbstractGame):
         data = cast(Data, self.data)
         H = data.height
         W = data.width
-        output = [
-            f"\\draw[line width=1pt] (0,0) rectangle ({W}, {H});",
-            f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W}, {H});"
-        ]
-
+        output = []
         solution:list[bool]|bool = self.solution
         if isinstance(solution, list):
             output += list_to_showList(
@@ -30,6 +26,12 @@ class Hitori(AbstractGame):
                 macroname = "showColorList",
                 symbol = lambda v: 'k' if v else ' ',
             )
+
+        output += [
+            f"\\draw[line width=1pt] (0,0) rectangle ({W}, {H});",
+            f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W}, {H});"
+        ]
+
         output += list_to_showList(
             W,
             H,

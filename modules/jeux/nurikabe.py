@@ -15,12 +15,8 @@ class Nurikabe(AbstractGame):
         data = cast(Data, self.data)
         W = data.width
         H = data.height
-        output = [
-            f"\\draw[line width=1pt] (0,0) rectangle ({W}, {H});",
-            f"\\draw[line width=.5pt] (0,0) grid[step=1] ({W}, {H});"
-        ]
-
         # solution
+        output = []
         solution:list[bool]|bool = self.solution
         if isinstance(solution, list):
             output += list_to_showList(
@@ -31,6 +27,11 @@ class Nurikabe(AbstractGame):
                 macroname = "showColorList",
                 symbol = lambda v: 'k' if v else ' '
             )
+
+        output += [
+            f"\\draw[line width=1pt] (0,0) rectangle ({W}, {H});",
+            f"\\draw[line width=.5pt] (0,0) grid[step=1] ({W}, {H});"
+        ]
 
         # problème
         output += list_to_showList(

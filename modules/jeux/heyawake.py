@@ -16,7 +16,20 @@ class Heyawake(AbstractGame):
         H = data.height
         W = data.width
         zones = data.zones
-        output = [
+        solution = self.solution
+        output = []
+
+        if isinstance(solution, list):
+            output += list_to_showList(
+                W,
+                H,
+                solution,
+                cor = True,
+                symbol = lambda item: 'k' if item else ' ',
+                macroname = "showColorList"
+            )
+
+        output += [
             f"\\begin{{scope}}[shift={{(0,{H})}}, yscale=-1]",
             f"\\draw[line width=.5pt] (0,0) grid[step=1] ({W},{H});"
         ]
@@ -25,16 +38,7 @@ class Heyawake(AbstractGame):
             output.append(z.cadre().tex())
         output.append("\\end{scope}")
 
-        sol = self.solution
-        if isinstance(sol, list):
-            output += list_to_showList(
-                W,
-                H,
-                sol,
-                cor = True,
-                symbol = lambda item: 'k' if item else ' ',
-                macroname = "showColorList"
-            )
+
 
         output += list_to_showList(
             W,
