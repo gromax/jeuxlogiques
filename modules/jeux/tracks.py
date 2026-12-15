@@ -37,7 +37,7 @@ class Tracks(AbstractGame):
             output.append("\\ifthenelse{\\showCor = 1}{")
             output.append(f"\\begin{{scope}}[shift={{(0.5,{H-.5})}}, yscale=-1]")
             output.append(f"\\clip (-.5,-.5) rectangle ({W-.5}, {H-.5});")
-            output.append(f"\\draw[line width=8pt, black!50] {path};")
+            output.append(f"\\draw[line width=8pt, black!50, rounded corners=10pt] {path};")
             output.append("\\end{scope}")
             output.append("}{ }")
 
@@ -53,7 +53,7 @@ class Tracks(AbstractGame):
             H,
             [symb(pos,item) for pos,item in data.rails.items()],
             varname = "\\x/\\y/\\z/\\t",
-            commands = ["\\draw[line width=8pt, black] (\\x,\\y) -| ++(\\z,\\t);"]
+            commands = ["\\draw[line width=8pt, black, rounded corners=10pt] (\\x,\\y) -| ++(\\z,\\t);"]
         )
 
         return output
