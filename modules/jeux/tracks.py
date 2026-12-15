@@ -15,7 +15,19 @@ class Tracks(AbstractGame):
         data = cast(Data, self.data)
         H = data.height
         W = data.width
-        output = [
+        output = []
+
+        solution:list[tuple[int,int]]|bool = self.solution
+        if isinstance(solution,list):
+            path = " -- ".join(f"({j},{i})" for (i,j) in solution)
+            output.append("\\ifthenelse{\\showCor = 1}{")
+            output.append(f"\\begin{{scope}}[shift={{(0.5,{H-.5})}}, yscale=-1]")
+            output.append(f"\\clip (-.5,-.5) rectangle ({W-.5}, {H-.5});")
+            output.append(f"\\draw[line width=8pt, black!50, rounded corners=10pt] {path};")
+            output.append("\\end{scope}")
+            output.append("}{ }")
+
+        output += [
             f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W}, {H});"
         ]
 
@@ -31,15 +43,7 @@ class Tracks(AbstractGame):
             size=1.5
         )
 
-        solution:list[tuple[int,int]]|bool = self.solution
-        if isinstance(solution,list):
-            path = " -- ".join(f"({j},{i})" for (i,j) in solution)
-            output.append("\\ifthenelse{\\showCor = 1}{")
-            output.append(f"\\begin{{scope}}[shift={{(0.5,{H-.5})}}, yscale=-1]")
-            output.append(f"\\clip (-.5,-.5) rectangle ({W-.5}, {H-.5});")
-            output.append(f"\\draw[line width=8pt, black!50, rounded corners=10pt] {path};")
-            output.append("\\end{scope}")
-            output.append("}{ }")
+
 
         # rails donnés
         def symb(pos,item):
