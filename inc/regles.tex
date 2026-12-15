@@ -538,57 +538,6 @@ Compléter la grille avec des nombres qui se suivent, de 1 jusqu'au nombre final
 \end{tcolorbox}
 }
 
-\newcommand{\galaxiesRules}{
-\begin{tcolorbox}[colback=white]
-
-\begin{minipage}{.5\linewidth}
-\begin{center}
-\begin{Large}
-\textbf{Galaxies}
-\end{Large}
-\end{center}
-
-\begin{itemize}
-\item Chaque cercle est une étoile qui est au centre de sa galaxie.
-\item Une galaxie est une zone \textbf{connexe} et \textbf{symétrique} par rapport à son étoile.
-
-Deux cases sont voisines si elles ont un bord en commun
-\item Il ne doit pas rester de case libre à la fin et une case ne peut appartenir qu'a une galaxie.
-\end{itemize}
-
-\end{minipage}
-\hfill
-\begin{minipage}{.5\linewidth}
-\begin{center}
-\begin{tikzpicture}[scale=1]
-\draw[line width=0.2pt] (0,0) grid[step=1] (5,5);
-\draw[line width=2pt] (1,4)--(3,4)--(3,5)--(1,5)--(1,4);
-\draw[line width=2pt] (4,4)--(5,4)--(5,5)--(4,5)--(4,4);
-\draw[line width=2pt] (1,3)--(2,3)--(2,4)--(1,4)--(1,3);
-\draw[line width=2pt] (2,2)--(3,2)--(3,3)--(4,3)--(4,5)--(3,5)--(3,4)--(2,4)--(2,2);
-\draw[line width=2pt] (1,0)--(2,0)--(2,3)--(1,3)--(1,5)--(0,5)--(0,2)--(1,2)--(1,0);
-\draw[line width=2pt] (3,1)--(4,1)--(4,2)--(5,2)--(5,4)--(4,4)--(4,3)--(3,3)--(3,1);
-\draw[line width=2pt] (2,1)--(3,1)--(3,2)--(2,2)--(2,1);
-\draw[line width=2pt] (4,1)--(5,1)--(5,2)--(4,2)--(4,1);
-\draw[line width=2pt] (0,0)--(1,0)--(1,2)--(0,2)--(0,0);
-\draw[line width=2pt] (2,0)--(5,0)--(5,1)--(2,1)--(2,0);
-\foreach \x/\y in {%
-2.0/4.5,%
-4.5/4.5,%
-1.5/3.5,%
-3.0/3.5,%
-1.0/2.5,%
-4.0/2.5,%
-2.5/1.5,%
-4.5/1.5,%
-0.5/1.0,%
-3.5/0.5%
-} {\draw(\x,\y) circle(0.3);}
-\end{tikzpicture}
-\end{center}
-\end{minipage}
-\end{tcolorbox}
-}
 
 \newcommand{\thermometresRules}{
 \begin{tcolorbox}[colback=white]
@@ -675,8 +624,6 @@ Deux cases sont voisines si elles ont un bord en commun
 \begin{minipage}{.5\linewidth}
 \begin{center}
 \begin{tikzpicture}[]
-\draw[line width=3pt] (0,0) rectangle (5,5);
-\draw[line width=1pt] (0,0) grid[step=1] (5,5);
 \showColorList{5}{5}{ {%
 k,k,k,k,k,%
  , ,k, , ,%
@@ -684,6 +631,8 @@ k,k,k,k,k,%
 k,1,k, , ,%
 k,k,k, , %
 } }%
+\draw[line width=3pt] (0,0) rectangle (5,5);
+\draw[line width=1pt] (0,0) grid[step=1] (5,5);
 \showList{5}{5}{{%
  , , , , ,%
  , , , ,2,%
@@ -1481,5 +1430,329 @@ Chaque cercle est une étoile. Il faut dessiner la \textbf{galaxie} qui l'entour
 \end{minipage}
 \end{tcolorbox}
 }
+
+
+\newcommand{\hitoriRules}{
+\begin{tcolorbox}[colback=white]
+\begin{center}
+\begin{Large}
+\textbf{Hitori ou Single}
+\end{Large}
+\end{center}
+
+\begin{minipage}{.48\linewidth}
+Il faut noircir des cases de sorte que :\begin{itemize}
+\item deux cases noires n'aient pas de bord en commun,
+\item deux chiffres identiques ne soient jamais sur une même ligne ou une même colonne,
+\item l'ensemble des cases laissées blanches soient connexes.
+\end{itemize}
+\end{minipage}
+\hfill
+\begin{minipage}{.5\linewidth}
+% hitori>5x5:deccaeaabccaddbbeeaccbcce%
+\begin{tikzpicture}[scale=0.7]%
+\draw[line width=1pt] (0,0) rectangle (5, 5);%
+\draw[line width=0.5pt] (0,0) grid[step=1] (5, 5);%
+\showList{5}{5}{ {%
+4,5,3,3,1,%
+5,1,1,2,3,%
+3,1,4,4,2,%
+2,5,5,1,3,%
+3,2,3,3,5%
+} }{ 1 }%
+\end{tikzpicture}%
+\hfill
+% hitori>5x5:deccaeaabccaddbbeeaccbcce%
+\begin{tikzpicture}[scale=0.7]%
+\showColorList{5}{5}{ {%
+ , ,k, , ,%
+ ,k, , ,k,%
+ , , ,k, ,%
+ ,k, , , ,%
+k, , ,k, %
+} }%
+\draw[line width=1pt] (0,0) rectangle (5, 5);%
+\draw[line width=0.5pt] (0,0) grid[step=1] (5, 5);%
+\showList{5}{5}{ {%
+4,5,3,3,1,%
+5,1,1,2,3,%
+3,1,4,4,2,%
+2,5,5,1,3,%
+3,2,3,3,5%
+} }{ 1 }%
+\end{tikzpicture}%
+\end{minipage}
+\end{tcolorbox}
+}
+
+
+\newcommand{\heyawakeRules}{
+\begin{tcolorbox}[colback=white]
+\begin{center}
+\begin{Large}
+\textbf{Heyawake}
+\end{Large}
+\end{center}
+
+Il faut noircir des cases en respectant ces règles :\begin{itemize}
+\item une bande blanche, horizontale ou verticale ne franchit jamais plus d'une frontière,
+\item le nombre de cases noires dans une région correspond au nombre indiqué dans la région,
+\item une région sans chiffre peut avoir un nombre quelconque de cases noires,
+\item deux cases noires n'ont aucun bord en commun,
+\item une case numérotée peut être noircie,
+\item l'ensemble des cases blanches est connexe.
+\end{itemize}
+
+Dans l'exemple, la bande en rouge franchit une frontière. Sans la case noire sur sa gauche, elle franchirait une seconde frontière.
+
+\begin{multicols}{2}
+\begin{center}
+% heyawake>6:_4a_5aa_aamb__b__baa_aaba;2_1h1_1a1a1h3k%
+\begin{tikzpicture}[scale=.8]%
+\begin{scope}[shift={(0,6)}, yscale=-1]%
+\draw[line width=.5pt] (0,0) grid[step=1] (6,6);%
+\draw[line width=2pt] (0,4) -- (0,0) -- (1,0) -- (1,4) -- cycle;%
+\draw[line width=2pt] (1,2) -- (1,0) -- (2,0) -- (2,2) -- cycle;%
+\draw[line width=2pt] (2,2) -- (2,0) -- (3,0) -- (3,2) -- cycle;%
+\draw[line width=2pt] (3,2) -- (3,0) -- (4,0) -- (4,2) -- cycle;%
+\draw[line width=2pt] (6,1) -- (4,1) -- (4,0) -- (6,0) -- cycle;%
+\draw[line width=2pt] (4,2) -- (4,1) -- (5,1) -- (5,2) -- cycle;%
+\draw[line width=2pt] (5,4) -- (5,1) -- (6,1) -- (6,4) -- cycle;%
+\draw[line width=2pt] (3,3) -- (1,3) -- (1,2) -- (3,2) -- cycle;%
+\draw[line width=2pt] (5,4) -- (3,4) -- (3,2) -- (5,2) -- cycle;%
+\draw[line width=2pt] (3,4) -- (1,4) -- (1,3) -- (3,3) -- cycle;%
+\draw[line width=2pt] (6,6) -- (0,6) -- (0,4) -- (6,4) -- cycle;%
+\end{scope}%
+\showList{6}{6}{ {%
+2,1, , , , ,%
+ , , , ,1,1,%
+ ,1, ,1, , ,%
+ , , , , , ,%
+3, , , , , ,%
+ , , , , , %
+} }{ 1.5 }%
+\end{tikzpicture}%
+\end{center}
+
+\begin{center}
+% heyawake>6:_4a_5aa_aamb__b__baa_aaba;2_1h1_1a1a1h3k%
+\begin{tikzpicture}[scale=.8]%
+\showColorList{6}{6}{ {%
+k, , ,k, , ,%
+ ,k, , ,k, ,%
+ , ,k,r,r,r,%
+k, , ,k, ,k,%
+ ,k, , , , ,%
+ , , ,k, ,k%
+} }%
+
+\begin{scope}[shift={(0,6)}, yscale=-1]%
+\draw[line width=.5pt] (0,0) grid[step=1] (6,6);%
+\draw[line width=2pt] (0,4) -- (0,0) -- (1,0) -- (1,4) -- cycle;%
+\draw[line width=2pt] (1,2) -- (1,0) -- (2,0) -- (2,2) -- cycle;%
+\draw[line width=2pt] (2,2) -- (2,0) -- (3,0) -- (3,2) -- cycle;%
+\draw[line width=2pt] (3,2) -- (3,0) -- (4,0) -- (4,2) -- cycle;%
+\draw[line width=2pt] (6,1) -- (4,1) -- (4,0) -- (6,0) -- cycle;%
+\draw[line width=2pt] (4,2) -- (4,1) -- (5,1) -- (5,2) -- cycle;%
+\draw[line width=2pt] (5,4) -- (5,1) -- (6,1) -- (6,4) -- cycle;%
+\draw[line width=2pt] (3,3) -- (1,3) -- (1,2) -- (3,2) -- cycle;%
+\draw[line width=2pt] (5,4) -- (3,4) -- (3,2) -- (5,2) -- cycle;%
+\draw[line width=2pt] (3,4) -- (1,4) -- (1,3) -- (3,3) -- cycle;%
+\draw[line width=2pt] (6,6) -- (0,6) -- (0,4) -- (6,4) -- cycle;%
+\end{scope}%
+
+\showList{6}{6}{ {%
+2,1, , , , ,%
+ , , , ,1,1,%
+ ,1, ,1, , ,%
+ , , , , , ,%
+3, , , , , ,%
+ , , , , , %
+} }{ 1.5 }%
+\end{tikzpicture}%
+\end{center}
+\end{multicols}
+\end{tcolorbox}
+}
+
+\newcommand{\rangeRules}{
+\begin{tcolorbox}[colback=white]
+\begin{minipage}{.58\linewidth}
+\begin{center}
+\begin{Large}
+\textbf{Range ou Distance ou Kurodoko}
+\end{Large}
+\end{center}
+
+
+Il faut noircir des cases de sorte que :\begin{itemize}
+\item deux cases noires n'aient pas de bord en commun,
+\item les cases blanches soient connexes,
+\item un numéro représente le nombre de cases visibles depuis la case numérotée, y compris elle même.
+\end{itemize}
+Dans l'exemple ci-contre, le 9 voit bien 9 cases (en rouge).
+\end{minipage}
+\hfill
+\begin{minipage}{.3\linewidth}
+\begin{flushright}
+% range>5x8:b6b6a9e4l4e2a8b5b%
+\begin{tikzpicture}[scale=0.7]%
+\showColorList{5}{8}{ {%
+k, ,r,k, ,%
+r,r,r,r,r,%
+ ,k,r, , ,%
+k, ,r,k, ,%
+ , ,r, , ,%
+ , ,k, , ,%
+ ,k, ,k, ,%
+k, , , , %
+} }%
+\draw[line width=1pt] (0,0) rectangle (5, 8);%
+\draw[line width=0.5pt] (0,0) grid[step=1] (5, 8);%
+
+\showList{5}{8}{ {%
+ , ,6, , ,%
+6, ,9, , ,%
+ , , ,4, ,%
+ , , , , ,%
+ , , , , ,%
+ ,4, , , ,%
+ , ,2, ,8,%
+ , ,5, , %
+} }{ 1.5 }%
+\end{tikzpicture}%
+\end{flushright}
+\end{minipage}
+\end{tcolorbox}
+}
+
+
+
+
+\newcommand{\dominoRules}{
+\begin{tcolorbox}[colback=white]
+\begin{center}
+\begin{Large}
+\textbf{Domino}
+\end{Large}
+\end{center}
+
+Il faut grouper les chiffres par deux pour former des dominos. Tous les dominos doivent être différents.
+
+\begin{multicols}{2}
+\begin{center}
+% domino>6x5:aa_abccc_ab_dcacc_bdadddbd__bb%
+\begin{tikzpicture}[]%
+\draw[line width=.5pt] (0,0) grid[step=1] (6, 5);%
+\showList{6}{5}{ {%
+1,1,0,1,2,3,%
+3,3,0,1,2,0,%
+4,3,1,3,3,0,%
+2,4,1,4,4,4,%
+2,4,0,0,2,2%
+} }{ 1 }%
+\end{tikzpicture}%
+
+\end{center}
+
+\begin{center}
+% domino>6x5:aa_abccc_ab_dcacc_bdadddbd__bb%
+\begin{tikzpicture}[]%
+\begin{scope}[shift={(.5,4.5)},yscale=-1]%
+\foreach \index in {%
+6,11,18,23%
+}{%
+\draw[fill=red!40!white] ({mod(\index,6)},{int(\index/6)}) ++ (-.4,-.4) rectangle ++ (.8,1.8);%
+}%
+\end{scope}%
+\begin{scope}[shift={(.5,4.5)},yscale=-1]%
+\foreach \index in {%
+0,2,4,7,9,13,15,19,21,25,27%
+}{%
+\draw[fill=red!40!white] ({mod(\index,6)},{int(\index/6)}) ++ (-.4,-.4) rectangle ++ (1.8,.8);%
+}%
+\end{scope}%
+\draw[line width=.5pt] (0,0) grid[step=1] (6, 5);%
+\showList{6}{5}{ {%
+1,1,0,1,2,3,%
+3,3,0,1,2,0,%
+4,3,1,3,3,0,%
+2,4,1,4,4,4,%
+2,4,0,0,2,2%
+} }{ 1 }%
+\end{tikzpicture}%
+\end{center}
+\end{multicols}
+
+\end{tcolorbox}
+}
+
+
+
+\newcommand{\tracksRules}{
+\begin{tcolorbox}[colback=white]
+\begin{center}
+\begin{Large}
+\textbf{Tracks ou Chemin de fer}
+\end{Large}
+\end{center}
+
+On doit tracer un parcours en reliant A à B sans croisement. Les indices indiquent le nombre de cases traversées par la voie dans chaque ligne et colonne.
+
+\begin{multicols}{2}
+\begin{center}
+% tracks>8x8:d9zn1j6e1a,cafbbegcedcdddcb,fo%
+\begin{tikzpicture}[scale=0.7]%
+\draw[line width=0.5pt] (0,0) grid[step=1] (8, 8);%
+\sideItems{8}{8}{ {%
+{3,1,6,2,2,5,7,3},%
+{,,,,,,B,},%
+{,,,,,,,A},%
+{5,4,3,4,4,4,3,2}%
+} }{1.5}%
+\begin{scope}[shift={(0.5, 7.5)},yscale=-1]%
+\foreach \x/\y/\z/\t in {4.5/0.0/-0.5/0.5,5.0/5.5/0.0/-1.0,-0.5/7.0/0.5/-0.5,6.0/7.5/0.0/-1.0}{%
+\draw[line width=8pt, black, rounded corners=10pt] (\x,\y) -| ++(\z,\t);%
+}%
+\end{scope}%
+\end{tikzpicture}%
+\end{center}
+
+\begin{center}
+% tracks>8x8:d9zn1j6e1a,cafbbegcedcdddcb,fo%
+\begin{tikzpicture}[scale=0.7]%
+\begin{scope}[shift={(0.5,7.5)}, yscale=-1]%
+\clip (-.5,-.5) rectangle (7.5, 7.5);%
+\draw[line width=8pt, black!50, rounded corners=10pt] (-1,7) -- (0,7) -- (0,6) -- (0,5) -- (1,5) -- (2,5) -- (2,4) -- (2,3) -- (2,2) -- (2,1) -- (2,0) -- (3,0) -- (3,1) -- (4,1) -- (4,0) -- (5,0) -- (6,0) -- (6,1) -- (6,2) -- (7,2) -- (7,3) -- (7,4) -- (6,4) -- (6,3) -- (5,3) -- (5,4) -- (5,5) -- (5,6) -- (6,6) -- (6,7) -- (6,8);%
+\end{scope}%
+\draw[line width=0.5pt] (0,0) grid[step=1] (8, 8);%
+\sideItems{8}{8}{ {%
+{3,1,6,2,2,5,7,3},%
+{,,,,,,B,},%
+{,,,,,,,A},%
+{5,4,3,4,4,4,3,2}%
+} }{1.5}%
+
+
+\begin{scope}[shift={(0.5, 7.5)},yscale=-1]%
+\foreach \x/\y/\z/\t in {4.5/0.0/-0.5/0.5,5.0/5.5/0.0/-1.0,-0.5/7.0/0.5/-0.5,6.0/7.5/0.0/-1.0}{%
+\draw[line width=8pt, black, rounded corners=10pt] (\x,\y) -| ++(\z,\t);%
+}%
+\end{scope}%
+\end{tikzpicture}%
+\end{center}
+\end{multicols}
+\end{tcolorbox}
+}
+
+
+
+
+
+
+
+
+
+
 
 
