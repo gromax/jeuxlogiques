@@ -10,6 +10,7 @@ GAMES = [
     'bridges',
     'camping',
     'domino',
+    'filling',
     'galaxy',
     'heyawake',
     'hitori',
@@ -48,6 +49,9 @@ def select(name:str) -> type[AbstractGame]:
     elif name == "domino":
         from modules.jeux.domino import Domino
         return Domino
+    elif name == "filling":
+        from modules.jeux.filling import Filling
+        return Filling
     elif name == "galaxy":
         from modules.jeux.galaxy import Galaxy
         return Galaxy
