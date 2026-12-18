@@ -62,7 +62,8 @@ def replacement_fct(match:re.Match[str])->str:
     except:
         print(f"Jeu {game_name} introuvable")
         return match.group(0)
-    grid = G(tatham=game_id)
+    transpose = "transpose" in grid
+    grid = G(tatham=game_id, transpose=transpose)
     try:
         tex = grid.tex(**options)
     except:
