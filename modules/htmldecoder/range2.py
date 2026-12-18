@@ -9,7 +9,8 @@ URL = "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/range"
 DIMS = {
     "small":"5x8",
     "medium":"7x7",
-    "large":"12x8"
+    "large":"12x8",
+    "wide":"7x20"
 }
 
 MAX_COUNTS = 100
