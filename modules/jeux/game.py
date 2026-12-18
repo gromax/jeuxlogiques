@@ -72,8 +72,9 @@ class AbstractGame(ABC):
         return solver.solve()
 
     def __init__(self, **options):
-        assert set(options) <= {"url", "tatham", "data", "file", "rank"}, "options incorrectes"
+        assert set(options) <= {"url", "tatham", "data", "file", "rank", "transpose"}, "options incorrectes"
         # pour l'instant seulement avec internet
+
         if self.DATA_CLASS is None:
             raise NotImplementedError("DATA_CLASS must be defined")
         if not issubclass(self.DATA_CLASS, AbstractData):
@@ -96,6 +97,9 @@ class AbstractGame(ABC):
             self.__data = self.__class__.get_data_from_file(filename, options.get("rank", -1))
         else:
             raise ValueError("Aucun paramètre valide")
+        transpose = bool(options.get("transpose", False))
+        if transpose:
+            self.__data = self.__data.transpose()
 
     @property
     def data(self) -> AbstractData:
