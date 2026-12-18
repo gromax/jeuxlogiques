@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-
+from typing import Self
 class AbstractData(ABC):
     """
     Contient les informations de jeu
@@ -52,7 +52,15 @@ class AbstractData(ABC):
 
     @classmethod
     @abstractmethod
-    def decode(cls, game_id:str) -> "AbstractData":
+    def decode(cls, game_id:str) -> Self:
         """
         game_id: chaîne selon jeu loopy de simon tatham
         """
+
+    def transpose(self) -> Self:
+        """
+        pas prévu sur une grille ordinaire
+        """
+        if self.width == self.height:
+            return self
+        raise ValueError(f"Transpose impossible sur {type(self).__name__} de taille {self.width}x{self.height}")
