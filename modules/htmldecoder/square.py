@@ -26,4 +26,4 @@ def decode_html(dimension:str) -> Square:
         lambda x,y,v:(int(round(float(y)-23.5,0))//30,int(round(float(x)-23.5,0))//30,int(v))
     )
     clues = {(iline,icol):value for (iline,icol,value) in list_clues}
-    return Square(width, clues)
+    return Square(width, width, clues)
