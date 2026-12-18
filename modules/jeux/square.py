@@ -23,7 +23,7 @@ class Square(AbstractGame):
         output += list_to_showList(
             W,
             H,
-            data.knowns,
+            data.clues,
             size = 1.5
         )
 
