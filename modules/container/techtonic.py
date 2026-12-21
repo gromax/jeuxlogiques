@@ -22,8 +22,7 @@ class Techtonic(AbstractData):
         super().__init__(z.width, z.height)
         self.__zones_container = z
         self.__clues = clues
-        _,_,zlst = z.zones()
-        self.__zones = tuple(zlst)
+        self.__zones = z.zones()
 
     @property
     def game_id(self) -> str:

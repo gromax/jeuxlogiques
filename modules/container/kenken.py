@@ -25,9 +25,7 @@ class Kenken(AbstractData):
     def __init__(self, z:Zones, clues:tuple[CLUE,...]):
         super().__init__(z.width, z.height)
         self.__grid = z
-        _, _, zlst = z.zones()
-        zlst.sort(key=lambda z: z.getFirstCellCoords()) # tri ordre lexicographique
-        self.__zones = tuple(zlst)
+        self.__zones = z.zones()
         self.__clues = clues
 
     @property

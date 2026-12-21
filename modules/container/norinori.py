@@ -23,8 +23,7 @@ class Norinori(AbstractData):
     def __init__(self, z:Zones):
         super().__init__(z.width, z.height)
         self.__zonesContainer = z
-        _, _, z_list = z.zones()
-        self.__zones_list = tuple(z_list)
+        self.__zones_list = z.zones()
 
     @property
     def game_id(self) -> str:

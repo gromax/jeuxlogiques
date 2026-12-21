@@ -275,23 +275,21 @@ class Zones:
         return self.__height
 
 
-    def zones(self)->tuple[list[CellGroup], list[CellGroup], list[CellGroup]]:
+    def zones(self)->tuple[CellGroup]:
         """
         renvoie les listes de zones pour les lignes, les colonnes, et les zones de la grille
         """
-        lines = [CellGroup(f"line {i}") for i in range(self.__height)]
-        cols = [CellGroup(f"col {i}") for i in range(self.__width)]
         zones = []
         for lab in set(self.__labels):
             z = CellGroup(lab)
             coordsList = self.__coords_with_label(lab)
             for iline, icol in coordsList:
                 cell:Cell = self.__cells.getCell(iline, icol)
-                lines[iline].add_coord(iline, icol,cell)
-                cols[icol].add_coord(iline, icol, cell)
                 z.add_coord(iline, icol, cell)
             zones.append(z)
-        return lines, cols, zones
+        # tri par ordre lexicographique
+        zones.sort(key=lambda z: z.getFirstCellCoords())
+        return tuple(zones)
 
     def removeRightWall(self, iline:int, icol:int):
         """

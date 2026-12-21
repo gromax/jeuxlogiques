@@ -15,8 +15,7 @@ class Star(AbstractData):
         super().__init__(z.width, z.height)
         self.__zones_container = z
         self.__stars_per_zone = stars_per_zone
-        _,_,zlst = z.zones()
-        self.__zones = tuple(zlst)
+        self.__zones = z.zones()
 
     @property
     def game_id(self) -> str:

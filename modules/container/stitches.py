@@ -17,8 +17,7 @@ class Stitches(AbstractData):
         self.__zones_container = z
         self.__clues = tuple(clues)
         self.__coutures = coutures
-        _, _, zlst = z.zones()
-        self.__zones = tuple(zlst)
+        self.__zones = z.zones()
 
     @property
     def clues(self) -> tuple[int,...]:

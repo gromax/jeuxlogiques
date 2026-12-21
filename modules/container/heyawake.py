@@ -25,8 +25,7 @@ class Heyawake(AbstractData):
     def __init__(self, z:Zones, clues:DCLUES):
         super().__init__(z.width, z.height)
         self.__zonesContainer = z
-        _,_,zlst = z.zones()
-        self.__zones_list = tuple(zlst)
+        self.__zones_list = z.zones()
         self.__clues = MappingProxyType(clues.copy())
 
     @property
