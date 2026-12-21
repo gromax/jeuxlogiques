@@ -34,10 +34,10 @@ class Palisade(AbstractGame):
             # tracer un cadre pour chaque zone
             NZ = self.__data.zoneSize
             output.append("\\ifthenelse{\\showCor=1}{")
-            output.append(f"\\begin{scope}[shift={(0,{H})}, yscale=-1]")
+            output.append(f"\\begin{{scope}}[shift={{(0,{H})}}, yscale=-1]")
             for iZone in range(1, NZ+1):
                 cells = CellGroup(f"zone #{iZone}")
-                coords = [(index//w, index%w) for (index, value) in enumerate(solution) if value == iZone]
+                coords = [(index//W, index%W) for (index, value) in enumerate(solution) if value == iZone]
                 cells.add_coords(coords)
                 output.append(cells.cadre().tex())
             output.append("\\end{scope}")
