@@ -61,7 +61,7 @@ class Solver:
             iline = index//W
             icol = index%W
             if (iline,icol) in clues:
-                model.add(blacks[iline,icol]==0)
+                model.add(blacks[iline,icol]==False)
             for (niline, nicol) in self.__DR_neighbors(iline, icol):
                 # dans 2 voisines, au moins une blanche
                 model.add_bool_or([blacks[iline,icol].Not(), blacks[niline, nicol].Not()])
@@ -69,11 +69,14 @@ class Solver:
             model.add(ups[iline,icol]==-1).only_enforce_if(blacks[iline,icol])
             model.add(lefts[iline,icol]==-1).only_enforce_if(blacks[iline,icol])
             model.add(rights[iline,icol]==-1).only_enforce_if(blacks[iline,icol])
-            model.add(downs[iline,icol]>=0).only_enforce_if(blacks[iline,icol].Not())
-            model.add(ups[iline,icol]>=0).only_enforce_if(blacks[iline,icol].Not())
-            model.add(lefts[iline,icol]>=0).only_enforce_if(blacks[iline,icol].Not())
-            model.add(rights[iline,icol]>=0).only_enforce_if(blacks[iline,icol].Not())
-
+            if iline == 0:
+                model.add(ups[iline,icol] == 0).only_enforce_if(blacks[iline,icol].Not())
+            if iline == H-1:
+                model.add(downs[iline,icol] == 0).only_enforce_if(blacks[iline,icol].Not())
+            if icol == 0:
+                model.add(lefts[iline,icol] == 0).only_enforce_if(blacks[iline,icol].Not())
+            if icol == W-1:
+                model.add(rights[iline,icol] == 0).only_enforce_if(blacks[iline,icol].Not())
             if iline>0:
                 model.add(ups[iline,icol] == ups[iline-1,icol] + 1).only_enforce_if(blacks[iline,icol].Not())
             if iline<H-1:
