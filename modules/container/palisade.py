@@ -1,5 +1,4 @@
 from modules.primitives.types import DCLUES, MCLUES
-from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
 import modules.tathamdecoder as tat
 from types import MappingProxyType
