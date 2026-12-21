@@ -78,7 +78,7 @@ class Solver:
             if (iline == H-1):
                 model.add(downs[iline,icol]==1).only_enforce_if(blacks[iline,icol].Not())
             for (niline, nicol) in self.__DR_neighbors(iline, icol):
-                neighbor_zone = self.__get_zone_index_from_coords(iline, icol)
+                neighbor_zone = self.__get_zone_index_from_coords(niline, nicol)
                 if myzone != neighbor_zone:
                     # frontière entre les 2
                     if niline>iline:
