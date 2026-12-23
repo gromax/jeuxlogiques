@@ -11,7 +11,7 @@ class Solver:
     def solve(self) -> list[tuple[int,int,int]]|bool:
         model = cp_model.CpModel()
         S = self.data.width
-        knowns = self.data.knowns
+        knowns = self.data.clues
 
         # --------------------------------------------------
         # s[i,j] taille du carré auquel appartient la cellule
