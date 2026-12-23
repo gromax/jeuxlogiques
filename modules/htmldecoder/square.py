@@ -7,7 +7,9 @@ PATTERN_SIZE = r'<div class="pz-overlay" style="position: absolute; left: 0px; t
 
 DIMS = {
     "easy":2,
-    "hard":3
+    "hard":3,
+    "large":5,
+    "xlargeandeasy":8
 }
 
 def decode_html(dimension:str) -> Square:
