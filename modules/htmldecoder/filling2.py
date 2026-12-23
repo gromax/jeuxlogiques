@@ -4,7 +4,7 @@ from random import randrange
 
 
 
-URL = "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/range"
+URL = "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/filling"
 
 DIMS = {
     "small":"7x9",
