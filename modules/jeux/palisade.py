@@ -32,7 +32,7 @@ class Palisade(AbstractGame):
         solution:list[int]|bool = self.solution
         if isinstance(solution,list):
             # tracer un cadre pour chaque zone
-            NZ = self.__data.zoneSize
+            NZ = self.data.zoneSize
             output.append("\\ifthenelse{\\showCor=1}{")
             output.append(f"\\begin{{scope}}[shift={{(0,{H})}}, yscale=-1]")
             for iZone in range(1, NZ+1):
