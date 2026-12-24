@@ -52,3 +52,29 @@ class Heyawake(AbstractData):
     @property
     def clues(self) -> MCLUES:
         return self.__clues
+
+    def __get_zone(self, iline, icol) -> CellGroup:
+        for z in self.zones:
+            if z.has(iline,icol):
+                return z
+        raise ValueError(f"({iline},{icol}) introuvable dans les zones.")
+
+    def doubled_clues(self) -> dict[tuple[int,int],int] :
+        """
+        Il s'agit de fournir un dict des clues doublées
+        car pour le tex il gênant de devoir noircir l'indice
+        """
+        base = {key:value for key,value in self.clues.items()}
+        for iline, icol in self.clues:
+            # repérage de la bonne zone
+            v = self.__clues[iline,icol]
+            if v <= 1:
+                # pas besoin de doubler un 0 ou un 1
+                continue
+            z = self.__get_zone(iline,icol)
+            for i,j in z.coords():
+                if (i,j) != (iline,icol):
+                    base[i,j] = base[iline,icol]
+                    break
+        return base
+

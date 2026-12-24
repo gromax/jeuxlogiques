@@ -43,7 +43,7 @@ class Heyawake(AbstractGame):
         output += list_to_showList(
             W,
             H,
-            data.clues,
+            data.doubled_clues(),
             size=1.5
         )
 
