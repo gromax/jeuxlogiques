@@ -2,12 +2,15 @@ from modules.primitives.direction import Direction
 from modules.primitives.types import PAIRE
 from modules.container.container import AbstractData
 import modules.tathamdecoder as tat
-
+from types import MappingProxyType
+from collections.abc import Mapping
 
 Symbol = tuple[Direction, Direction]
+RAIL_CLUES = Mapping[PAIRE,Symbol]
+
 
 class Tracks(AbstractData):
-    __rails:dict[PAIRE, Symbol]
+    __rails:RAIL_CLUES
     __clues:tuple[int,...]
     __AB:PAIRE
     __inout:tuple[str, ...]
@@ -30,7 +33,7 @@ class Tracks(AbstractData):
             AB:list[int]
         ):
         super().__init__(width,height)
-        self.__rails = rails.copy()
+        self.__rails = MappingProxyType(rails.copy())
         self.__clues = tuple(clues)
         assert len(AB) == 2
         self.__AB = (AB[0],AB[1]) # indices des clues avec entrée/sortie A et B
@@ -96,8 +99,8 @@ class Tracks(AbstractData):
         return -1
 
     @property
-    def rails(self) -> dict[PAIRE, Symbol]:
-        return self.__rails.copy()
+    def rails(self) -> RAIL_CLUES:
+        return self.__rails
     
     @property
     def top(self) -> tuple[int,...]:

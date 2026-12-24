@@ -8,11 +8,9 @@ Symbol = tuple[Direction,Direction]
 
 class Solver:
     data:Data
-    __rails:dict[tuple[int,int], Symbol]
 
     def __init__(self, data:Data):
         self.data = data
-        self.__rails = data.rails
 
     def solve(self) -> list[tuple[int,int]]|bool:
         # on commence par créer la grille de cellules
@@ -72,6 +70,14 @@ class Solver:
                 continue
             model.add(sum(cell_walls) == 2).only_enforce_if(cells[iline,icol])
             model.add(sum(cell_walls) == 0).only_enforce_if(cells[iline,icol].Not())
+
+        # lecture des rails donnés
+        for (iline,icol), s in self.data.rails.items():
+            model.add(cells[iline,icol] == True)
+            for dir in s:
+                model.add(passages[iline,icol,dir]==True)
+
+
 
         # connexité de l'ensemble
         # on ne peut pas forcément compter sur les clues qui pourraien ne pas être données entièrement
