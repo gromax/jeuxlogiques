@@ -453,7 +453,30 @@
     \end{scope}
 }
 
+% #1 = width, #2=height, #3 = list, #4=text size
+\newcommand{\showListBold}[4]{
+    \setcounter{col}{0}
+    \setcounter{row}{0}
+    \begin{scope}[shift={(.5,{#2-.5})},yscale=-1]
+    \foreach \it in #3 {
+        \ifthenelse{ \value{col}= #1 }{
+            \stepcounter{row};
+            \setcounter{col}{0};
+        }{}
+        \ifthenelse{ \equal{\it}{b} }{
+            \fill[black!50] ({\value{col}-.5},{\value{row}-.5}) rectangle ++ (1,1);
+        }{
+            \ifthenelse{ \equal{\it}{+} }{
+                \node[anchor=center, scale=#4] at (\value{col},\value{row}) {$\bm{+}$};
+            }{
+                \node[anchor=center, scale=#4] at (\value{col},\value{row}) {\textbf{\it}};            
+            }
+        }
 
+        \stepcounter{col};
+    }
+    \end{scope}
+}
 
 
 
