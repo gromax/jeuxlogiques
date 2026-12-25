@@ -284,6 +284,27 @@
         \ifthenelse{ \equal{\it}{S} }{
             \node[anchor=center, scale=#4] at (\value{col},\value{row}) {\faStar};
         }{}
+        \ifthenelse{ \equal{\it}{BS} }{ % black square
+			\begin{scope}[shift={({\value{col},\value{row}})}, scale=#4]
+            \draw [fill=black, line width=1.5pt] (.25,.25) -| (-.25,-.25) -| cycle;
+            \end{scope}
+        }{}
+        \ifthenelse{ \equal{\it}{WS} }{ % white square
+			\begin{scope}[shift={({\value{col},\value{row}})}, scale=#4]
+            \draw [fill=white, line width=1.5pt] (.25,.25) -| (-.25,-.25) -| cycle;
+            \end{scope}
+        }{}
+        \ifthenelse{ \equal{\it}{BL} }{ % black lozenge
+			\begin{scope}[shift={({\value{col},\value{row}})}, scale=#4]
+            \draw [fill=black, line width=1.5pt] (0,.25) -- (.25,0) -- (0,-.25) -- (-.25,0) -- cycle;
+            \end{scope}
+        }{}
+        \ifthenelse{ \equal{\it}{WL} }{ % white lozenge
+			\begin{scope}[shift={({\value{col},\value{row}})}, scale=#4]
+            \draw [fill=white, line width=1.5pt] (0,.25) -- (.25,0) -- (0,-.25) -- (-.25,0) -- cycle;
+            \end{scope}
+        }{}
+
 
         \stepcounter{col};
     }
