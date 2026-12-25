@@ -604,10 +604,20 @@ Compléter la grille avec des nombres qui se suivent, de 1 jusqu'au nombre final
 \item Il ne doit pas y avoir de mare dans la rivière. La zone en noir ne doit pouvoir contenir aucun carré $2\times 2$.
 \end{itemize}
 
+\medskip
+\emph{Dans les grandes grilles, il peut être fastidieux de griser les cases bordant les 1. Ces cases pourront être données déjà grisées.}
 
+\medskip
 \begin{minipage}{.5\linewidth}
 \begin{center}
 \begin{tikzpicture}[]
+\showColorList{5}{5}{ {%
+ , , , , ,%
+ , , , , ,%
+ ,k, , ,k,%
+k, ,k, , ,%
+ ,k, , , %
+} }%
 \draw[line width=1pt] (0,0) grid[step=1] (5,5);
 \showListBold{5}{5}{{%
  , , , , ,%
@@ -627,7 +637,7 @@ Compléter la grille avec des nombres qui se suivent, de 1 jusqu'au nombre final
 k,k,k,k,k,%
  , ,k, , ,%
  ,k,k,k,k,%
-k,1,k, , ,%
+k, ,k, , ,%
 k,k,k, , %
 } }%
 \draw[line width=1pt] (0,0) grid[step=1] (5,5);
