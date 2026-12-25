@@ -1280,8 +1280,8 @@ S, , , , ,%
 \end{center}
 
 Il faut tracer une boucle qui passe par le centre de certaines cases et traverse les bords à angle droit.\begin{itemize}
-\item La boucle doit tourner à angle droit quand elle passe par un cercle noir et poursuivre en ligne droite sur au moins 2 cases de chaque côté ;
-\item traverser les cercles blancs en ligne droite mais tourner à la case d'après sur un côté au moins.
+\item La boucle doit tourner à angle droit quand elle passe par un carré noir et poursuivre en ligne droite sur au moins 2 cases de chaque côté ;
+\item traverser les losanges blancs en ligne droite mais tourner à la case d'après sur un côté au moins.
 \end{itemize}
 
 \medskip
@@ -1290,16 +1290,15 @@ Il faut tracer une boucle qui passe par le centre de certaines cases et traverse
 % pearl%
 % 6x6:BgWaWdBbBaBaWWhBbB%
 \begin{tikzpicture}[scale=1]%
-\draw[line width=.5pt] (0,0) rectangle (6, 6);%
-\draw[line width=.1pt] (0,0) grid[step=1] (6, 6);%
-\showCircleList{6}{6}{ {%
-N, , , , , ,%
- , ,B, ,B, ,%
- , , ,N, , ,%
-N, ,N, ,B,B,%
- , , , , , ,%
- , ,N, , ,N%
-} }{0.3}%
+\draw[line width=1pt] (0,0) grid[step=1] (6, 6);%
+\showListSymbol{6}{6}{ {%
+BS,  ,  ,  ,  ,  ,%
+  ,  ,WL,  ,WL,  ,%
+  ,  ,  ,BS,  ,  ,%
+BS,  ,BS,  ,WL,WL,%
+  ,  ,  ,  ,  ,  ,%
+  ,  ,BS,  ,  ,BS%
+} }{1}%
 \end{tikzpicture}
 \end{center}
 \end{minipage}
@@ -1309,19 +1308,18 @@ N, ,N, ,B,B,%
 % pearl%
 % 6x6:BgWaWdBbBaBaWWhBbB%
 \begin{tikzpicture}[scale=1]%
-\draw[line width=.5pt] (0,0) rectangle (6, 6);%
-\draw[line width=.1pt] (0,0) grid[step=1] (6, 6);%
+\draw[line width=1pt] (0,0) grid[step=1] (6, 6);%
 \begin{scope}[shift={(0.5,5.5)}, yscale=-1]%
 \draw[line width=2pt] (4,5) -- (5,5) -- (5,2) -- (4,2) -- (4,4) -- (3,4) -- (3,2) -- (1,2) -- (1,1) -- (5,1) -- (5,0) -- (0,0) -- (0,3) -- (2,3) -- (2,5) -- (3,5) -- cycle;%
 \end{scope}%
-\showCircleList{6}{6}{ {%
-N, , , , , ,%
- , ,B, ,B, ,%
- , , ,N, , ,%
-N, ,N, ,B,B,%
- , , , , , ,%
- , ,N, , ,N%
-} }{0.3}%
+\showListSymbol{6}{6}{ {%
+BS,  ,  ,  ,  ,  ,%
+  ,  ,WL,  ,WL,  ,%
+  ,  ,  ,BS,  ,  ,%
+BS,  ,BS,  ,WL,WL,%
+  ,  ,  ,  ,  ,  ,%
+  ,  ,BS,  ,  ,BS%
+} }{1}%
 \end{tikzpicture}
 \end{center}
 \end{minipage}

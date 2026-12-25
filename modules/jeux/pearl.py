@@ -16,8 +16,7 @@ class Pearl(AbstractGame):
         W = data.width
         H = data.height
         output = [
-            f"\\draw[line width=.5pt] (0,0) rectangle ({W}, {H});",
-            f"\\draw[line width=.1pt] (0,0) grid[step=1] ({W}, {H});"
+            f"\\draw[line width=1pt] (0,0) grid[step=1] ({W}, {H});"
         ]
 
         # solution
@@ -37,8 +36,8 @@ class Pearl(AbstractGame):
             data.clues,
             cor = False,
             default = ' ',
-            macroname = "showCircleList",
-            symbol = lambda v: 'N' if v is True else 'B',
-            addDims = [0.3]
+            macroname = "showListSymbol",
+            symbol = lambda v: 'BS' if v is True else 'WL',
+            size = 1
         )
         return output
