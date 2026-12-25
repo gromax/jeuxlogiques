@@ -38,6 +38,7 @@ class Nurikabe(AbstractGame):
             W,
             H,
             data.clues,
+            macroname = "showListBold", #grille souvent beaucoup réduite
             size = 1.5
         )
         return output
