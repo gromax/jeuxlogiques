@@ -24,7 +24,7 @@ class Pearl(AbstractGame):
         if isinstance(solution, list):
             path = " -- ".join(f"({j},{i})" for (i,j) in solution)
             output.append("\\ifthenelse{\\showCor = 1}{")
-            output.append(f"\\begin{{scope}}[shift={{(0.5,{H})}}, yscale=-1]")
+            output.append(f"\\begin{{scope}}[shift={{(0.5,{H-.5})}}, yscale=-1]")
             output.append(f"\\draw[line width=2pt] {path} -- cycle;")
             output.append("\\end{scope}")
             output.append("}{ }")
