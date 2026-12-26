@@ -4,13 +4,14 @@ import modules.htmldecoder.misc as misc
 import re
 
 URL = "https://fr.puzzle-futoshiki.com/"
-PATTERN_CLUE = r'<text text-anchor="middle" dy="\.35em" x="([0-9]+(?:\.[0-9]+)?)" y="([0-9]+(?:\.[0-9]+)?)"[^>]*class="pz-t pz-t-given"[^>]*>([0-9])</text>'
+PATTERN_CLUE = r'<text text-anchor="middle" dy="\.35em" x="([0-9]+(?:\.[0-9]+)?)" y="([0-9]+(?:\.[0-9]+)?)"[^>]*class="pz-t pz-t-given pz-clue"[^>]*>([0-9])</text>'
 PATTERN_INEQ = r'.*<g class="pz-l-glyph-given" shape-rendering="geometricPrecision"><path class="pz-s-sign pz-stroke" d="([^"]*)"[^>]*></path></g>'
 
 DIMS = {
     "easy":"futoshiki-5x5-easy/",
     "medium":"futoshiki-5x5-normal/",
-    "hard":"futoshiki-5x5-hard/"
+    "hard":"futoshiki-5x5-hard/",
+    "large":"futoshiki-7x7-easy/"
 }
 
 DIRS = {
@@ -43,7 +44,7 @@ def decode_html(dimension:str) -> Unequal:
         PATTERN_CLUE,
         lambda x,y,v:(int(float(y))//46, int(float(x))//46, int(v))
     )
-    size = 5
+    size = 7 if dimension == "large" else 5
     knowns = {(iline, icol):value for iline,icol,value in numbers}
     m = re.match(PATTERN_INEQ, html)
     assert m is not None
