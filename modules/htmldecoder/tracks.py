@@ -8,7 +8,8 @@ URL = "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/tracks"
 
 DIMS = {
     "easy":"8x8de",
-    "tricky":"8x8dt"
+    "tricky":"8x8dt",
+    "wide":"20x6dt"
 }
 
 MAX_COUNTS = 100
