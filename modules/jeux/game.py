@@ -91,10 +91,10 @@ class AbstractGame(ABC):
             assert isinstance(data, self.DATA_CLASS)
             self.__data = data
         elif "file" in options:
-            file = str(options.get("fil"))
+            file = str(options.get("file"))
             game_name = self.DATA_CLASS.__name__.lower()
             filename = f"{game_name}.{file}"
-            self.__data = self.__class__.get_data_from_file(filename, options.get("rank", -1))
+            self.__get_data_from_file(filename, options.get("rank", -1))
         else:
             raise ValueError("Aucun paramètre valide")
         transpose = bool(options.get("transpose", False))
@@ -111,12 +111,11 @@ class AbstractGame(ABC):
             raise NotImplementedError(f"Le chargement html n'est pas implémentée pour {cls.__name__}")
         return cls.HTML_METHOD(dimension)
 
-    @classmethod
-    def get_data_from_file(cls, filename:str, rank:int=-1):
+    def __get_data_from_file(self, filename:str, rank:int=-1):
         if not filename.endswith(".txt"):
             filename += ".txt"
         assert os.path.exists(PATH + filename), f"{PATH}{filename} n'existe pas."
-        assert isinstance(cls.DATA_CLASS, AbstractData)
+        assert self.DATA_CLASS is not None, "DATA_CLASS must be defined"
         with open(PATH + filename, 'r', encoding='utf8') as f:
             lines = f.readlines()
         n = len(lines)
@@ -125,6 +124,5 @@ class AbstractGame(ABC):
         else:
             rank = randrange(n)
         game_id = lines[rank].strip()
-        return cls.DATA_CLASS.decode(game_id)
-        
+        self.__data = self.DATA_CLASS.decode(game_id)
 
