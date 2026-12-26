@@ -1,4 +1,4 @@
-from modules.container.tracks import Tracks as Data
+from modules.container.tracks import Tracks as Data, RAIL_CLUES, Symbol
 from modules.solvers.tracks import Solver
 from modules.tex.misc import sideItems, list_command_raw
 from modules.htmldecoder.tracks import decode_html
@@ -43,21 +43,29 @@ class Tracks(AbstractGame):
             size=1.5
         )
 
-
-
         # rails donnés
-        def symb(pos,item):
+        # cas des rails coudés
+        def symb(pos:tuple[int,int],item:Symbol):
             i,j = pos
             d1, d2 = item
             y,x = d1.delta()
             t,z = d2.delta()
             return f"{x/2+j}/{y/2+i}/{(z-x)/2}/{(t-y)/2}"
+
         output += list_command_raw(
             W,
             H,
-            [symb(pos,item) for pos,item in data.rails.items()],
+            [symb(pos,item) for pos,item in data.curved_rails().items() ],
             varname = "\\x/\\y/\\z/\\t",
             commands = ["\\draw[line width=8pt, black, rounded corners=10pt] (\\x,\\y) -| ++(\\z,\\t);"]
+        )
+
+        output += list_command_raw(
+            W,
+            H,
+            [symb(pos,item) for pos,item in data.straight_rails().items() ],
+            varname = "\\x/\\y/\\z/\\t",
+            commands = ["\\draw[line width=8pt, black, rounded corners=10pt] (\\x,\\y) -- ++(\\z,\\t);"]
         )
 
         return output

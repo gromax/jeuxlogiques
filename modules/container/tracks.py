@@ -101,7 +101,22 @@ class Tracks(AbstractData):
     @property
     def rails(self) -> RAIL_CLUES:
         return self.__rails
-    
+
+    def curved_rails(self) -> dict[PAIRE, Symbol]:
+        return {
+            key:item
+            for key,item in self.__rails.items()
+            if item != self.TAGS[1] and item != self.TAGS[5]
+        }
+
+    def straight_rails(self) -> dict[PAIRE, Symbol]:
+        return {
+            key:item
+            for key,item in self.__rails.items()
+            if item == self.TAGS[1] or item == self.TAGS[5]
+        }
+
+
     @property
     def top(self) -> tuple[int,...]:
         return self.__clues[:self.width]
