@@ -6,7 +6,8 @@ URL = "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/bridges"
 
 DIMS = {
     "small":"7x7i30e10m2d1",
-    "medium":"10x10i30e10m2d1"
+    "medium":"10x10i30e10m2d1",
+    "large":"15x15i30e10m2d2"
 }
 MAX_COUNTS = 100
 def decode_html(dimension:str) -> Bridges:
