@@ -57,13 +57,14 @@ class Bridges(AbstractGame):
             {(i,j):True for (i,j) in islands},
             symbol = lambda it:"B" if it else '',
             macroname = "showCircleList",
-            size=0.4
+            size=0.6
         )
         output += list_to_showList(
             W,
             H,
             islands,
-            size=1.5
+            macroname="showListBold",
+            size=2
         )
         return output
 
