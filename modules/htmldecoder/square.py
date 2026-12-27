@@ -9,7 +9,7 @@ DIMS = {
     "easy":2,
     "hard":3,
     "large":5,
-    "xlargeandeasy":8
+    "xlargeandeasy":6
 }
 
 def decode_html(dimension:str) -> Square:
