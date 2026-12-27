@@ -108,11 +108,13 @@ class Solver:
         # -------------------------
 
         solver = cp_model.CpSolver()
-        solver.parameters.max_time_in_seconds = 10
+        solver.parameters.max_time_in_seconds = 20
 
         status = solver.Solve(model)
         if status == cp_model.INFEASIBLE:
             print(f"{self.data.full_game_id} insoluble !")
+        if status == cp_model.MODEL_INVALID:
+            print(f"{self.data.full_game_id} > modèle invalide !")
         if status == cp_model.FEASIBLE or status == cp_model.OPTIMAL:
             return [int(solver.Value(cells[i//self.data.width,i%self.data.width])) for i in range(N)]
         return False
