@@ -29,7 +29,8 @@ class Bridges(AbstractData):
             self.width,
             self.height,
             self.__islands,
-            show_zero_jump=False
+            show_zero_jump=False,
+            extends="cumul"
         )
         return f"{self.width}x{self.height}m{self.__max_bridges}:{islands}"
     
@@ -88,6 +89,7 @@ class Bridges(AbstractData):
         islands = tat.decode_grid_clues(
             width,
             res["i"],
-            show_zero_jump = False
+            show_zero_jump = False,
+            extends="cumul"
         )
         return Bridges(width, height, islands, m)
