@@ -23,7 +23,8 @@ class Square(AbstractGame):
             W,
             H,
             data.clues,
-            size = 1.5
+            macroname="showListBold",
+            size = 2
         )
 
         solution:list[tuple[int,int,int]]|bool = self.solution
