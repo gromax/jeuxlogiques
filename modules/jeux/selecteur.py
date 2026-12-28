@@ -7,6 +7,7 @@ from modules.jeux.game import AbstractGame
 GAMES = [
     'adjacent',
     'aquarium',
+    'battleships',
     'bridges',
     'camping',
     'domino',
@@ -40,6 +41,9 @@ def select(name:str) -> type[AbstractGame]:
     if name == "aquarium":
         from modules.jeux.aquarium import Aquarium
         return Aquarium
+    if name == "battleships":
+        from modules.jeux.battleships import Battleships
+        return Battleships
     elif name == "bridges" or name == "ponts":
         from modules.jeux.bridges import Bridges
         return Bridges
