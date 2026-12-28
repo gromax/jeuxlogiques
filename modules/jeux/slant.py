@@ -35,7 +35,7 @@ class Slant(AbstractGame):
             H+1,
             data.clues,
             macroname = "islands",
-            size = 1.2,
+            size = 1.5,
             addDims = [0.3]
         )
         return output
