@@ -28,7 +28,7 @@ class Tracks(AbstractGame):
             output.append("}{ }")
 
         output += [
-            f"\\draw[line width=0.5pt] (0,0) grid[step=1] ({W}, {H});"
+            f"\\draw[line width=1pt] (0,0) grid[step=1] ({W}, {H});"
         ]
 
         # valeurs sur les bords
