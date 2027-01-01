@@ -16,6 +16,7 @@ GAMES = [
     'heyawake',
     'hitori',
     'kenken',
+    'lits',
     'loopy',
     'norinori',
     'nurikabe',
@@ -68,6 +69,9 @@ def select(name:str) -> type[AbstractGame]:
     elif name == "kenken":
         from modules.jeux.kenken import Kenken
         return Kenken
+    elif name == "lits":
+        from modules.jeux.lits import Lits
+        return Lits
     elif name == "loopy":
         from modules.jeux.loopy import Loopy
         return Loopy
