@@ -35,6 +35,13 @@ class Bridges(AbstractData):
         return f"{self.width}x{self.height}m{self.__max_bridges}:{islands}"
     
     @property
+    def name_for_print(self) -> str:
+        """
+        renvoie un nom adapté pour l'impression
+        """
+        return "passerelles"
+    
+    @property
     def islands(self) -> MCLUES:
         return self.__islands
 
