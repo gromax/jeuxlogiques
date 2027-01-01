@@ -1,7 +1,3 @@
-"""
-Décodeur pour le site https://fr.puzzle-heyawake.com/
-"""
-
 from modules.container.heyawake import Heyawake
 import modules.htmldecoder.misc as misc
 
@@ -21,9 +17,6 @@ SIZES = {
 }
 
 def decode_html(dimension:str) -> Heyawake:
-    """
-    Décodeur pour le site https://fr.puzzle-heyawake.com/
-    """
     assert dimension in DIMS, f"Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     html = misc.get_html(url, "#game")

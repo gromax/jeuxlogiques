@@ -11,9 +11,6 @@ DIMS = {
 }
 
 def decode_html(url_complement:str) -> Slant:
-    """
-    Décodeur pour le site https://fr.puzzle-slant.com/
-    """
     url = URL if url_complement == "" else URL + f"?size={url_complement}"
     html = misc.get_html(url, '#game')
     size = misc.get_size(html, PATTERN_SIZE)

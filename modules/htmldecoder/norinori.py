@@ -1,7 +1,3 @@
-"""
-Décodeur pour le site https://fr.puzzle-norinori.com/
-"""
-
 from modules.container.norinori import Norinori
 from modules.primitives.zones import Zones
 import modules.htmldecoder.misc as misc
@@ -14,9 +10,6 @@ DIMS = {
 }
 
 def decode_html(dimension:str) -> Norinori:
-    """
-    Décodeur pour le site https://fr.puzzle-norinori.com/
-    """
     assert dimension in DIMS, f"Difficulté / Taille : choisir parmi [{",".join(DIMS.keys())}]"
     url = URL + f"?size={DIMS[dimension]}"
     path_str = misc.get_node_attr(
