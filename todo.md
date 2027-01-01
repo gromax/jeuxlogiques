@@ -68,7 +68,7 @@ Il reste quelques problèmes :
 - [ ] 2e html sur galaxy
 - [ ] 2e html sur unequal
 - [ ] 2e html sur adjacent
-- [ ] jeu filling
+- [x] jeu filling
 - [x] techtonic manque taille texte dans showList
 - [x] slant taille texte avec island
 - [x] grilles unequal.easy et medium sont vide
@@ -77,11 +77,13 @@ Il reste quelques problèmes :
 - [x] problème avec camping 8x8:abcaldeddjcab,a_c_caaccabaab_b
 - [x] problème aquarium 6:a_adbd_3bda__b_4a_6a__a_ba;dedddadecaed
 - [x] problème avec bridges 7x7m2:3a5a4a2n4a5c2g1c2a1b1d
-- [ ] solver heyawake ne fonctionne pas
-- [ ] solver pour range ne fonctionne pas
-
-
-
-En entier
-battleships : https://fr.puzzle-battleships.com/
-LITS
+- [x] solver heyawake ne fonctionne pas
+- [x] solver pour range ne fonctionne pas
+- [ ] solver adjacent ne semble pas fonctionner
+- [x] solver pour filling
+- [x] retouche sur le tex de : tracks>8x8:k9c15zn9f,cdgdebdfgghadeab,aj il y a un pb avec un coude
+- [x] battleships
+- [ ] règles battleships
+- [ ] nombre bateaux dans le tex battleships
+- [x] LITS
+- [ ] règles pour LITS
